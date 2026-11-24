@@ -29,13 +29,21 @@ public class EssenceDrain extends HeroAbility {
     public static final int RANGE = 10;
     public static final int WINDUP_TICKS = 10;
     public static final int CHANNEL_SECONDS = 15;
-    public static final int CHANNEL_TICKS = CHANNEL_SECONDS * ResourceCost.TICKS_PER_SECOND;
     public static final int DAMAGE_PER_SECOND_RANK_1 = 3;
     public static final int DAMAGE_PER_SECOND_RANK_2 = 5;
     public static final int DAMAGE_PER_SECOND_RANK_3 = 7;
 
     public EssenceDrain() {
-        super(3, 60, UnitAction.ESSENCE_DRAIN_SET_TARGET, 25 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 6, UnitAction.ESSENCE_DRAIN_SET_TARGET, 2 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+    }
+
+    public int getDamagePerSecond(HeroUnit hero) {
+        return switch (getRank(hero)) {
+            case 0 -> 0;
+            case 1 -> DAMAGE_PER_SECOND_RANK_1;
+            case 2 -> DAMAGE_PER_SECOND_RANK_2;
+            default -> DAMAGE_PER_SECOND_RANK_3;
+        };
     }
 
     @Override

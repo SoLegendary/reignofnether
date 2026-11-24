@@ -812,6 +812,8 @@ public interface Unit {
     }
 
     default boolean isIdle() {
+        if (isChanneling())
+            return false;
         boolean idleAttacker = true;
         if (this instanceof AttackerUnit attackerUnit) {
             idleAttacker = attackerUnit.getAttackMoveTarget() == null &&
@@ -1030,10 +1032,16 @@ public interface Unit {
         return getMoveGoal() instanceof FlyingMoveToTargetGoal;
     }
 
+    // true while the unit is locked into a channeled spell (eg. Blizzard, Essence Drain) until it expires or is cancelled
+    // while channeling, a unit is never idle, doesn't retaliate or look for new targets and ignores all commands except stop
+    default boolean isChanneling() {
+        return false;
+    }
+
     // if true, will ignore all commands except for stop (S)
     // used for things like channeling blizzard on the wraith to prevent accidental cancels
     default boolean ignoreNonStopCommands() {
-        return false;
+        return isChanneling();
     }
 
     default void aggroToEnemyIfIdle(Unit aggroTarget) {

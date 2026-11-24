@@ -147,6 +147,11 @@ public abstract class EntityMixin {
         if (ron$isHighlightedAnimal()) {
             cir.setReturnValue(true);
         }
+        // clientside-only outline for withering marked units, without applying the actual glowing effect
+        if (level.isClientSide() && (Object) this instanceof LivingEntity le &&
+                le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get())) {
+            cir.setReturnValue(true);
+        }
         if (level.isClientSide() && OrthoviewClientEvents.isEnabled() &&
                 ((Object) this) instanceof ItemEntity ie && ItemUtil.isUnitItem(ie)) {
             cir.setReturnValue(true);

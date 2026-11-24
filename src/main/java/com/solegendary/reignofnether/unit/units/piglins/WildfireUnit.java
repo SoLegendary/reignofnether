@@ -509,7 +509,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 this::doMoltenBomb,
                 null
         );
-        this.castMoltenBombGoal.setOnStartChanneling((BlockPos bp) -> {
+        this.castMoltenBombGoal.setOnStartWindup((BlockPos bp) -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_MOLTEN_BOMB, blockPosition());
             }
@@ -524,7 +524,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 null,
                 null
         );
-        this.castScorchingGazeGoal.setOnStartChanneling((BlockPos bp) -> {
+        this.castScorchingGazeGoal.setOnStartWindup((BlockPos bp) -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_SCORCHING_GAZE_START, blockPosition(), 1.5f);
             }
@@ -539,7 +539,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 null,
                 null
         );
-        this.castSoulsAflameGoal.setOnStartChanneling(() -> {
+        this.castSoulsAflameGoal.setOnStartWindup(() -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_SOULS_AFLAME, blockPosition());
             }

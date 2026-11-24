@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.registrars;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.unit.MyMobEffect;
+import com.solegendary.reignofnether.unit.WitheringFrenzyEffect;
 import net.minecraft.world.effect.InstantenousMobEffect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -127,6 +128,11 @@ public class MobEffectRegistrar {
 
     // visual only: draws a withering eye above the marked unit (see WitheringMarkRenderer)
     public static final RegistryObject<MobEffect> WITHERING_MARK = MOB_EFFECTS.register("withering_mark", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x1A001A));
+
+    // gained by units attacking a withering marked unit; the real amounts are scaled by rank in WitheringFrenzyEffect
+    public static final RegistryObject<MobEffect> WITHERING_FRENZY = MOB_EFFECTS.register("withering_frenzy", () -> new WitheringFrenzyEffect()
+            .addAttributeModifier(AttributeRegistrar.ATTACKS_PER_SECOND.get(), WitheringFrenzyEffect.ATTACKS_PER_SECOND_UUID.toString(), 0, AttributeModifier.Operation.MULTIPLY_BASE)
+            .addAttributeModifier(AttributeRegistrar.LIFESTEAL.get(), WitheringFrenzyEffect.LIFESTEAL_UUID.toString(), 0, AttributeModifier.Operation.ADDITION));
 
     public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
             .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));

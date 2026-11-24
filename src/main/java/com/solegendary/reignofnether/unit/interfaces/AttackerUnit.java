@@ -289,6 +289,9 @@ public interface AttackerUnit {
                 Unit.fullResetBehaviours(unit);
                 return;
             }
+            // channeling units are locked in: no retaliating or searching for new targets
+            if (unit.isChanneling())
+                return;
 
             boolean isAttackingBuilding = isAttackingBuilding(attackerUnit);
 
@@ -366,7 +369,7 @@ public interface AttackerUnit {
             }
         }
 
-        if (!unitMob.level().isClientSide && unitMob.tickCount % 40 == 0) {
+        if (!unitMob.level().isClientSide && unitMob.tickCount % 40 == 0 && !unit.isChanneling()) {
             if (attackerUnit.getAttackMoveTarget() != null && attackerUnit.getEnemySearchBehaviour() == EnemySearchBehaviour.NONE) {
                 boolean hasNoTargets = ((Unit) attackerUnit).getTargetGoal().getTarget() == null;
                 if (attackerUnit.getAttackBuildingGoal() instanceof MeleeAttackBuildingGoal mabg && mabg.getBuildingTarget() != null)

@@ -468,7 +468,7 @@ public class PiglinMerchantUnit extends Piglin implements Unit, AttackerUnit, He
                 UnitAnimationAction.STOP,
                 null
         );
-        this.castLootExplosionGoal.setOnStartChanneling(() -> {
+        this.castLootExplosionGoal.setOnStartWindup(() -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.PIGLIN_MERCHANT_LOOT_EXPLOSION, blockPosition());
             }

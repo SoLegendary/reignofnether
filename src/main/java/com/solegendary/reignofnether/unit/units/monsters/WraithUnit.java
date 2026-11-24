@@ -429,7 +429,7 @@ public class WraithUnit extends Monster implements Unit, AttackerUnit, KeyframeA
                 null
         );
         this.possessGoal = new PossessSpellGoal(this,
-                Possess.BASE_CHANNEL_TICKS,
+                Possess.BASE_WINDUP_TICKS,
                 Possess.RANGE,
                 UnitAnimationAction.CAST_SPELL_ALT,
                 this::onCastPossess

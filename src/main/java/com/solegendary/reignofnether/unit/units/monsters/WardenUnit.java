@@ -198,7 +198,7 @@ public class WardenUnit extends Warden implements Unit, AttackerUnit, RangeIndic
 
     public static final float SONIC_BOOM_DAMAGE = 75f;
     public static final int SONIC_BOOM_RANGE = 10;
-    public static final int SONIC_BOOM_CHANNEL_TICKS = 2 * ResourceCost.TICKS_PER_SECOND;
+    public static final int SONIC_BOOM_WINDUP_TICKS = 2 * ResourceCost.TICKS_PER_SECOND;
 
     public WardenUnit(EntityType<? extends Warden> entityType, Level level) {
         super(entityType, level);
@@ -292,7 +292,7 @@ public class WardenUnit extends Warden implements Unit, AttackerUnit, RangeIndic
         this.attackGoal = new MeleeAttackUnitGoal(this, false);
         this.attackBuildingGoal = new MeleeAttackBuildingGoal(this);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
-        this.sonicBoomGoal = new SonicBoomGoal(this, SONIC_BOOM_CHANNEL_TICKS, SONIC_BOOM_RANGE, this::doEntitySonicBoom, this::doBuildingSonicBoom);
+        this.sonicBoomGoal = new SonicBoomGoal(this, SONIC_BOOM_WINDUP_TICKS, SONIC_BOOM_RANGE, this::doEntitySonicBoom, this::doBuildingSonicBoom);
     }
 
     @Override

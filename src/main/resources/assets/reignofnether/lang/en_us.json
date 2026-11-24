@@ -2349,6 +2349,8 @@
     "effect.reignofnether.limited_lifespan.desc": "Dies once this timer runs out",
     "effect.reignofnether.withering_mark": "Withering Mark",
     "effect.reignofnether.withering_mark.desc": "Attackers gain attack speed and lifesteal",
+    "effect.reignofnether.withering_frenzy": "Withering Frenzy",
+    "effect.reignofnether.withering_frenzy.desc": "Faster attacks and lifesteal",
     "effect.reignofnether.lifesteal": "Lifesteal",
     "effect.reignofnether.lifesteal.desc": "Healing a portion of damage dealt",
     "effect.reignofnether.piglin_fervor": "Piglin Fervor",

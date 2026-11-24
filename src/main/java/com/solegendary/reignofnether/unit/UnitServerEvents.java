@@ -5,6 +5,7 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.SoulSiphonPassive;
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.ScorchingGaze;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WitheringMark;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
@@ -883,6 +884,9 @@ public class UnitServerEvents {
             return true;
         if (sourceEntity instanceof WraithUnit)
             return true;
+        // essence drain only; the witherborn's melee attacks keep their knockback
+        if (sourceEntity instanceof WitherbornUnit && evt.getSource().is(DamageTypes.INDIRECT_MAGIC))
+            return true;
         if (sourceEntity instanceof SlimeUnit slimeUnit && slimeUnit.isTiny())
             return true;
         if (directEntity instanceof Fireball && sourceEntity instanceof BlazeUnit)
@@ -1094,6 +1098,8 @@ public class UnitServerEvents {
                 doExplosiveHit((LivingEntity) aUnit, evt.getEntity());
             }
             if (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypes.MOB_PROJECTILE)) {
+                // before lifesteal is read, so the hit that triggers it also benefits
+                WitheringMark.applyFrenzy((LivingEntity) aUnit, evt.getEntity());
                 float lifeDmgPerc = aUnit.getLifeStealPercent();
                 if (lifeDmgPerc > 0) {
                     ((LivingEntity) aUnit).heal(evt.getAmount() * lifeDmgPerc);

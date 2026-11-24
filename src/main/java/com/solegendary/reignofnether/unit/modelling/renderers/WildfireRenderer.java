@@ -89,7 +89,7 @@ public class WildfireRenderer extends MobRenderer<WildfireUnit, WildfireModel<Wi
         GenericTargetedSpellGoal scorchingGazeGoal = wildfire.getCastScorchingGazeGoal();
         LivingEntity target = scorchingGazeGoal.getTargetEntity();
         if (scorchingGazeGoal.isCasting() && target != null) {
-            float alpha = Math.min(1.0f, scorchingGazeGoal.getChannelTicks() / 20f);
+            float alpha = Math.min(1.0f, scorchingGazeGoal.getWindupTicks() / 20f);
             renderFireBeam(
                     wildfire,
                     target,

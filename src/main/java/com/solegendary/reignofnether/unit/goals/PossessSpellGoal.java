@@ -20,15 +20,15 @@ public class PossessSpellGoal extends GenericTargetedSpellGoal {
 
     WraithUnit wraithUnit;
 
-    public PossessSpellGoal(WraithUnit wraith, int channelTicks, int range, UnitAnimationAction animAction,
+    public PossessSpellGoal(WraithUnit wraith, int windupTicks, int range, UnitAnimationAction animAction,
                    Consumer<LivingEntity> onEntityCast) {
-        super(wraith, channelTicks, range, animAction, onEntityCast, null, null);
+        super(wraith, windupTicks, range, animAction, onEntityCast, null, null);
         this.wraithUnit = wraith;
-        this.bonusChannelingRange = Possess.BONUS_CHANNELING_RANGE;
-        this.setOnStartChanneling((castPos) -> {
+        this.bonusWindupRange = Possess.BONUS_WINDUP_RANGE;
+        this.setOnStartWindup((castPos) -> {
             if (targetEntity instanceof Unit unit) {
-                int ticks = Possess.BASE_CHANNEL_TICKS + (unit.getCost().population * Possess.CHANNEL_TICKS_PER_POP_COST);
-                this.channelTicksMax = Math.min(Possess.MAX_CHANNEL_TICKS, ticks);
+                int ticks = Possess.BASE_WINDUP_TICKS + (unit.getCost().population * Possess.WINDUP_TICKS_PER_POP_COST);
+                this.windupTicksMax = Math.min(Possess.MAX_WINDUP_TICKS, ticks);
             }
             if (!wraithUnit.level().isClientSide()) {
                 SoundClientboundPacket.playFadeableLoopingSoundAtPos(
@@ -36,7 +36,7 @@ public class PossessSpellGoal extends GenericTargetedSpellGoal {
                         wraithUnit.blockPosition(),
                         0.5f,
                         wraith.getId(),
-                        channelTicksMax
+                        windupTicksMax
                 );
             }
         });

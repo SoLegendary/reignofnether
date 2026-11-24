@@ -452,7 +452,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.castRaiseDeadGoal = new GenericUntargetedSpellGoal(
                 this,
-                RaiseDead.CHANNEL_TICKS,
+                RaiseDead.WINDUP_TICKS,
                 this::raiseDead,
                 UnitAnimationAction.CHARGE_SPELL,
                 UnitAnimationAction.STOP,
@@ -469,7 +469,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         );
         this.castBloodMoonGoal = new GenericTargetedSpellGoal(
                 this,
-                BloodMoon.CHANNEL_TICKS,
+                BloodMoon.WINDUP_TICKS,
                 999999,
                 UnitAnimationAction.CAST_SPELL,
                 null,
@@ -478,7 +478,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         );
             /*= new GenericUntargetedSpellGoal(
             this,
-            BloodMoon.CHANNEL_TICKS,
+            BloodMoon.WINDUP_TICKS,
             this::doBloodMoon,
             UnitAnimationAction.CHARGE_SPELL,
             UnitAnimationAction.STOP,

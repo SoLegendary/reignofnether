@@ -29,6 +29,7 @@ import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.unit.units.monsters.CreeperUnit;
 import com.solegendary.reignofnether.unit.units.monsters.SlimeUnit;
 import com.solegendary.reignofnether.unit.units.piglins.BruteUnit;
+import com.solegendary.reignofnether.unit.units.piglins.WitherbornUnit;
 import com.solegendary.reignofnether.unit.units.villagers.EnchanterUnit;
 import com.solegendary.reignofnether.unit.units.villagers.RavagerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
@@ -727,6 +728,11 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
                     entityrenderdispatcher.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, poseStack, immediate, 15728880);
                     immediate.endBatch();
                     enchanterUnit.renderTether = true;
+                } else if (entity instanceof WitherbornUnit witherbornUnit) {
+                    witherbornUnit.renderEssenceDrainBeam = false;
+                    entityrenderdispatcher.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, poseStack, immediate, 15728880);
+                    immediate.endBatch();
+                    witherbornUnit.renderEssenceDrainBeam = true;
                 } else {
                     entityrenderdispatcher.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, poseStack, immediate, 15728880);
                     immediate.endBatch();

@@ -267,6 +267,7 @@ public class SoundClientEvents {
         SOUND_MAP.put(SoundAction.WITHERBORN_SINGING, SoundRegistrar.WITHERBORN_SINGING.get());
         SOUND_MAP.put(SoundAction.WITHERBORN_ESSENCE_DRAIN_START, SoundRegistrar.WITHERBORN_ESSENCE_DRAIN_START.get());
         SOUND_MAP.put(SoundAction.WITHERBORN_ESSENCE_DRAIN_LOOP, SoundRegistrar.WITHERBORN_ESSENCE_DRAIN_LOOP.get());
+        SOUND_MAP.put(SoundAction.WITHERBORN_WORLD_OF_ROT_START, SoundRegistrar.WITHERBORN_WORLD_OF_ROT_START.get());
         SOUND_MAP.put(SoundAction.ITEM_DROP_COMMON, SoundRegistrar.ITEM_DROP_COMMON.get());
         SOUND_MAP.put(SoundAction.ITEM_DROP_RARE, SoundRegistrar.ITEM_DROP_RARE.get());
         SOUND_MAP.put(SoundAction.ITEM_DROP_LEGENDARY, SoundRegistrar.ITEM_DROP_LEGENDARY.get());

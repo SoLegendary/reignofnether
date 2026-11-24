@@ -240,6 +240,12 @@ public class MobEffectIcons {
             "lifesteal"
     );
 
+    public static final MobEffectIcon WITHERING_FRENZY = new MobEffectIcon(
+            MobEffectRegistrar.WITHERING_FRENZY.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/withering_mark.png"),
+            "withering_frenzy"
+    );
+
     public static final MobEffectIcon PIGLIN_FERVOR = new MobEffectIcon(
             MobEffectRegistrar.PIGLIN_FERVOR.get(),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/item/golden_piglin_armour.png"),
@@ -299,6 +305,7 @@ public class MobEffectIcons {
             VILLAGER_INSPIRATION,
             LIMITED_LIFESPAN,
             LIFESTEAL,
+            WITHERING_FRENZY,
             PIGLIN_FERVOR,
             ENCHANTED_TETHER
     );
