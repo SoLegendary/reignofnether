@@ -61,6 +61,7 @@ Bugfixes
 [❌] Brutes move too slow with shield up while attacking enemies
 [❌] Militia unable to be enchanted
 [❌] Concurrent Modification Exception when multiple players are in the game and a beacon victory triggers
+[✅] Fixed the healthbars for many heroes appearing too low down
 
 Languages
 ---------

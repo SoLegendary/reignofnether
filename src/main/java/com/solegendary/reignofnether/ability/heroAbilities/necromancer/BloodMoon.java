@@ -94,7 +94,7 @@ public class BloodMoon extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.blood_moon"), true),
-                fcsIcons(I18n.get("abilities.reignofnether.blood_moon.stats", CD_MAX / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.blood_moon.stats", CD_MAX / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.blood_moon.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.blood_moon.tooltip2")),

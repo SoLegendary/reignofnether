@@ -690,4 +690,9 @@ public class PiglinMerchantUnit extends Piglin implements Unit, AttackerUnit, He
     public float getBonusMeleeRangeForAttackers() {
         return 0.4f;
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(27f / 16f * 1.5f); // head top in model units / 16, renderer scale 1.5
+    }
 }

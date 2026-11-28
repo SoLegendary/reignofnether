@@ -665,4 +665,9 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         AABB aabb = this.getBoundingBox().inflate(-0.075f, 0, -0.075f);
         return aabb.setMaxY(aabb.maxY + 0.4875f);
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(32.5f / 16f * 1.25f); // head top in model units / 16, renderer scale 1.25
+    }
 }

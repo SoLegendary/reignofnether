@@ -65,7 +65,7 @@ public class HoglinUnit extends Hoglin implements Unit, AttackerUnit, Convertabl
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new Eject(), Keybindings.abilitySlot1);
-        ABILITIES.add(new Bloodlust(), Keybindings.abilitySlot2);
+        ABILITIES.add(new Bloodlust(Bloodlust.HEALTH_COST_HOGLIN), Keybindings.abilitySlot2);
     }
 
     //region

@@ -56,7 +56,7 @@ import java.util.List;
 public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, KeyframeAnimated {
     public static final Abilities ABILITIES = new Abilities();
     static {
-        ABILITIES.add(new Bloodlust(), Keybindings.abilitySlot1);
+        ABILITIES.add(new Bloodlust(Bloodlust.HEALTH_COST_MARAUDER), Keybindings.abilitySlot1);
     }
 
     //region
@@ -457,5 +457,10 @@ public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, Key
     @Override
     public int getDamageTooltipColour() {
         return isNextHitBig() ? TooltipColours.GREEN : TooltipColours.WHITE;
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(48f / 16f); // head top (ridge) in model units / 16
     }
 }

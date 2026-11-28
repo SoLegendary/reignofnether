@@ -297,10 +297,10 @@ public interface HeroUnit extends Unit {
         return getHeroAbilityRanks().getOrDefault(ability, 0);
     }
 
-    default HeroAbility getHeroAbility(Class<? extends HeroAbility> abilityClass) {
+    default <T extends HeroAbility> T getHeroAbility(Class<T> abilityClass) {
         for (Ability ability : this.getAbilities().get())
-            if (ability.getClass() == abilityClass && ability instanceof HeroAbility heroAbility)
-                return heroAbility;
+            if (abilityClass.isInstance(ability))
+                return abilityClass.cast(ability);
         return null;
     }
 

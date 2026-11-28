@@ -111,7 +111,7 @@ public class EnchantedTether extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip2", DURATION_SECONDS)),

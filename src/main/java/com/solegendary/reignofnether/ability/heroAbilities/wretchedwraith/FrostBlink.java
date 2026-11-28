@@ -109,7 +109,7 @@ public class FrostBlink extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.frostblink") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.frostblink.stats", cooldownMax / 20, range, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.frostblink.stats", cooldownMax / 20, range, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.frostblink.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.frostblink.tooltip2"))

@@ -997,6 +997,16 @@ public interface Unit {
         return ((Entity) this).getBoundingBox();
     }
 
+    default float getHealthBarYOffset() {
+        return 0f;
+    }
+
+    // places the health bar slightly above the top of the head, given in blocks above the feet (model units / 16 * model scale)
+    // the bar is normally drawn 0.6 above the hitbox (see HealthBarClientEvents), plus 0.4 clearance above the head
+    default float getHealthBarYOffsetAboveHead(float headTopBlocks) {
+        return headTopBlocks + 0.4f - 0.6f - ((LivingEntity) this).getBbHeight();
+    }
+
     default boolean hasEffectWithDuration(MobEffect mobEffect) {
         MobEffectInstance mei = ((LivingEntity) this).getEffect(mobEffect);
         return mei != null && mei.getDuration() > 0;

@@ -832,4 +832,9 @@ public class WretchedWraithUnit extends Monster implements Unit, AttackerUnit, H
     public boolean uninterruptable() {
         return isBlizzardInProgress();
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(73f / 16f); // crown tip in model units / 16
+    }
 }

@@ -1,7 +1,6 @@
 package com.solegendary.reignofnether.ability.heroAbilities.witherborn;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
@@ -28,7 +27,7 @@ import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
-public class WitheringMark extends HeroAbility {
+public class WitheringMark extends WitherbornAbility {
 
     public static final int RANGE = 12;
     public static final int CAST_TICKS = 20;
@@ -39,7 +38,7 @@ public class WitheringMark extends HeroAbility {
     public static final int ATTACK_SPEED_BONUS_RANK_3 = 40;
     public static final int LIFESTEAL_RANK_1 = 10;
     public static final int LIFESTEAL_RANK_2 = 15;
-    public static final int LIFESTEAL_RANK_3 = 20;
+    public static final int LIFESTEAL_RANK_3 = 25;
 
     public static final int TRANSFER_RANGE = 8;
     public static final int FRENZY_DURATION_TICKS = 100; // how long the attacker's bonus lasts after their last hit
@@ -70,7 +69,7 @@ public class WitheringMark extends HeroAbility {
     }
 
     public WitheringMark() {
-        super(3, 40, UnitAction.WITHERING_MARK, 7 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 50, UnitAction.WITHERING_MARK, 30 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
     }
 
 
@@ -93,7 +92,7 @@ public class WitheringMark extends HeroAbility {
                 () -> CursorClientEvents.getLeftClickAction() == UnitAction.WITHERING_MARK,
                 () -> getRank(hero) == 0,
                 () -> true,
-                () -> CursorClientEvents.setLeftClickAction(UnitAction.WITHERING_MARK),
+                withHealthCostCheck(unit, () -> CursorClientEvents.setLeftClickAction(UnitAction.WITHERING_MARK)),
                 null,
                 getTooltipLines(hero),
                 this,
@@ -114,14 +113,14 @@ public class WitheringMark extends HeroAbility {
     }
 
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
-        return List.of(
+        return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.withering_mark") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.withering_mark.stats", (int) (cooldownMax / 20), DURATION_SECONDS, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.withering_mark.stats", (int) (cooldownMax / 20), DURATION_SECONDS, getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip1")),
-                fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip2", DURATION_SECONDS)),
+                fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip2", getAttackSpeedBonusPercent(getRank(hero)), getLifestealPercent(getRank(hero)), DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip3"))
-        );
+        ), hero);
     }
 
     public List<FormattedCharSequence> getRankUpTooltipLines(HeroUnit hero) {
@@ -130,7 +129,7 @@ public class WitheringMark extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.level_req", getLevelRequirement(hero)), getLevelReqStyle(hero)),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip1")),
-                fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip2", DURATION_SECONDS)),
+                fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip2", getAttackSpeedBonusPercent(getRank(hero)), getLifestealPercent(getRank(hero)), DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip3")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.rank1", ATTACK_SPEED_BONUS_RANK_1, LIFESTEAL_RANK_1), getRank(hero) == 0),

@@ -1,7 +1,6 @@
 package com.solegendary.reignofnether.ability.heroAbilities.witherborn;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -24,15 +23,25 @@ import static com.solegendary.reignofnether.unit.UnitClientEvents.sendUnitComman
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
-public class WorldOfRot extends HeroAbility {
+public class WorldOfRot extends WitherbornAbility {
 
-    public static final int CAST_TICKS = 60;
+    public static final int CAST_TICKS = 35;
     public static final int DEBUFF_PERCENT = 20; // weakness and slow
     public static final int DURATION_SECONDS = 30;
     public static final int MAX_DURATION_SECONDS = 60;
+    public static final int PARTICLE_TICKS = 3 * ResourceCost.TICKS_PER_SECOND; // how long the cast burst lasts
+    public static final int PARTICLES_PER_TICK = 6;
+    public static final double PARTICLE_SPEED = 0.25; // blocks per tick in the facing direction
+    public static final double PARTICLE_SPREAD = 0.05; // random sideways velocity
 
-    public WorldOfRot() {
-        super(1, 150, UnitAction.WORLD_OF_ROT, 360 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+    public WorldOfRot() { // 150 mana, 360 cd
+        super(1, 15, UnitAction.WORLD_OF_ROT, 10 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+    }
+
+    // Castigation is only half as effective for World of Rot
+    @Override
+    protected float getCastigationEffectiveness() {
+        return 0.5f;
     }
 
     @Override
@@ -54,7 +63,7 @@ public class WorldOfRot extends HeroAbility {
                 () -> false,
                 () -> getRank(hero) == 0,
                 () -> true,
-                () -> sendUnitCommand(UnitAction.WORLD_OF_ROT),
+                withHealthCostCheck(unit, () -> sendUnitCommand(UnitAction.WORLD_OF_ROT)),
                 null,
                 getTooltipLines(hero),
                 this,
@@ -75,14 +84,14 @@ public class WorldOfRot extends HeroAbility {
     }
 
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
-        return List.of(
+        return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.world_of_rot") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", (int) (cooldownMax / 20), manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", (int) (cooldownMax / 20), getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip2", DEBUFF_PERCENT, DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip3", MAX_DURATION_SECONDS))
-        );
+        ), hero);
     }
 
     public List<FormattedCharSequence> getRankUpTooltipLines(HeroUnit hero) {

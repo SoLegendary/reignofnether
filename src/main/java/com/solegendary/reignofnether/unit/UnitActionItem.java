@@ -124,7 +124,7 @@ public class UnitActionItem {
 
     private boolean canAffordManaCost(Ability ability, Unit unit) {
         if (ability instanceof HeroAbility heroAbility && unit instanceof HeroUnit hero) {
-            return heroAbility.manaCost <= hero.getMana();
+            return heroAbility.getManaCost(hero) <= hero.getMana();
         }
         return true;
     }

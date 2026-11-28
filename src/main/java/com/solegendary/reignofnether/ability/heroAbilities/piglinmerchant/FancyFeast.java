@@ -108,7 +108,7 @@ public class FancyFeast extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.fancy_feast") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.fancy_feast.stats", getHealAmount(hero), CD_MAX_SECONDS / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.fancy_feast.stats", getHealAmount(hero), CD_MAX_SECONDS / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.fancy_feast.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.fancy_feast.tooltip2",

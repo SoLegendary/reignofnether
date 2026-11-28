@@ -24,12 +24,12 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Castigation extends HeroAbility {
 
-    public static final int HEALTH_CONVERSION_PERCENT_RANK_1 = 20;
-    public static final int HEALTH_CONVERSION_PERCENT_RANK_2 = 30;
-    public static final int HEALTH_CONVERSION_PERCENT_RANK_3 = 40;
-    public static final int COOLDOWN_REDUCTION_PERCENT_RANK_1 = 20;
-    public static final int COOLDOWN_REDUCTION_PERCENT_RANK_2 = 30;
-    public static final int COOLDOWN_REDUCTION_PERCENT_RANK_3 = 40;
+    public static final int HEALTH_CONVERSION_PERCENT_RANK_1 = 30;
+    public static final int HEALTH_CONVERSION_PERCENT_RANK_2 = 45;
+    public static final int HEALTH_CONVERSION_PERCENT_RANK_3 = 60;
+    public static final int COOLDOWN_DECREASE_PERCENT_RANK_1 = 20;
+    public static final int COOLDOWN_DECREASE_PERCENT_RANK_2 = 30;
+    public static final int COOLDOWN_DECREASE_PERCENT_RANK_3 = 40;
 
     public Castigation() {
         super(3, 0, UnitAction.CASTIGATION_TOGGLE, 0, 0, 0, false);
@@ -43,6 +43,28 @@ public class Castigation extends HeroAbility {
                 return goal.isCasting();
         }
         return false;
+    }
+
+    public float getHealthCostPercent(HeroUnit heroUnit) {
+        return switch (getRank(heroUnit)) {
+            case 0 -> 0;
+            case 1 -> HEALTH_CONVERSION_PERCENT_RANK_1 / 100f;
+            case 2 -> HEALTH_CONVERSION_PERCENT_RANK_2 / 100f;
+            default -> HEALTH_CONVERSION_PERCENT_RANK_3 / 100f;
+        };
+    }
+
+    public float getCooldownReduction(HeroUnit heroUnit) {
+        return switch (getRank(heroUnit)) {
+            case 0 -> 0;
+            case 1 -> COOLDOWN_DECREASE_PERCENT_RANK_1;
+            case 2 -> COOLDOWN_DECREASE_PERCENT_RANK_2;
+            default -> COOLDOWN_DECREASE_PERCENT_RANK_3;
+        };
+    }
+
+    public float getCooldownMultiplier(HeroUnit heroUnit, float effectiveness) {
+        return 1 - ((getCooldownReduction(heroUnit) / 100) * effectiveness);
     }
 
     @Override
@@ -78,10 +100,11 @@ public class Castigation extends HeroAbility {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.castigation") + " " + rankString(hero), true),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1")),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) getHealthCostPercent(hero) * 100)),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip2", (int) getCooldownReduction(hero))),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip3")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip3"))
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip4"))
         );
     }
 
@@ -90,17 +113,18 @@ public class Castigation extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.castigation"), true),
                 fcs(I18n.get("abilities.reignofnether.level_req", getLevelRequirement(hero)), getLevelReqStyle(hero)),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1")),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) getHealthCostPercent(hero) * 100)),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip2", (int) getCooldownReduction(hero))),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip3")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.can_be_toggled")),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip4")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.castigation.rank1",
-                        HEALTH_CONVERSION_PERCENT_RANK_1, COOLDOWN_REDUCTION_PERCENT_RANK_1), getRank(hero) == 0),
+                        HEALTH_CONVERSION_PERCENT_RANK_1, COOLDOWN_DECREASE_PERCENT_RANK_1), getRank(hero) == 0),
                 fcs(I18n.get("abilities.reignofnether.castigation.rank2",
-                        HEALTH_CONVERSION_PERCENT_RANK_2, COOLDOWN_REDUCTION_PERCENT_RANK_2), getRank(hero) == 1),
+                        HEALTH_CONVERSION_PERCENT_RANK_2, COOLDOWN_DECREASE_PERCENT_RANK_2), getRank(hero) == 1),
                 fcs(I18n.get("abilities.reignofnether.castigation.rank3",
-                        HEALTH_CONVERSION_PERCENT_RANK_3, COOLDOWN_REDUCTION_PERCENT_RANK_3), getRank(hero) == 2)
+                        HEALTH_CONVERSION_PERCENT_RANK_3, COOLDOWN_DECREASE_PERCENT_RANK_3), getRank(hero) == 2)
         );
     }
 

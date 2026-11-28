@@ -731,4 +731,9 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
     protected void customServerAiStep() {
         // disallow rising into the air (sometimes out of melee range) when attacking a nearby target)
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(68f / 16f); // head top (horn) in model units / 16
+    }
 }

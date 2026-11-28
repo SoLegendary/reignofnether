@@ -104,7 +104,7 @@ public class MoltenBomb extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.molten_bomb") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.molten_bomb.stats", cooldownMax / 20, RANGE, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.molten_bomb.stats", cooldownMax / 20, RANGE, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.molten_bomb.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.molten_bomb.tooltip2"))

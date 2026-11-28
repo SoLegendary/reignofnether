@@ -809,4 +809,9 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
     public boolean uninterruptable() {
         return castAvatarGoal != null && castAvatarGoal.isCasting();
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(38.6f / 16f * 1.25f * getScale()); // helm crest top in model units / 16, renderer scale 1.25, avatar growth
+    }
 }

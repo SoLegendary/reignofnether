@@ -127,6 +127,9 @@ public class HealthBarClientEvents {
             double y = Mth.lerp((double) partialTick, entity.yo, entity.getY());
             double z = Mth.lerp((double) partialTick, entity.zo, entity.getZ());
 
+            if (entity instanceof Unit unit)
+                y += unit.getHealthBarYOffset();
+
             Vec3 camPos = camera.getPosition();
             double camX = camPos.x();
             double camY = camPos.y();

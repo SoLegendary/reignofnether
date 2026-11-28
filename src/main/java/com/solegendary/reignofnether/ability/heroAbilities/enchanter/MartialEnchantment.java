@@ -117,7 +117,7 @@ public class MartialEnchantment extends AbstractEnchantment {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.martial_enchantment") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.martial_enchantment.stats", cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.martial_enchantment.stats", cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.martial_enchantment.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.martial_enchantment.tooltip2")),

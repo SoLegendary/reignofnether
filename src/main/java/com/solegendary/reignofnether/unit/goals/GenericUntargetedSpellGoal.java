@@ -75,7 +75,7 @@ public class GenericUntargetedSpellGoal extends Goal {
                     if (!this.mob.level().isClientSide()) {
                         AbilityClientboundPacket.sendSetCooldownPacket(this.mob.getId(), this.ability.action, this.ability.cooldownMax);
                         if (mob instanceof HeroUnit heroUnit && this.ability instanceof HeroAbility heroAbility) {
-                            heroUnit.setMana(heroUnit.getMana() - heroAbility.manaCost);
+                            heroUnit.setMana(heroUnit.getMana() - heroAbility.getManaCost(heroUnit));
                         }
                     }
                     else if (mob instanceof Unit unit) {
