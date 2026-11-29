@@ -69,7 +69,7 @@ public class WitheringMark extends WitherbornAbility {
     }
 
     public WitheringMark() {
-        super(3, 50, UnitAction.WITHERING_MARK, 30 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 50, UnitAction.WITHERING_MARK, 35 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
     }
 
 

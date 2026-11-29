@@ -8,18 +8,10 @@
 Witherborn
 ----------
 Essence drain
-    [❌] Change target automatically to withering mark target
-    [❌] Channel animation
     [❌] Damage and healing, including magic damage type
-    [❌] Break on max range or target death/removal
-    [❌] Auto rotation
 
 World of Rot
-    [❌] Global effect like blood moon
-    [❌] Green overlay and sky
-    [❌] Extend on enemy death
     [❌] Mob effect
-    [❌] Music
 
 
 Balance

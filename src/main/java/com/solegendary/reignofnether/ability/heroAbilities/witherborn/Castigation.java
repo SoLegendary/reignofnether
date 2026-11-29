@@ -100,7 +100,7 @@ public class Castigation extends HeroAbility {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.castigation") + " " + rankString(hero), true),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) getHealthCostPercent(hero) * 100)),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) (getHealthCostPercent(hero) * 100))),
                 fcs(I18n.get("abilities.reignofnether.castigation.tooltip2", (int) getCooldownReduction(hero))),
                 fcs(I18n.get("abilities.reignofnether.castigation.tooltip3")),
                 fcs(""),
@@ -113,7 +113,7 @@ public class Castigation extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.castigation"), true),
                 fcs(I18n.get("abilities.reignofnether.level_req", getLevelRequirement(hero)), getLevelReqStyle(hero)),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) getHealthCostPercent(hero) * 100)),
+                fcs(I18n.get("abilities.reignofnether.castigation.tooltip1", (int) (getHealthCostPercent(hero) * 100))),
                 fcs(I18n.get("abilities.reignofnether.castigation.tooltip2", (int) getCooldownReduction(hero))),
                 fcs(I18n.get("abilities.reignofnether.castigation.tooltip3")),
                 fcs(""),

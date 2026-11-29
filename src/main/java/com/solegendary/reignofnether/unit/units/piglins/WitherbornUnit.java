@@ -817,7 +817,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         LivingEntity closest = null;
         double closestDistSqr = WitheringMark.TRANSFER_RANGE * WitheringMark.TRANSFER_RANGE;
         for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, dead.getBoundingBox().inflate(WitheringMark.TRANSFER_RANGE))) {
-            if (le == dead || le == this || !le.isAlive() || !(le instanceof Unit) ||
+            if (le == dead || le instanceof WitherbornUnit || !le.isAlive() || !(le instanceof Unit) ||
                     le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) ||
                     UnitServerEvents.getUnitToEntityRelationship(deadUnit, le) != Relationship.FRIENDLY)
                 continue;

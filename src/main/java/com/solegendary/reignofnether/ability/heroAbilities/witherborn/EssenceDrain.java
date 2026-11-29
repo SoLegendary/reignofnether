@@ -26,7 +26,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 public class EssenceDrain extends WitherbornAbility {
 
     public static final int RANGE = 10;
-    public static final int BREAK_RANGE = 10;
+    public static final int BREAK_RANGE = 15;
     public static final int WINDUP_TICKS = 10;
     public static final int CHANNEL_SECONDS = 12;
     public static final float DAMAGE_PER_SECOND_RANK_1 = 3;
@@ -88,7 +88,7 @@ public class EssenceDrain extends WitherbornAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.essence_drain") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", getDamagePerSecond(hero), (int) (cooldownMax / 20), CHANNEL_SECONDS, getManaCost(hero))),
+                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", getDamagePerSecond(hero), (int) (cooldownMax / 20), RANGE, getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip1", CHANNEL_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip2")),
