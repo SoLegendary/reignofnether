@@ -468,6 +468,7 @@
     "abilities.reignofnether.blood_moon.end": "The blood moon fades.",
     "abilities.reignofnether.blood_moon.error": "Must target an enemy building",
     "abilities.reignofnether.blood_moon.already_active": "A blood moon is already active",
+    "abilities.reignofnether.blood_moon.world_of_rot_active": "Can't be cast during a world of rot",
     "abilities.reignofnether.blood_moon.not_explored": "Can't see target location",
     "abilities.reignofnether.blood_moon.clock_warning1": "A blood moon has risen",
     "abilities.reignofnether.blood_moon.clock_warning2": "Time remaining: %s",
@@ -572,9 +573,11 @@
     "abilities.reignofnether.world_of_rot.stats": "\uE004  %ds   \uE008  %d",
     "abilities.reignofnether.world_of_rot.tooltip1": "Taint the world with a vile rot, slowing all enemies and ",
     "abilities.reignofnether.world_of_rot.tooltip2": "buildings and increasing their damage taken by %d%% for %ds.",
-    "abilities.reignofnether.world_of_rot.tooltip3": "Enemies killed during this extends it based on their value (max %ds)",
+    "abilities.reignofnether.world_of_rot.tooltip3": "Enemy deaths extend the effect based on their value (max %ds)",
     "abilities.reignofnether.world_of_rot.start": "%s sees the world begin to rot away...",
     "abilities.reignofnether.world_of_rot.end": "The decaying world is restored.",
+    "abilities.reignofnether.world_of_rot.already_active": "A world of rot is already active",
+    "abilities.reignofnether.world_of_rot.blood_moon_active": "Can't be cast during a blood moon",
 
     "abilities.reignofnether.intense_heat": "Intense Heat (Passive)",
     "abilities.reignofnether.intense_heat.tooltip1": "Enemies within %d blocks tick their fire damage",
@@ -2363,6 +2366,8 @@
     "effect.reignofnether.piglin_fervor.desc": "Increased attack damage and regen",
     "effect.reignofnether.enchanted_tether": "Enchanted Tether",
     "effect.reignofnether.enchanted_tether.desc": "Increased damage and reduced damage taken",
+    "effect.reignofnether.world_of_rot": "World of Rot",
+    "effect.reignofnether.world_of_rot.desc": "Moving slower and reduced armour",
 
     "effect.reignofnether.duration": "(%ds)",
 

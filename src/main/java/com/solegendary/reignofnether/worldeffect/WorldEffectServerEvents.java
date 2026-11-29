@@ -2,9 +2,14 @@ package com.solegendary.reignofnether.worldeffect;
 
 import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.BloodMoon;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
+import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.player.PlayerServerEvents;
+import com.solegendary.reignofnether.player.RTSPlayer;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.UnitAction;
@@ -12,6 +17,8 @@ import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,16 +43,25 @@ public class WorldEffectServerEvents {
     private static BlockPos bloodMoonTarget = null; // area to spawn enemies
     private static boolean zombieOrSkeleton = true;
 
-    public static void resetBloodMoon() {
+    // World of Rot is tied to a player rather than a unit or location, so it carries on if its caster dies
+    private static int worldOfRotTicksLeft = 0;
+    private static String worldOfRotOwnerName = "";
+    // RTS player id sent to clients to find the owner (everyone has the RTS player list, but may not have the caster loaded)
+    private static int worldOfRotOwnerId = Integer.MIN_VALUE;
+
+    public static void resetWorldEffects() {
         bloodMoonTicksLeft = 0;
         bloodMoonOwner = null;
         bloodMoonTarget = null;
+        worldOfRotTicksLeft = 0;
+        worldOfRotOwnerName = "";
+        worldOfRotOwnerId = Integer.MIN_VALUE;
     }
 
     // statics outlive the world: clear them so the next world opened in this game starts clean
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent evt) {
-        resetBloodMoon();
+        resetWorldEffects();
     }
 
     public static boolean isBloodMoonActive() {
@@ -58,6 +74,64 @@ public class WorldEffectServerEvents {
         bloodMoonTarget = targetPos;
         sendMessageToAllPlayers("abilities.reignofnether.blood_moon.start", 0xFF0000, true, owner.getOwnerName());
         SoundClientboundPacket.playSoundForAllPlayers(SoundAction.RANDOM_CAVE_AMBIENCE);
+    }
+
+    public static boolean isWorldOfRotActive() {
+        return worldOfRotTicksLeft > 0;
+    }
+
+    // enemies of the caster (anyone not them or their allies) suffer the effects of World of Rot
+    public static boolean isEnemyOfWorldOfRot(String ownerName) {
+        return isWorldOfRotActive() && !AlliancesServerEvents.isAlliedOrOwned(worldOfRotOwnerName, ownerName);
+    }
+
+    public static void startWorldOfRot(int tickDuration, Unit owner) {
+        worldOfRotTicksLeft = tickDuration;
+        worldOfRotOwnerName = owner.getOwnerName();
+        RTSPlayer rtsPlayer = PlayerServerEvents.getRTSPlayer(worldOfRotOwnerName);
+        worldOfRotOwnerId = rtsPlayer != null ? rtsPlayer.id : Integer.MIN_VALUE;
+        sendMessageToAllPlayers("abilities.reignofnether.world_of_rot.start", 0x55FF55, true, worldOfRotOwnerName);
+        applyWorldOfRotDebuffs();
+        syncWorldOfRot(true);
+    }
+
+    // eg. when an enemy with the debuff dies
+    public static void extendWorldOfRot(int ticks) {
+        if (!isWorldOfRotActive() || ticks <= 0)
+            return;
+        worldOfRotTicksLeft = Math.min(worldOfRotTicksLeft + ticks, WorldOfRot.MAX_DURATION_SECONDS * 20);
+        syncWorldOfRot(false);
+    }
+
+    // fresh: just cast. The client fades its tint in for that, but snaps it on if it's only joining midway.
+    private static void syncWorldOfRot(boolean fresh) {
+        AbilityClientboundPacket.doAbility(worldOfRotOwnerId, UnitAction.WORLD_OF_ROT_UPDATE, worldOfRotTicksLeft,
+                new BlockPos(fresh ? 1 : 0, 0, 0));
+    }
+
+    // refreshed regularly rather than applied once, so enemies who spawn or lose it later still get it
+    private static void applyWorldOfRotDebuffs() {
+        MobEffect debuff = MobEffectRegistrar.WORLD_OF_ROT.get();
+        for (LivingEntity le : new ArrayList<>(UnitServerEvents.getAllUnits())) {
+            if (!(le instanceof Unit unit) || !isEnemyOfWorldOfRot(unit.getOwnerName()))
+                continue;
+            MobEffectInstance existing = le.getEffect(debuff);
+            if (existing == null || existing.getDuration() < WorldOfRot.DEBUFF_REFRESH_TICKS)
+                le.addEffect(new MobEffectInstance(debuff, WorldOfRot.DEBUFF_TICKS, 0, true, false));
+        }
+    }
+
+    private static void endWorldOfRot() {
+        MobEffect debuff = MobEffectRegistrar.WORLD_OF_ROT.get();
+        for (LivingEntity le : new ArrayList<>(UnitServerEvents.getAllUnits()))
+            if (le.hasEffect(debuff))
+                le.removeEffect(debuff);
+
+        worldOfRotTicksLeft = 0; // synced before the owner is forgotten
+        syncWorldOfRot(false);
+        worldOfRotOwnerName = "";
+        worldOfRotOwnerId = Integer.MIN_VALUE;
+        sendMessageToAllPlayers("abilities.reignofnether.world_of_rot.end", 0xFFFFFF, true);
     }
 
     // spawns one neutral undead unit (zombie or skeleton at random) in each base owned by bloodMoonTarget
@@ -104,6 +178,16 @@ public class WorldEffectServerEvents {
             }
             if (bloodMoonTicksLeft % 20 == 0) {
                 AbilityClientboundPacket.doAbility(bloodMoonOwner.getId(), UnitAction.BLOOD_MOON, bloodMoonTicksLeft, bloodMoonTarget);
+            }
+        }
+
+        if (worldOfRotTicksLeft > 0) {
+            worldOfRotTicksLeft -= 1;
+            if (worldOfRotTicksLeft <= 0) {
+                endWorldOfRot();
+            } else if (worldOfRotTicksLeft % 20 == 0) {
+                applyWorldOfRotDebuffs();
+                syncWorldOfRot(false); // also brings anyone who has just (re)joined up to date
             }
         }
     }

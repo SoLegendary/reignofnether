@@ -188,6 +188,16 @@ public class ClientLevelMixin {
             cir.setReturnValue(new Vec3(0.25f, 0f, 0f));
     }
 
+    // fades towards green during World of Rot (Blood Moon replaces the sky colour entirely above)
+    @Inject(
+            method = "getSkyColor",
+            at = @At("RETURN"),
+            cancellable = true
+    )
+    private void reignofnether$tintSkyColor(Vec3 pPos, float pPartialTick, CallbackInfoReturnable<Vec3> cir) {
+        cir.setReturnValue(WorldEffectClientEvents.tintSkyColour(cir.getReturnValue()));
+    }
+
     @Inject(
             method = "setServerVerifiedBlockState",
             at = @At("HEAD"),

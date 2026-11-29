@@ -118,6 +118,7 @@ public enum UnitAction {
     CASTIGATION_TOGGLE,
     CASTIGATION_SET,
     WORLD_OF_ROT,
+    WORLD_OF_ROT_UPDATE, // clientbound only: syncs the world effect's time left
     CIVIL_ENCHANTMENT,
     CIVIL_ENCHANTMENT_AUTOCAST_ENABLE,
     CIVIL_ENCHANTMENT_AUTOCAST_DISABLE,

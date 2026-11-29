@@ -2,6 +2,8 @@ package com.solegendary.reignofnether.unit;
 
 import com.mojang.datafixers.util.Pair;
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.SoulSiphonPassive;
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.ScorchingGaze;
@@ -573,6 +575,11 @@ public class UnitServerEvents {
             for (ItemStack itemStack : itemStacks)
                 evt.getEntity().spawnAtLocation(itemStack);
         }
+
+        // enemies dying while rotting prolong the world of rot by their population
+        if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Unit unit &&
+                evt.getEntity().hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get()))
+            WorldEffectServerEvents.extendWorldOfRot(unit.getCost().population * WorldOfRot.EXTEND_TICKS_PER_POP);
 
         // for some reason, if we discard() creepers en masse via exploding them,
         // /rts-reset fails to run

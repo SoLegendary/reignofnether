@@ -36,6 +36,8 @@ import com.solegendary.reignofnether.unit.modelling.animations.WitherbornAnimati
 import com.solegendary.reignofnether.unit.packets.UnitAnimationClientboundPacket;
 import com.solegendary.reignofnether.util.MiscUtil;
 import com.solegendary.reignofnether.util.MyMath;
+import com.solegendary.reignofnether.util.ParticleUtil;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.core.BlockPos;
@@ -842,8 +844,12 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
 
     public void worldOfRot() {
         if (!level().isClientSide()) {
+            // another world effect may have started during the windup
+            if (WorldEffectServerEvents.isWorldOfRotActive() || WorldEffectServerEvents.isBloodMoonActive())
+                return;
             getHeroAbility(WorldOfRot.class).applyHealthCost(this);
             worldOfRotParticleTicksLeft = WorldOfRot.PARTICLE_TICKS;
+            WorldEffectServerEvents.startWorldOfRot(WorldOfRot.DURATION_SECONDS * ResourceCost.TICKS_PER_SECOND, this);
         }
     }
 
@@ -860,6 +866,9 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             double vy = look.y * WorldOfRot.PARTICLE_SPEED + random.nextGaussian() * WorldOfRot.PARTICLE_SPREAD;
             double vz = look.z * WorldOfRot.PARTICLE_SPEED + random.nextGaussian() * WorldOfRot.PARTICLE_SPREAD;
             serverLevel.sendParticles(ParticleRegistrar.GREEN_WITCH.get(), origin.x, origin.y, origin.z, 0, vx, vy, vz, 1);
+        }
+        if (worldOfRotParticleTicksLeft == 50) {
+            ParticleUtil.addParticleExplosion(ParticleRegistrar.GREEN_WITCH.get(), 30, level(), getEyePosition());
         }
     }
 

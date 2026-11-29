@@ -258,6 +258,12 @@ public class MobEffectIcons {
             "enchanted_tether"
     );
 
+    public static final MobEffectIcon WORLD_OF_ROT = new MobEffectIcon(
+            MobEffectRegistrar.WORLD_OF_ROT.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/icons/abilities/world_of_rot.png"),
+            "world_of_rot"
+    );
+
     @Nullable
     public static MobEffectIcon getIcon(MobEffectInstance mei) {
         for (MobEffectIcon effectIcon : EFFECT_ICONS)
@@ -307,6 +313,7 @@ public class MobEffectIcons {
             LIFESTEAL,
             WITHERING_FRENZY,
             PIGLIN_FERVOR,
-            ENCHANTED_TETHER
+            ENCHANTED_TETHER,
+            WORLD_OF_ROT
     );
 }

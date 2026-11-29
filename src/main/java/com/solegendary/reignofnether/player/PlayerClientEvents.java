@@ -420,7 +420,7 @@ public class PlayerClientEvents {
         AlliancesClient.playersWithAlliedControl.clear();
         PlayerColors.reset();
         PlayerDisplayClientEvents.resetDisplay();
-        WorldEffectClientEvents.resetBloodMoon();
+        WorldEffectClientEvents.resetWorldEffects();
         CustomBuildingClientEvents.setCustomBuildingToEdit(null);
     }
 
@@ -445,7 +445,7 @@ public class PlayerClientEvents {
         AlliancesClient.playersWithAlliedControl.clear();
         PlayerColors.reset();
         PlayerDisplayClientEvents.resetDisplay();
-        WorldEffectClientEvents.resetBloodMoon();
+        WorldEffectClientEvents.resetWorldEffects();
         CustomBuildingClientEvents.setCustomBuildingToEdit(null);
     }
 

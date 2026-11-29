@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
@@ -63,6 +64,30 @@ public class WorldTint {
         }
         if (ticks == 0)
             centre = null;
+    }
+
+    // skip the fade, eg. when joining mid-effect
+    public void snapOn() {
+        ticks = fadeTicks;
+        level = steps;
+        markSectionsDirty(centre);
+    }
+
+    // 0 to 1; smoother than the stepped block tint so it suits things that aren't baked into meshes (sky, fog)
+    public float getStrength() {
+        return (float) ticks / fadeTicks;
+    }
+
+    // multiplies a non-baked colour (components 0 to 1) by the tint at its current strength
+    public Vec3 tintColour(Vec3 colour) {
+        float strength = getStrength();
+        if (strength <= 0)
+            return colour;
+        return new Vec3(
+                colour.x * lerpChannel(rgb >> 16 & 0xFF, strength) / 255,
+                colour.y * lerpChannel(rgb >> 8 & 0xFF, strength) / 255,
+                colour.z * lerpChannel(rgb & 0xFF, strength) / 255
+        );
     }
 
     // can run with the level still loaded, so un-tint what is already meshed

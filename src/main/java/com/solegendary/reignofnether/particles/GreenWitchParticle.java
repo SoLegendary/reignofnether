@@ -21,7 +21,7 @@ public class GreenWitchParticle extends RisingParticle {
         super(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
         this.sprites = pSprites;
         // same brightness variation as the vanilla witch particle (purple is f, 0, f)
-        float f = pLevel.random.nextFloat() * 0.5F + 0.35F;
+        float f = pLevel.random.nextFloat() * 0.5F + 0.2F;
         this.setColor(0.0F, f, 0.0F);
         this.setSpriteFromAge(pSprites);
     }

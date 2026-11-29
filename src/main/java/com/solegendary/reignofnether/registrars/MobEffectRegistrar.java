@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.registrars;
 
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.unit.MyMobEffect;
 import com.solegendary.reignofnether.unit.WitheringFrenzyEffect;
@@ -140,6 +141,12 @@ public class MobEffectRegistrar {
     public static final UUID ENCHANTED_TETHER_UUID = UUID.fromString("12fd7bff-d0a0-470c-84ea-fc6fe49ce319");
     public static final RegistryObject<MobEffect> ENCHANTED_TETHER = MOB_EFFECTS.register("enchanted_tether", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
             .addAttributeModifier(AttributeRegistrar.SCALE.get(), "12fd7bff-d0a0-470c-84ea-fc6fe49ce319", 0.3, AttributeModifier.Operation.ADDITION));
+
+    // given to all enemies of the player who cast an active World of Rot (see WorldEffectServerEvents)
+    // armour is clamped at 0 by the vanilla armour attribute
+    public static final RegistryObject<MobEffect> WORLD_OF_ROT = MOB_EFFECTS.register("world_of_rot", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x4B8B2A)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE)
+            .addAttributeModifier(Attributes.ARMOR, "a94e1d62-7b3c-4f08-8e55-1c2d9b6a3f47", -WorldOfRot.ARMOUR_REDUCTION, AttributeModifier.Operation.ADDITION));
 
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||

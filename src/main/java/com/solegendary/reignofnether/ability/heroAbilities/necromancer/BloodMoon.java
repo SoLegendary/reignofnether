@@ -133,16 +133,21 @@ public class BloodMoon extends HeroAbility {
 
     private void use(Level level, Unit unitUsing, BuildingPlacement targetBpl) {
         boolean isBloodMoonActive;
+        boolean isWorldOfRotActive;
         if (level.isClientSide()) {
             isBloodMoonActive = WorldEffectClientEvents.isBloodMoonActive();
+            isWorldOfRotActive = WorldEffectClientEvents.isWorldOfRotActive();
             if (isBloodMoonActive) {
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.blood_moon.already_active"));
+            } else if (isWorldOfRotActive) {
+                HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.blood_moon.world_of_rot_active"));
             }
         } else {
             isBloodMoonActive = WorldEffectServerEvents.isBloodMoonActive();
+            isWorldOfRotActive = WorldEffectServerEvents.isWorldOfRotActive();
         }
 
-        if (!isBloodMoonActive) {
+        if (!isBloodMoonActive && !isWorldOfRotActive) {
             ((NecromancerUnit) unitUsing).getCastBloodMoonGoal().setAbility(this);
             ((NecromancerUnit) unitUsing).getCastBloodMoonGoal().startCasting();
             ((NecromancerUnit) unitUsing).getCastBloodMoonGoal().setTarget(targetBpl);

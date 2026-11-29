@@ -1308,7 +1308,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        WorldEffectServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetWorldEffects();
 
         for (BuildingPlacement bpl : BuildingServerEvents.getBuildings())
             if (bpl instanceof CustomBuildingPlacement cbpl)
@@ -1369,7 +1369,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        WorldEffectServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetWorldEffects();
 
         GameruleClientboundPacket.setScenarioMode(true);
         GameModeClientboundPacket.setAndLockAllClientGameModes(GameMode.SCENARIO);

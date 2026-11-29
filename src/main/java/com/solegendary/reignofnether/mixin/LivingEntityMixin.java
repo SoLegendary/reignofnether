@@ -275,6 +275,20 @@ public abstract class LivingEntityMixin extends Entity {
         }
     }
 
+    // units dying while rotting leave a puff of green witch particles instead of the vanilla poof
+    @Inject(
+            method = "makePoofParticles",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    public void makePoofParticles(CallbackInfo ci) {
+        if (this.level().isClientSide() && this.hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get())) {
+            ParticleUtil.addParticleExplosion(ParticleRegistrar.GREEN_WITCH.get(), 20, this.level(),
+                    this.position().add(0, this.getBbHeight() / 2, 0));
+            ci.cancel();
+        }
+    }
+
     @Inject(
             method = "isPushable",
             at = @At("HEAD"),

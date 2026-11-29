@@ -650,7 +650,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
     public void doBloodMoon(BuildingPlacement bpl) {
         if (level().isClientSide())
             return;
-        if (WorldEffectServerEvents.isBloodMoonActive())
+        if (WorldEffectServerEvents.isBloodMoonActive() || WorldEffectServerEvents.isWorldOfRotActive())
             return;
 
         int soulRank = consumeSoulsAndGetSoulRank();
