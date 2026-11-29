@@ -6,9 +6,9 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WitheringMark;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientEvents;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
-import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.modelling.animations.WitheringMarkAnimations;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,9 +24,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 
-// draws the withering mark eye as a camera-facing quad above any unit with the WITHERING_MARK effect
+// draws the withering mark eye as a camera-facing quad above any mob with the WITHERING_MARK effect
 // the eye is a flat plane so it doesn't need an entity or model, just the texture and the scale animation
 @OnlyIn(Dist.CLIENT)
 public class WitheringMarkRenderer {
@@ -44,11 +46,17 @@ public class WitheringMarkRenderer {
         if (camera == null)
             return;
 
-        List<LivingEntity> markedEntities = UnitClientEvents.getAllUnits().stream()
-                .filter(e -> !e.isRemoved() &&
-                        e.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) &&
-                        FogOfWarClientEvents.isInBrightChunk(e))
-                .toList();
+        // any mob can be marked, not just units, so look through everything rendered rather than UnitClientEvents.getAllUnits()
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null)
+            return;
+        List<LivingEntity> markedEntities = new ArrayList<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof LivingEntity le && !le.isRemoved() &&
+                    le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) &&
+                    FogOfWarClientEvents.isInBrightChunk(le))
+                markedEntities.add(le);
+        }
         if (markedEntities.isEmpty())
             return;
 

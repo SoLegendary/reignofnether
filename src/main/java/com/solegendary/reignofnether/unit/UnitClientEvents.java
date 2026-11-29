@@ -1648,14 +1648,15 @@ public class UnitClientEvents {
         if (effect == null)
             return;
 
-        for (LivingEntity entity : getAllUnits()) {
-            if (entityId == entity.getId() && entity instanceof Unit) {
-                if (duration > 0) {
-                    entity.addEffect(new MobEffectInstance(effect, duration, amplifier));
-                } else if (entity.getEffect(effect) != null) {
-                    entity.removeEffect(effect);
-                }
-            }
+        // not just units: non-RoN mobs (eg. a withering marked pig) need their effects mirrored too so they can be
+        // rendered. Players are excluded as vanilla already syncs theirs.
+        if (MC.level == null || !(MC.level.getEntity(entityId) instanceof Mob mob))
+            return;
+
+        if (duration > 0) {
+            mob.addEffect(new MobEffectInstance(effect, duration, amplifier));
+        } else if (mob.getEffect(effect) != null) {
+            mob.removeEffect(effect);
         }
     }
 }
