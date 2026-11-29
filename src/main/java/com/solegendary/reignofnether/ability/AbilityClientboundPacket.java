@@ -1,7 +1,7 @@
 package com.solegendary.reignofnether.ability;
 
 import com.solegendary.reignofnether.registrars.PacketHandler;
-import com.solegendary.reignofnether.time.TimeClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
@@ -119,7 +119,7 @@ public class AbilityClientboundPacket {
                         }
                     }
                     if (this.unitAction == UnitAction.BLOOD_MOON) {
-                        TimeClientEvents.setBloodMoonTicks((int) value, this.pos);
+                        WorldEffectClientEvents.setBloodMoonTicks((int) value, this.pos);
                     } else if (this.unitAction == UnitAction.SOUL_SIPHON_UPDATE) {
                         if (unit instanceof NecromancerUnit necromancer) {
                             necromancer.souls = (int) value;

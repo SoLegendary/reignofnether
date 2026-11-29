@@ -1,11 +1,5 @@
 package com.solegendary.reignofnether.ability.heroAbilities.necromancer;
 
-//Forces day to night under a blood red moon for the entire world temporarily
-//Raises the movement and attack speed of all of your units while active (other monster players' units are unaffected)
-//Soul Siphon extends the duration
-
-// play a cave sound and announce "A blood moon rises" in global chat
-
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -18,13 +12,13 @@ import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.resources.ResourceCost;
-import com.solegendary.reignofnether.time.TimeClientEvents;
-import com.solegendary.reignofnether.time.TimeServerEvents;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.goals.GenericTargetedSpellGoal;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.monsters.NecromancerUnit;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -140,12 +134,12 @@ public class BloodMoon extends HeroAbility {
     private void use(Level level, Unit unitUsing, BuildingPlacement targetBpl) {
         boolean isBloodMoonActive;
         if (level.isClientSide()) {
-            isBloodMoonActive = TimeClientEvents.isBloodMoonActive();
+            isBloodMoonActive = WorldEffectClientEvents.isBloodMoonActive();
             if (isBloodMoonActive) {
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.blood_moon.already_active"));
             }
         } else {
-            isBloodMoonActive = TimeServerEvents.isBloodMoonActive();
+            isBloodMoonActive = WorldEffectServerEvents.isBloodMoonActive();
         }
 
         if (!isBloodMoonActive) {

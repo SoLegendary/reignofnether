@@ -32,7 +32,7 @@ import com.solegendary.reignofnether.scenario.ScenarioClientEvents;
 import com.solegendary.reignofnether.sounds.SoundClientEvents;
 import com.solegendary.reignofnether.startpos.StartPosClientEvents;
 import com.solegendary.reignofnether.survival.SurvivalClientEvents;
-import com.solegendary.reignofnether.time.TimeClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 
@@ -420,7 +420,7 @@ public class PlayerClientEvents {
         AlliancesClient.playersWithAlliedControl.clear();
         PlayerColors.reset();
         PlayerDisplayClientEvents.resetDisplay();
-        TimeClientEvents.resetBloodMoon();
+        WorldEffectClientEvents.resetBloodMoon();
         CustomBuildingClientEvents.setCustomBuildingToEdit(null);
     }
 
@@ -445,7 +445,7 @@ public class PlayerClientEvents {
         AlliancesClient.playersWithAlliedControl.clear();
         PlayerColors.reset();
         PlayerDisplayClientEvents.resetDisplay();
-        TimeClientEvents.resetBloodMoon();
+        WorldEffectClientEvents.resetBloodMoon();
         CustomBuildingClientEvents.setCustomBuildingToEdit(null);
     }
 

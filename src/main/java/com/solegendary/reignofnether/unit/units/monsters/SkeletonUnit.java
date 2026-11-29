@@ -11,7 +11,7 @@ import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.time.NightUtils;
-import com.solegendary.reignofnether.time.TimeServerEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.goals.*;
@@ -241,7 +241,7 @@ public class SkeletonUnit extends Skeleton implements Unit, AttackerUnit, Ranged
             this.mountGoal.tick();
 
             if (tickCount % 20 == 0 && !level().isClientSide()) {
-                if (getOwnerName().equals(BloodMoon.ENEMY_NAME) && !TimeServerEvents.isBloodMoonActive()) {
+                if (getOwnerName().equals(BloodMoon.ENEMY_NAME) && !WorldEffectServerEvents.isBloodMoonActive()) {
                     hurt(this.damageSources().starve(), 1.33f);
                 }
             }

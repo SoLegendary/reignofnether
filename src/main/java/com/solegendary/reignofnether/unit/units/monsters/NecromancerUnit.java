@@ -20,7 +20,7 @@ import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.time.NightUtils;
-import com.solegendary.reignofnether.time.TimeServerEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAction;
@@ -650,13 +650,13 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
     public void doBloodMoon(BuildingPlacement bpl) {
         if (level().isClientSide())
             return;
-        if (TimeServerEvents.isBloodMoonActive())
+        if (WorldEffectServerEvents.isBloodMoonActive())
             return;
 
         int soulRank = consumeSoulsAndGetSoulRank();
         int bonusDuration = BloodMoon.BONUS_DURATION_PER_SOUL_RANK * soulRank;
 
-        TimeServerEvents.startBloodMoon(BloodMoon.DURATION + bonusDuration, this, bpl.centrePos);
+        WorldEffectServerEvents.startBloodMoon(BloodMoon.DURATION + bonusDuration, this, bpl.centrePos);
         AbilityClientboundPacket.doAbility(this.getId(), UnitAction.BLOOD_MOON, BloodMoon.DURATION + bonusDuration, bpl.centrePos);
     }
 

@@ -34,7 +34,7 @@ public class WorldOfRot extends WitherbornAbility {
     public static final double PARTICLE_SPEED = 0.25; // blocks per tick in the facing direction
     public static final double PARTICLE_SPREAD = 0.05; // random sideways velocity
 
-    public WorldOfRot() { // 150 mana, 360 cd
+    public WorldOfRot() { // 175 mana, 420 cd
         super(1, 15, UnitAction.WORLD_OF_ROT, 10 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
     }
 

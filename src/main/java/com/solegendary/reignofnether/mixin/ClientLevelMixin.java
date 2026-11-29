@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.sounds.SoundClientEvents;
 import com.solegendary.reignofnether.time.TimeClientEvents;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -183,7 +184,7 @@ public class ClientLevelMixin {
             cancellable = true
     )
     public void getSkyColor(Vec3 pPos, float pPartialTick, CallbackInfoReturnable<Vec3> cir) {
-        if (TimeClientEvents.isBloodMoonActive())
+        if (WorldEffectClientEvents.isBloodMoonActive())
             cir.setReturnValue(new Vec3(0.25f, 0f, 0f));
     }
 

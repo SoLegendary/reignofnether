@@ -543,6 +543,7 @@
     "abilities.reignofnether.scorching_gaze.rank1": "Rank 1: Lasts %ds",
     "abilities.reignofnether.scorching_gaze.rank2": "Rank 2: Lasts %ds",
     "abilities.reignofnether.scorching_gaze.rank3": "Rank 3: Lasts %ds",
+
     "abilities.reignofnether.essence_drain": "Essence Drain",
     "abilities.reignofnether.essence_drain.stats": "\uE006  %d/s   \uE004  %ds   \uE005  %d   \uE008  %d",
     "abilities.reignofnether.essence_drain.tooltip1": "Channel to siphon an enemy's life essence for up to %ds.",
@@ -569,9 +570,12 @@
     "abilities.reignofnether.castigation.rank3": "Rank 3: %d%% mana cost to health, %d%% increased durations",
     "abilities.reignofnether.world_of_rot": "World of Rot (Ultimate)",
     "abilities.reignofnether.world_of_rot.stats": "\uE004  %ds   \uE008  %d",
-    "abilities.reignofnether.world_of_rot.tooltip1": "Taint the world with a vile rot, weakening and slowing all enemies",
-    "abilities.reignofnether.world_of_rot.tooltip2": "by %d%% for %ds. Enemies that die during this effect extends it",
-    "abilities.reignofnether.world_of_rot.tooltip3": "to a max of %ds. Stronger units extend it more than weaker units.",
+    "abilities.reignofnether.world_of_rot.tooltip1": "Taint the world with a vile rot, slowing all enemies and ",
+    "abilities.reignofnether.world_of_rot.tooltip2": "buildings and increasing their damage taken by %d%% for %ds.",
+    "abilities.reignofnether.world_of_rot.tooltip3": "Enemies killed during this extends it based on their value (max %ds)",
+    "abilities.reignofnether.world_of_rot.start": "%s sees the world begin to rot away...",
+    "abilities.reignofnether.world_of_rot.end": "The decaying world is restored.",
+
     "abilities.reignofnether.intense_heat": "Intense Heat (Passive)",
     "abilities.reignofnether.intense_heat.tooltip1": "Enemies within %d blocks tick their fire damage",
     "abilities.reignofnether.intense_heat.tooltip2": "faster the closer they are to the wildfire.",

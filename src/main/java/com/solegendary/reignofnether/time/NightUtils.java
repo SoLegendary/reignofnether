@@ -8,6 +8,8 @@ import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,8 +22,8 @@ import java.util.List;
 public class NightUtils {
 
     public static boolean isInRangeOfNightSource(Vec3 pos, boolean clientSide) {
-        if ((clientSide && TimeClientEvents.isBloodMoonActive()) ||
-            (!clientSide && TimeServerEvents.isBloodMoonActive())) {
+        if ((clientSide && WorldEffectClientEvents.isBloodMoonActive()) ||
+            (!clientSide && WorldEffectServerEvents.isBloodMoonActive())) {
             return true;
         }
         List<BuildingPlacement> buildings = BuildingUtils.getBuildingsList(clientSide);

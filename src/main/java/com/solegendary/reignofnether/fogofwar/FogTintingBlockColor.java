@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.fogofwar;
 
 import com.solegendary.reignofnether.worldborder.WorldBorderClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -35,12 +36,16 @@ public class FogTintingBlockColor implements BlockColor {
         else if (FogOfWarClientEvents.isEnabled() && !FogOfWarClientEvents.isBlockVisible(pos)) {
             tint = FogOfWarClientEvents.FOG_TINT_RGB;
         }
-        if (tint == 0) return base;
 
         int original = (base == -1) ? 0xFFFFFF : base;
-        int r = (((original >> 16) & 0xFF) * ((tint >> 16) & 0xFF)) / 255;
-        int g = (((original >> 8)  & 0xFF) * ((tint >> 8)  & 0xFF)) / 255;
-        int b = (( original        & 0xFF) * ( tint        & 0xFF)) / 255;
-        return (r << 16) | (g << 8) | b;
+        int result = original;
+        if (tint != 0) {
+            int r = (((original >> 16) & 0xFF) * ((tint >> 16) & 0xFF)) / 255;
+            int g = (((original >> 8)  & 0xFF) * ((tint >> 8)  & 0xFF)) / 255;
+            int b = (( original        & 0xFF) * ( tint        & 0xFF)) / 255;
+            result = (r << 16) | (g << 8) | b;
+        }
+        result = WorldEffectClientEvents.applyWorldTint(result, pos); // independent of fog of war
+        return (tint == 0 && result == original) ? base : result;
     }
 }

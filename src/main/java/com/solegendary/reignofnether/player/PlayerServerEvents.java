@@ -37,7 +37,7 @@ import com.solegendary.reignofnether.scenario.ScenarioServerEvents;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.startpos.StartPosServerEvents;
 import com.solegendary.reignofnether.survival.SurvivalServerEvents;
-import com.solegendary.reignofnether.time.TimeServerEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.time.TimeUtils;
 import com.solegendary.reignofnether.tutorial.TutorialServerEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
@@ -1308,7 +1308,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        TimeServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetBloodMoon();
 
         for (BuildingPlacement bpl : BuildingServerEvents.getBuildings())
             if (bpl instanceof CustomBuildingPlacement cbpl)
@@ -1369,7 +1369,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        TimeServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetBloodMoon();
 
         GameruleClientboundPacket.setScenarioMode(true);
         GameModeClientboundPacket.setAndLockAllClientGameModes(GameMode.SCENARIO);

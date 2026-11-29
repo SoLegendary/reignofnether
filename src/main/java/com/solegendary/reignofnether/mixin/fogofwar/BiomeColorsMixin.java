@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.mixin.fogofwar;
 
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientEvents;
 import com.solegendary.reignofnether.worldborder.WorldBorderClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -47,13 +48,18 @@ public abstract class BiomeColorsMixin {
                             FogOfWarClientEvents.isBlockVisible(x - 1, z) &&
                             FogOfWarClientEvents.isBlockVisible(x, z - 1) &&
                             FogOfWarClientEvents.isBlockVisible(x - 1, z - 1);
-            if (allVisible) return;
-            tint = FogOfWarClientEvents.FOG_TINT_RGB;
+            if (!allVisible)
+                tint = FogOfWarClientEvents.FOG_TINT_RGB;
         }
-        if (tint == 0) return;
-        int r = (((original >> 16) & 0xFF) * ((tint >> 16) & 0xFF)) / 255;
-        int g = (((original >> 8)  & 0xFF) * ((tint >> 8)  & 0xFF)) / 255;
-        int b = (( original        & 0xFF) * ( tint        & 0xFF)) / 255;
-        cir.setReturnValue((r << 16) | (g << 8) | b);
+        int result = original;
+        if (tint != 0) {
+            int r = (((original >> 16) & 0xFF) * ((tint >> 16) & 0xFF)) / 255;
+            int g = (((original >> 8)  & 0xFF) * ((tint >> 8)  & 0xFF)) / 255;
+            int b = (( original        & 0xFF) * ( tint        & 0xFF)) / 255;
+            result = (r << 16) | (g << 8) | b;
+        }
+        result = WorldEffectClientEvents.applyWorldTint(result, pos); // independent of fog of war
+        if (result != original)
+            cir.setReturnValue(result);
     }
 }

@@ -1,6 +1,5 @@
 package com.solegendary.reignofnether.time;
 
-import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.config.ReignOfNetherClientConfigs;
 import com.solegendary.reignofnether.debug.RtsDebugClientEvents;
 import com.solegendary.reignofnether.guiscreen.TopdownGui;
@@ -10,18 +9,13 @@ import com.solegendary.reignofnether.matchstart.MatchStartScreen;
 import com.solegendary.reignofnether.minimap.MinimapClientEvents;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
-import com.solegendary.reignofnether.registrars.SoundRegistrar;
-import com.solegendary.reignofnether.sounds.FadeableMusicInstance;
-import com.solegendary.reignofnether.sounds.SoundClientEvents;
 import com.solegendary.reignofnether.survival.SurvivalClientEvents;
 import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
 import com.solegendary.reignofnether.tutorial.TutorialStage;
 import com.solegendary.reignofnether.util.MyRenderer;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,7 +26,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import static com.solegendary.reignofnether.time.TimeUtils.*;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
@@ -65,52 +58,6 @@ public class TimeClientEvents {
             null,
             null
     );
-    private static Button bloodMoonButton = getBloodMoonButton();
-    private static int bloodMoonTicksLeft = 0;
-    private static BlockPos bloodMoonPos = null;
-
-    public static void resetBloodMoon() {
-        bloodMoonTicksLeft = 0;
-        bloodMoonPos = null;
-    }
-
-    public static boolean isBloodMoonActive() {
-        return bloodMoonTicksLeft > 0;
-    }
-
-    private static Button getBloodMoonButton() {
-        return new Button("Clock",
-                14,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/blood_moon.png"),
-                null,
-                null,
-                () -> false,
-                () -> !OrthoviewClientEvents.isEnabled() || !isBloodMoonActive(),
-                () -> true,
-                null,
-                () -> {
-                    if (bloodMoonPos != null)
-                        OrthoviewClientEvents.centreCameraOnPos(bloodMoonPos);
-                },
-                List.of(
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning1"), Style.EMPTY.withColor(0xFF0000)),
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning2", getTimeStrFromTicks(bloodMoonTicksLeft))),
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning3"))
-                )
-        );
-    }
-
-    public static void setBloodMoonTicks(int tickDuration, BlockPos pos) {
-        boolean newBloodMoon = tickDuration > 0 && bloodMoonTicksLeft <= 0;
-        bloodMoonTicksLeft = tickDuration;
-        bloodMoonPos = pos;
-        if (newBloodMoon) {
-            SoundClientEvents.playFadeableMusicInstance(new FadeableMusicInstance(SoundRegistrar.BLOOD_MOON_SONG.get()));
-        } else if (tickDuration <= 0) {
-            SoundClientEvents.stopFadeableMusicInstance();
-        }
-    }
-
     // render directly above the minimap
     @SubscribeEvent
     public static void renderOverlay(RenderGuiOverlayEvent.Post evt) {
@@ -119,14 +66,22 @@ public class TimeClientEvents {
             return;
         }
 
-        if (!isBloodMoonActive()) {
+        if (!WorldEffectClientEvents.isBloodMoonActive()) {
             updateClockPos();
             evt.getGuiGraphics().renderItem(new ItemStack(Items.CLOCK), xPos, yPos);
             evt.getGuiGraphics().renderItemDecorations(MC.font, new ItemStack(Items.CLOCK), xPos, yPos);
         }
     }
 
-    private static void updateClockPos() {
+    public static int getClockXPos() {
+        return xPos;
+    }
+
+    public static int getClockYPos() {
+        return yPos;
+    }
+
+    public static void updateClockPos() {
         int screenWidth = MC.getWindow().getGuiScaledWidth();
         int screenHeight = MC.getWindow().getGuiScaledHeight();
         int radius = MinimapClientEvents.getMapGuiRadius();
@@ -157,24 +112,16 @@ public class TimeClientEvents {
 
         updateClockPos();
 
-        bloodMoonButton = getBloodMoonButton();
-        if (!bloodMoonButton.isHidden.get() && evt.getScreen() instanceof TopdownGui) {
-            bloodMoonButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
-            if (bloodMoonButton.isMouseOver(evt.getMouseX(), evt.getMouseY()))
-                bloodMoonButton.renderTooltip(evt.getGuiGraphics(), evt.getMouseX(), evt.getMouseY());
-        } else if (!clockButton.isHidden.get() && evt.getScreen() instanceof TopdownGui)
+        if (!WorldEffectClientEvents.isBloodMoonActive() && !clockButton.isHidden.get() && evt.getScreen() instanceof TopdownGui)
             clockButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
     }
 
     @SubscribeEvent
     public static void onMousePress(ScreenEvent.MouseButtonPressed.Post evt) {
-        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1) {
+        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1)
             clockButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), true);
-            bloodMoonButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), true);
-        } else if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_2) {
+        else if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_2)
             clockButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), false);
-            bloodMoonButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), false);
-        }
     }
 
     @SubscribeEvent
@@ -191,7 +138,7 @@ public class TimeClientEvents {
                 evt.getMouseY() > yPos &&
                 evt.getMouseY() <= yPos + GUI_LENGTH;
 
-        if (!isBloodMoonActive() && (isMouseOver || showClockTooltip)) {
+        if (!WorldEffectClientEvents.isBloodMoonActive() && (isMouseOver || showClockTooltip)) {
 
             // 'day' is when undead start burning, ~500
             // 'night' is when undead stop burning, ~12500

@@ -14,16 +14,6 @@ Essence drain
     [❌] Break on max range or target death/removal
     [❌] Auto rotation
 
-Withering mark
-    [❌] Buff on attackers
-    [❌] Move on target death/removal to nearest ally
-    [❌] Sync sound and animation
-
-Castigation
-    [❌] Green particle effect on usage
-    [❌] Damage and cooldown reduction
-    [❌] Error if can't afford health
-
 World of Rot
     [❌] Global effect like blood moon
     [❌] Green overlay and sky
@@ -52,6 +42,8 @@ Quality of Life
 
 [❌] Thin highlight on targetable mobs when cursor action is a buff (like enchanter abilities)
 [❌] Ctrl + left-click now selects all units of the same type nearby (same as double click)
+
+[🟡] Blood moon now tints blocks red in the affected area
 
 Bugfixes
 --------
