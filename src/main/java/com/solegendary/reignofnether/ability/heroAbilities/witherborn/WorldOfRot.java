@@ -36,13 +36,6 @@ public class WorldOfRot extends WitherbornAbility {
     public static final int EXTEND_TICKS_PER_POP = 10; // when an enemy with the debuff dies
     public static final float BUILDING_DAMAGE_MULT = 1 + DEBUFF_PERCENT / 100f;
     public static final float BUILDING_PRODUCTION_SPEED_MULT = 1 - DEBUFF_PERCENT / 100f;
-    // the debuff is short and refreshed so that new and returning enemies get it and it clears itself if the effect ends
-    public static final int DEBUFF_TICKS = 80;
-    public static final int DEBUFF_REFRESH_TICKS = 60;
-    public static final int PARTICLE_TICKS = 3 * ResourceCost.TICKS_PER_SECOND; // how long the cast burst lasts
-    public static final int PARTICLES_PER_TICK = 6;
-    public static final double PARTICLE_SPEED = 0.25; // blocks per tick in the facing direction
-    public static final double PARTICLE_SPREAD = 0.05; // random sideways velocity
 
     public WorldOfRot() { // 175 mana, 420 cd
         super(1, 15, UnitAction.WORLD_OF_ROT, 10 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);

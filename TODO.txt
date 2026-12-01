@@ -10,42 +10,36 @@ Witherborn
 Essence drain
     [❌] Damage and healing, including magic damage type
 
+Withering Mark
+    [❌] doesn't work for ranged units right now
+
 World of Rot
-    [❌] Mob effect
+    [❌] Mob and building effect
 
 
 Balance
 -------
-
+[❌] Nerf creeper damage to farms
 
 Quality of Life
 ---------------
-[❌] rtsmap.json expansion for scenario whitelisted units/items/research
-    - whitelist
-        - unit<list>
-            - scenarioId: list
-            - whitelist: [ unit1, unit2, unit3, ...]
-        - building
-        - research
-        - item
-
-    [❌] Commands to modify it in memory
-    [❌] Save as .dat file separately so we can retain modifications
-
 [❌] Thin highlight on targetable mobs when cursor action is a buff (like enchanter abilities)
 [❌] Ctrl + left-click now selects all units of the same type nearby (same as double click)
-
+[❌] /rtsapi commands now have an additional boolean (true/false) argument at the end for whether they should be queued
 [🟡] Blood moon now tints blocks red in the affected area
+[🟡] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
+[❌] Added a new hidden gamerule `betaFeatures` (default off)
 
 Bugfixes
 --------
+[❌] Fixed hoglins getting stuck spinning on some blocks
 [❌] Pressing D to return resources now has the worker go back to work correctly afterwards
 [🟡] Fixed iron golems sometimes attacking allied units (again)
-[❌] Monster market upgrade catalyst required count is weird?
-[❌] Brutes move too slow with shield up while attacking enemies
-[❌] Militia unable to be enchanted
-[❌] Concurrent Modification Exception when multiple players are in the game and a beacon victory triggers
+[✅] Fixed brutes moving too slow with a shield up while targeting enemies
 [✅] Fixed the healthbars for many heroes appearing too low down
+[✅] Fixed beacon victories causing a server crash in games with 3+ players
+[✅] Fixed a crash when an uninterruptible unit is stunned or frozen
+
 
 Languages
 ---------

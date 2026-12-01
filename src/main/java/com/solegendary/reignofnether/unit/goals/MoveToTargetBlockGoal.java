@@ -58,8 +58,7 @@ public class MoveToTargetBlockGoal extends Goal {
     private int paceTicks = 0;
 
     private static float uncappedSpeedMod(Unit u) {
-        float speedMod = u.getSpeedModifier();
-        return speedMod < 1.0f ? (float) Math.sqrt(speedMod) : speedMod;
+        return u.getNavSpeedModifier();
     }
 
     public float getSpeedMod(Unit u) {

@@ -40,6 +40,9 @@ public interface HeroUnit extends Unit {
     int DEFAULT_SIGHT_RANGE = 24;
     float EXP_REQ_MULTIPLIER = 1.6f;
 
+    int NEUTRAL_HERO_BOUNTY_VALUE_BASE = 200;
+    int NEUTRAL_HERO_BOUNTY_VALUE_PER_LEVEL = 60;
+
     static void tick(HeroUnit heroUnit) {
         if (heroUnit.needsStatSync()) {
             heroUnit.setStatsForLevel();
@@ -65,6 +68,15 @@ public interface HeroUnit extends Unit {
     public void setNeedsStatSync(boolean value);
 
     static ResourceCost getReviveCost(int heroLevel) {
+        return ResourceCost.Unit(
+                ResourceCosts.HERO_BASE_REVIVE_COST.food + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.food),
+                ResourceCosts.HERO_BASE_REVIVE_COST.wood + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.wood),
+                ResourceCosts.HERO_BASE_REVIVE_COST.ore + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.ore),
+                (ResourceCosts.HERO_BASE_REVIVE_COST.ticks + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.ticks)) / 20,
+                ResourceCosts.HERO_BASE_REVIVE_COST.population);
+    }
+
+    static ResourceCost getBountyValue(int heroLevel) {
         return ResourceCost.Unit(
                 ResourceCosts.HERO_BASE_REVIVE_COST.food + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.food),
                 ResourceCosts.HERO_BASE_REVIVE_COST.wood + (Mth.clamp(heroLevel, 1, 10) * ResourceCosts.HERO_EXTRA_REVIVE_COST_PER_LEVEL.wood),

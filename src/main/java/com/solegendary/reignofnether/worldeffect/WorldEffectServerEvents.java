@@ -115,9 +115,7 @@ public class WorldEffectServerEvents {
         for (LivingEntity le : new ArrayList<>(UnitServerEvents.getAllUnits())) {
             if (!(le instanceof Unit unit) || !isEnemyOfWorldOfRot(unit.getOwnerName()))
                 continue;
-            MobEffectInstance existing = le.getEffect(debuff);
-            if (existing == null || existing.getDuration() < WorldOfRot.DEBUFF_REFRESH_TICKS)
-                le.addEffect(new MobEffectInstance(debuff, WorldOfRot.DEBUFF_TICKS, 0, true, false));
+            le.addEffect(new MobEffectInstance(debuff, 30, 0, true, false));
         }
     }
 

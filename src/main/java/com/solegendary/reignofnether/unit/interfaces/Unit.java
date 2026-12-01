@@ -804,6 +804,13 @@ public interface Unit {
         return 1.0f;
     }
 
+    // navigation moves at roughly the square of the modifier passed to it, so slowed units pass the square root
+    // to actually move at getSpeedModifier() of their base speed
+    default float getNavSpeedModifier() {
+        float speedMod = getSpeedModifier();
+        return speedMod < 1.0f ? (float) Math.sqrt(speedMod) : speedMod;
+    }
+
     static Ability getAbility(Unit unit, UnitAction abilityAction) {
         for (Ability ability : unit.getAbilities().get())
             if (ability.action.equals(abilityAction))

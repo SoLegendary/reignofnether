@@ -672,17 +672,21 @@ public class UnitServerEvents {
                 Resources resources;
                 int food = (int) (cost.food * bountyPercent);
                 int wood = (int) (cost.wood * bountyPercent);
-                int ore =  (int) (cost.ore * bountyPercent);
+                int ore = (int) (cost.ore * bountyPercent);
                 if (ItemServerEvents.ENABLED) {
                     CompoundTag etag = evt.getEntity().getPersistentData();
                     if (etag.contains("emeraldBounty")) {
                         resources = Resources.emeralds(killerName, etag.getInt("emeraldBounty"));
+                    } else if (unitKilled instanceof HeroUnit heroUnit) { // heroes are worth 0 normally
+                        int heroValue = HeroUnit.NEUTRAL_HERO_BOUNTY_VALUE_BASE + (HeroUnit.NEUTRAL_HERO_BOUNTY_VALUE_PER_LEVEL * heroUnit.getHeroLevel());
+                        resources = Resources.emeralds(killerName, (int) (heroValue * bountyPercent));
                     } else {
                         resources = Resources.emeralds(killerName, food + wood + ore);
                     }
                 } else {
                     resources = new Resources(killerName, food, wood, ore);
                 }
+
                 if (resources.getTotalValue() > 0) {
                     ResourcesClientboundPacket.showFloatingText(resources, evt.getEntity().getOnPos());
                     ResourcesServerEvents.addSubtractResources(resources);
@@ -1231,9 +1235,6 @@ public class UnitServerEvents {
             evt.getOldEffectInstance() == null) {
             EnchantmentUtil.updateEnchantLevels(evt.getEntity(), false);
         }
-        if (evt.getEntity() instanceof Unit unit && MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) && unit.uninterruptable()) {
-            evt.setCanceled(true);
-        }
         if (!evt.getEntity().level().isClientSide())
             UnitSyncMobEffectsClientboundPacket.addEffectClientside(evt.getEntity(), evt.getEffectInstance());
     }
@@ -1276,6 +1277,12 @@ public class UnitServerEvents {
             (evt.getEffectInstance().getEffect() == MobEffects.POISON ||
             evt.getEffectInstance().getEffect() == MobEffects.REGENERATION)) {
             evt.setResult(Event.Result.ALLOW);
+        }
+        // uninterruptable units ignore stun, freeze, etc.
+        if (evt.getEntity() instanceof Unit unit &&
+            MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) &&
+            unit.uninterruptable()) {
+            evt.setResult(Event.Result.DENY);
         }
     }
 

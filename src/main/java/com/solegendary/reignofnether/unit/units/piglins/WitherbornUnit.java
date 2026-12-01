@@ -848,7 +848,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             if (WorldEffectServerEvents.isWorldOfRotActive() || WorldEffectServerEvents.isBloodMoonActive())
                 return;
             getHeroAbility(WorldOfRot.class).applyHealthCost(this);
-            worldOfRotParticleTicksLeft = WorldOfRot.PARTICLE_TICKS;
+            worldOfRotParticleTicksLeft = 60;
             WorldEffectServerEvents.startWorldOfRot(WorldOfRot.DURATION_SECONDS * ResourceCost.TICKS_PER_SECOND, this);
         }
     }
@@ -861,10 +861,10 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
 
         Vec3 look = getLookAngle();
         Vec3 origin = getEyePosition().add(0, 0.5, 0);
-        for (int i = 0; i < WorldOfRot.PARTICLES_PER_TICK; i++) {
-            double vx = look.x * WorldOfRot.PARTICLE_SPEED + random.nextGaussian() * WorldOfRot.PARTICLE_SPREAD;
-            double vy = look.y * WorldOfRot.PARTICLE_SPEED + random.nextGaussian() * WorldOfRot.PARTICLE_SPREAD;
-            double vz = look.z * WorldOfRot.PARTICLE_SPEED + random.nextGaussian() * WorldOfRot.PARTICLE_SPREAD;
+        for (int i = 0; i < 6; i++) {
+            double vx = look.x * 0.25f + random.nextGaussian() * 0.05;
+            double vy = look.y * 0.25f + random.nextGaussian() * 0.05;
+            double vz = look.z * 0.25f + random.nextGaussian() * 0.05;
             serverLevel.sendParticles(ParticleRegistrar.GREEN_WITCH.get(), origin.x, origin.y, origin.z, 0, vx, vy, vz, 1);
         }
         if (worldOfRotParticleTicksLeft == 50) {

@@ -1180,11 +1180,17 @@ public class PlayerServerEvents {
                 ReignOfNether.LOGGER.error("ConcurrentModificationException during beaconVictory", e);
             }
         } else {
-            for (RTSPlayer p : rtsPlayers) {
-                String n = p.name;
-                if (AlliancesServerEvents.isAllied(playerName, n) || n.equals(playerName)) continue;
-                defeat(n, Component.translatable("server.reignofnether.beacon_defeat").getString());
+            // defeat() removes from rtsPlayers, so collect the losers first rather than defeating while iterating
+            List<String> loserNames = new ArrayList<>();
+            synchronized (rtsPlayers) {
+                for (RTSPlayer p : rtsPlayers) {
+                    String n = p.name;
+                    if (AlliancesServerEvents.isAllied(playerName, n) || n.equals(playerName)) continue;
+                    loserNames.add(n);
+                }
             }
+            for (String n : loserNames)
+                defeat(n, Component.translatable("server.reignofnether.beacon_defeat").getString());
         }
     }
 
