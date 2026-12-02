@@ -1,7 +1,9 @@
 package com.solegendary.reignofnether.ability.heroAbilities.enchanter;
 
 import com.solegendary.reignofnether.ability.HeroAbility;
+import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,5 +23,10 @@ public abstract class AbstractEnchantment extends HeroAbility {
 
     public boolean canEnchant(LivingEntity le) {
         return le instanceof Unit;
+    }
+
+    @Override
+    public boolean isHighlightedTarget(LivingEntity target) {
+        return UnitClientEvents.getPlayerToEntityRelationship(target) == Relationship.OWNED && canEnchant(target);
     }
 }

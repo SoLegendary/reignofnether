@@ -414,11 +414,25 @@ public class GatherResourcesGoal extends MoveToTargetBlockGoal {
     public void saveAndReturnResources() {
         Unit unit = (Unit) mob;
         if (unit.getReturnResourcesGoal() != null) {
-            this.saveState();
+            if (data.hasData()) {
+                this.saveState();
+            } else if (!saveData.hasData() && permSaveData.hasData()) {
+                // not currently gathering (eg. idle, or already returning): resume the last known task instead
+                copyData(permSaveData, saveData);
+            }
             unit.resetBehaviours();
             WorkerUnit.resetBehaviours((WorkerUnit) unit);
             unit.getReturnResourcesGoal().returnToClosestBuilding();
         }
+    }
+
+    private static void copyData(TargetResourcesSave from, TargetResourcesSave to) {
+        to.todoGatherTargets.clear();
+        to.todoGatherTargets.addAll(from.todoGatherTargets);
+        to.gatherTarget = from.gatherTarget;
+        to.targetResourceName = from.targetResourceName;
+        to.targetResourceSource = from.targetResourceSource;
+        to.targetFarm = from.targetFarm;
     }
 
     private void saveState() {

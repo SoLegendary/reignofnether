@@ -112,6 +112,9 @@ public class Ability {
             unit.setCharges(this, unit.getAbilityCharges(this) - 1);
     }
 
+    // clientside only: if true, target is outlined while this ability is the active left click action
+    public boolean isHighlightedTarget(LivingEntity target) { return false; }
+
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) { }
 
     public void use(Level level, BuildingPlacement buildingUsing, LivingEntity targetEntity) { }

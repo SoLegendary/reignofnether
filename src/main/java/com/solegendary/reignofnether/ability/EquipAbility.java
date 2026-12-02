@@ -7,7 +7,9 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
@@ -83,6 +85,12 @@ public abstract class EquipAbility extends Ability {
 
     public boolean hasItemInSlot(LivingEntity entity) {
         return entity.hasItemInSlot(equipmentSlot);
+    }
+
+    @Override
+    public boolean isHighlightedTarget(LivingEntity target) {
+        return UnitClientEvents.getPlayerToEntityRelationship(target) == Relationship.OWNED &&
+                isCorrectUnit(target) && !isWindcaller(target) && !hasSameItem(target);
     }
 
     protected void doEquip(LivingEntity entity) {

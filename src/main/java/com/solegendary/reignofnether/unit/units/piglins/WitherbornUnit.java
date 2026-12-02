@@ -241,7 +241,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
     final static private float baseMaxMana = 125;
     private float maxMana = baseMaxMana;
     private float mana = maxMana;
-    final static private float manaRegenPerSecond = 0.8f;
+    final static private float manaRegenPerSecond = 0.7f;
     final static private float manaBonusPerLevel = 8;
     @Override public float getMaxMana() { return maxMana; }
     @Override public void setMaxMana(float amount) {
@@ -256,8 +256,8 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             HeroClientboundPacket.setMana(getId(), this.mana);
     }
 
-    final static public float attackDamage = 8.0f;
-    final static public float attackBonusPerLevel = 0.7f;
+    final static public float attackDamage = 6.0f;
+    final static public float attackBonusPerLevel = 0.6f;
     final static public float attacksPerSecond = 0.35f;
     final static public float maxHealth = 150.0f;
     final static public float maxHealthBonusPerLevel = 10.0f;

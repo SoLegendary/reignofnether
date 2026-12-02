@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.cursor;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.alliance.AlliancesClient;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -117,7 +118,41 @@ public class CursorClientEvents {
         return rightClickStartBp;
     }
 
+    // ability behind leftClickAction, resolved lazily from the selected units/buildings and cached since this is
+    // queried per rendered entity per frame. Only valid while leftClickAbilityAction == leftClickAction
+    private static Ability leftClickAbility = null;
+    private static UnitAction leftClickAbilityAction = null;
+
+    private static void clearLeftClickAbilityCache() {
+        leftClickAbility = null;
+        leftClickAbilityAction = null;
+    }
+
+    // true if the active left click ability targets this entity (eg. enchants), so it should be outlined
+    public static boolean isHighlightedByLeftClickAbility(LivingEntity entity) {
+        if (leftClickAction == null)
+            return false;
+        if (leftClickAbilityAction != leftClickAction) {
+            leftClickAbilityAction = leftClickAction;
+            leftClickAbility = null;
+            for (LivingEntity le : UnitClientEvents.getSelectedUnits()) {
+                if (le instanceof Unit unit && leftClickAbility == null)
+                    for (Ability ability : unit.getAbilities().get())
+                        if (ability.action == leftClickAction && ability.canTargetEntities)
+                            leftClickAbility = ability;
+            }
+            for (BuildingPlacement bpl : BuildingClientEvents.getSelectedBuildings()) {
+                if (leftClickAbility == null)
+                    for (Ability ability : bpl.getAbilities())
+                        if (ability.action == leftClickAction && ability.canTargetEntities)
+                            leftClickAbility = ability;
+            }
+        }
+        return leftClickAbility != null && leftClickAbility.isHighlightedTarget(entity);
+    }
+
     public static void setLeftClickAction(UnitAction actionName) {
+        clearLeftClickAbilityCache();
         if (actionName != null)
             leftClickSandboxAction = null;
         if (actionName != null &&
@@ -143,8 +178,10 @@ public class CursorClientEvents {
     }
 
     public static void setLeftClickSandboxAction(SandboxAction actionName) {
-        if (actionName != null)
+        if (actionName != null) {
             leftClickAction = null;
+            clearLeftClickAbilityCache();
+        }
         leftClickSandboxAction = actionName;
     }
 

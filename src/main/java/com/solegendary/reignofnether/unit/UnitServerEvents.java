@@ -1108,7 +1108,7 @@ public class UnitServerEvents {
                 RANDOM.nextFloat() < aUnit.getExplosiveChance() && evt.getAmount() > 0.1f) {
                 doExplosiveHit((LivingEntity) aUnit, evt.getEntity());
             }
-            if (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypes.MOB_PROJECTILE)) {
+            if (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypes.MOB_PROJECTILE) || evt.getSource().is(DamageTypes.ARROW)) {
                 // before lifesteal is read, so the hit that triggers it also benefits
                 WitheringMark.applyFrenzy((LivingEntity) aUnit, evt.getEntity());
                 float lifeDmgPerc = aUnit.getLifeStealPercent();
