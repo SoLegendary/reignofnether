@@ -54,10 +54,10 @@ Custom command support has been added for normal buildings using `/rtsapi buildi
 - /rtsapi unit anchor set &lt;targets&gt; [ownerName] &lt;anchor&gt;
 - /rtsapi unit anchor remove &lt;from&gt; &lt;to&gt;
 - /rtsapi unit anchor remove &lt;targets&gt; [ownerName]
-- /rtsapi unit action &lt;selectFrom&gt; &lt;selectTo&gt; &lt;ownerName&gt; &lt;action&gt; [targetPos]
-- /rtsapi unit action &lt;selectFrom&gt; &lt;selectTo&gt; &lt;ownerName&gt; &lt;action&gt; &lt;targetFrom&gt; &lt;targetTo&gt;
-- /rtsapi unit action &lt;targets&gt; &lt;ownerName&gt; &lt;action&gt; [targetPos]
-- /rtsapi unit action &lt;targets&gt; &lt;ownerName&gt; &lt;action&gt; &lt;target&gt;
+- /rtsapi unit action &lt;selectFrom&gt; &lt;selectTo&gt; &lt;ownerName&gt; &lt;action&gt; [targetPos] [shiftQueue]
+- /rtsapi unit action &lt;selectFrom&gt; &lt;selectTo&gt; &lt;ownerName&gt; &lt;action&gt; &lt;targetFrom&gt; &lt;targetTo&gt; [shiftQueue]
+- /rtsapi unit action &lt;targets&gt; &lt;ownerName&gt; &lt;action&gt; [targetPos] [shiftQueue]
+- /rtsapi unit action &lt;targets&gt; &lt;ownerName&gt; &lt;action&gt; &lt;target&gt; [shiftQueue]
 - /rtsapi unit enemysearch &lt;selectFrom&gt; &lt;selectTo&gt; &lt;ownerName&gt; &lt;behaviour&gt;
 - /rtsapi unit enemysearch &lt;targets&gt; &lt;ownerName&gt; &lt;behaviour&gt;
 

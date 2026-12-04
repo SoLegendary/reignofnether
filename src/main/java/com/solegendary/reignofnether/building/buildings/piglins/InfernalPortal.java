@@ -52,6 +52,8 @@ public class InfernalPortal extends ProductionBuilding implements NetherConverti
         this.productions.add(ProductionItems.PIGLIN_MERCHANT_REVIVE, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.WILDFIRE, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.WILDFIRE_REVIVE, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.WITHERBORN, Keybindings.abilitySlot3); // gated behind the betaFeatures gamerule
+        this.productions.add(ProductionItems.WITHERBORN_REVIVE, Keybindings.abilitySlot3);
 
         setActiveAddon(NetherConvertingAddon.class, this, true);
     }

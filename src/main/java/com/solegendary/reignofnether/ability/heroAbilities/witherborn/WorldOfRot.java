@@ -34,6 +34,7 @@ public class WorldOfRot extends WitherbornAbility {
     public static final int DURATION_SECONDS = 30;
     public static final int MAX_DURATION_SECONDS = 90;
     public static final int EXTEND_TICKS_PER_POP = 10; // when an enemy with the debuff dies
+    public static final int EXTEND_TICKS_BASE = 5;
     public static final float BUILDING_DAMAGE_MULT = 1 + DEBUFF_PERCENT / 100f;
     public static final float BUILDING_PRODUCTION_SPEED_MULT = 1 - DEBUFF_PERCENT / 100f;
 

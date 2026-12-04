@@ -13,9 +13,6 @@ Essence drain
 Withering Mark
     [❌] doesn't work for ranged units right now
 
-World of Rot
-    [❌] building effect
-
 
 Balance
 -------
@@ -25,6 +22,7 @@ Balance
 
 Villagers
 [❌] Raised ravager artillery siege range from 32 to 36
+[❌] The Enchanter's Enchanted Tether now has +1 charge at all levels
 [❌] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
 [❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
     - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
@@ -33,8 +31,8 @@ Villagers
 
 Monsters
 [❌] Creeper health reduced from 20 to 15
+[❌] Staff of lightning no longer creates fire on impact
 [❌] Skeletons and zombies garrisoned in a Dark watchtower now gain hats to avoid burning in sunlight
-[❌] Staff of lightning cost increased from 600 to 750
 
 Piglins
 [❌] The Piglin Merchant's loot explosion now grants heavy tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
@@ -51,10 +49,10 @@ Quality of Life
 [✅] Valid friendly targets are now highlighted when you have an enchant action on your cursor
 [✅] Ctrl + left-click now selects all units of the same type nearby (same as double click)
 [✅] Blood moon now tints blocks red in the affected area
+[✅] /rtsapi unit action commands now have an additional boolean (true/false) argument at the end for whether they should be queued
 [✅] Pressing D to return resources now has the worker go back to work afterwards
-[🟡] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
-[❌] Added a new hidden gamerule `betaFeatures` (default off)
-[❌] /rtsapi commands now have an additional boolean (true/false) argument at the end for whether they should be queued
+[✅] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
+[✅] Added a new hidden gamerule `betaFeatures` (default off)
 
 Bugfixes
 --------
@@ -64,8 +62,6 @@ Bugfixes
 [✅] Fixed beacon victories causing a server crash in games with 3+ players
 [✅] Fixed a crash when an uninterruptible unit is stunned or frozen
 [🟡] Fixed iron golems sometimes attacking allied units (again)
-[❌] Fixed hoglins getting stuck spinning on some blocks
-[❌] Fixed an issue with workers gathering beehives
 
 Languages
 ---------

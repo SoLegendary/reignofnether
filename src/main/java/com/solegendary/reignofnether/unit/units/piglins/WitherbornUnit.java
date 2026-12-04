@@ -28,6 +28,7 @@ import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
+import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
@@ -711,7 +712,14 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         if (tickCount % 20 == 0) {
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrainTarget.getId());
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            revealToEssenceDrainTarget();
         }
+    }
+
+    // server side; the beam is only visible to the target's owner if the witherborn is out of the fog for them
+    private void revealToEssenceDrainTarget() {
+        if (essenceDrainTarget instanceof Unit targetUnit)
+            FogOfWarClientboundPacket.revealRangedUnit(targetUnit.getOwnerName(), getId());
     }
 
     // server side; the clients follow via the duration packet, then the shared end logic in tickEssenceDrain()
@@ -720,10 +728,11 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         EssenceDrain essenceDrain = getHeroAbility(EssenceDrain.class);
         float cdRefund = essenceDrainTicksLeft;
         essenceDrain.setCooldown(Math.max(0, essenceDrain.getCooldown(this) - cdRefund), this);
-        AbilityClientboundPacket.sendSetCooldownPacket(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrain.getCooldown(this));
-
         essenceDrainTicksLeft = 0;
-        AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, 0);
+        if (!level().isClientSide()) {
+            AbilityClientboundPacket.sendSetCooldownPacket(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrain.getCooldown(this));
+            AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, 0);
+        }
     }
 
     // only follows this witherborn's own mark, and only if it's within range
@@ -758,6 +767,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             essenceDrainTicksLeft = EssenceDrain.CHANNEL_SECONDS * 20;
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, target.getId());
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            revealToEssenceDrainTarget();
             SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_ESSENCE_DRAIN_START, blockPosition());
             SoundClientboundPacket.playFadeableLoopingSoundAtPos(SoundAction.WITHERBORN_ESSENCE_DRAIN_LOOP, blockPosition(), 1.0f, getId(), essenceDrainTicksLeft);
         }

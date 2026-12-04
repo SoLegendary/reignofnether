@@ -103,6 +103,10 @@ public class GameruleClientboundPacket {
         PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
                 new GameruleClientboundPacket(GameruleAction.SET_RANDOM_ITEM_DROPS, "", value));
     }
+    public static void setBetaFeatures(boolean betaFeatures) {
+        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
+                new GameruleClientboundPacket(GameruleAction.SET_BETA_FEATURES, "", betaFeatures ? 1L : 0L));
+    }
 
     public GameruleClientboundPacket(GameruleAction action, String playerName, Long value) {
         this.action = action;
@@ -165,6 +169,7 @@ public class GameruleClientboundPacket {
                             case SET_RTS_PATHFINDING -> GameruleClient.rtsPathfinding = value == 1L;
                             case SET_ANIMAL_SPAWN_Y_DIFF -> GameruleClient.animalSpawnYDiff = Math.toIntExact(value);
                             case SET_RANDOM_ITEM_DROPS -> GameruleClient.randomItemDrops = RandomItemDropRule.fromValue(Math.toIntExact(value));
+                            case SET_BETA_FEATURES -> GameruleClient.betaFeatures = value == 1L;
                         }
                         success.set(true);
                     });

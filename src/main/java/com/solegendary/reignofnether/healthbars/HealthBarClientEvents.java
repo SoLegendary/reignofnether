@@ -98,6 +98,14 @@ public class HealthBarClientEvents {
         renderedEntities.add(entity);
     }
 
+    // world y of the top edge of an entity's in-world health bar (the bar is drawn downwards from here)
+    public static double getInWorldBarY(LivingEntity entity, float partialTick) {
+        double y = Mth.lerp((double) partialTick, entity.yo, entity.getY());
+        if (entity instanceof Unit unit)
+            y += unit.getHealthBarYOffset();
+        return y + entity.getBbHeight() + 0.6F - (entity.isCrouching() ? 0.25F : 0.0F);
+    }
+
     private static void renderBarsInWorld(float partialTick, PoseStack matrix, Camera camera) {
         Minecraft MC = Minecraft.getInstance();
 
@@ -120,15 +128,10 @@ public class HealthBarClientEvents {
 
         for (LivingEntity entity : renderedEntities) {
             float scaleToGui = 0.025f;
-            boolean sneaking = entity.isCrouching();
-            float height = entity.getBbHeight() + 0.6F - (sneaking ? 0.25F : 0.0F);
 
             double x = Mth.lerp((double) partialTick, entity.xo, entity.getX());
-            double y = Mth.lerp((double) partialTick, entity.yo, entity.getY());
             double z = Mth.lerp((double) partialTick, entity.zo, entity.getZ());
-
-            if (entity instanceof Unit unit)
-                y += unit.getHealthBarYOffset();
+            double y = getInWorldBarY(entity, partialTick);
 
             Vec3 camPos = camera.getPosition();
             double camX = camPos.x();
@@ -136,7 +139,7 @@ public class HealthBarClientEvents {
             double camZ = camPos.z();
 
             matrix.pushPose();
-            matrix.translate(x - camX, (y + height) - camY, z - camZ);
+            matrix.translate(x - camX, y - camY, z - camZ);
             matrix.mulPose(Axis.YP.rotationDegrees(-camera.getYRot()));
             matrix.mulPose(Axis.XP.rotationDegrees(camera.getXRot()));
             matrix.scale(-scaleToGui, -scaleToGui, scaleToGui);

@@ -92,6 +92,10 @@ public class GameruleServerboundPacket {
         PacketHandler.INSTANCE.sendToServer(
                 new GameruleServerboundPacket(GameruleAction.SET_RANDOM_ITEM_DROPS, "", randomItemDrops));
     }
+    public static void setBetaFeatures(boolean betaFeatures) {
+        PacketHandler.INSTANCE.sendToServer(
+                new GameruleServerboundPacket(GameruleAction.SET_BETA_FEATURES, "", betaFeatures ? 1L : 0L));
+    }
 
     public GameruleServerboundPacket(GameruleAction action, String playerName, Long value) {
         this.action = action;
@@ -208,6 +212,10 @@ public class GameruleServerboundPacket {
                 case SET_RANDOM_ITEM_DROPS -> {
                     gameRules.getRule(GameRuleRegistrar.RANDOM_ITEM_DROPS).set(Math.toIntExact(value), server);
                     GameruleClientboundPacket.setRandomItemDrops(value);
+                }
+                case SET_BETA_FEATURES -> {
+                    gameRules.getRule(GameRuleRegistrar.BETA_FEATURES).set(booleanValue, server);
+                    GameruleClientboundPacket.setBetaFeatures(booleanValue);
                 }
             }
             success.set(true);

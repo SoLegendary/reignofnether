@@ -43,6 +43,7 @@ public class GameruleClient {
     public static boolean rtsPathfinding = false; // only for GUI
     public static int animalSpawnYDiff = 5;
     public static RandomItemDropRule randomItemDrops = RandomItemDropRule.ENABLED_SAME_RARITY;
+    public static boolean betaFeatures = false;
 
     public static boolean gamerulesMenuOpen = false;
 
@@ -182,6 +183,10 @@ public class GameruleClient {
         buttons.add(new GameruleBooleanButton("rtsPathfinding", rtsPathfinding,
                 () -> GameruleServerboundPacket.setRtsPathfinding(!rtsPathfinding),
                 I18n.get("commands.reignofnether.gamerule.rts_pathfinding")
+        ));
+        buttons.add(new GameruleBooleanButton("betaFeatures", betaFeatures,
+                () -> GameruleServerboundPacket.setBetaFeatures(!betaFeatures),
+                I18n.get("commands.reignofnether.gamerule.beta_features")
         ));
         buttons.add(new GameruleIntegerButton("allowedHeroes: " + Math.round(allowedHeroes),
             () -> {

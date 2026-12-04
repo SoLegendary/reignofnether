@@ -436,10 +436,23 @@ public class CommandsServerEvents {
 			);
 	}
 	
+	@FunctionalInterface
+	public interface ShiftQueueExecutor {
+		int execute(CommandContext<CommandSourceStack> ctx, boolean shiftQueue) throws CommandSyntaxException;
+	}
+	
+	// makes the node executable and adds an optional trailing [shiftQueue] bool (default false)
+	public static <T extends ArgumentBuilder<CommandSourceStack, T>> T shiftQueueTail(T node, ShiftQueueExecutor executor) {
+		return node
+			.executes(ctx -> executor.execute(ctx, false))
+			.then(Commands.argument("shiftQueue", BoolArgumentType.bool())
+				.executes(ctx -> executor.execute(ctx, BoolArgumentType.getBool(ctx, "shiftQueue"))));
+	}
+	
 	public static ArgumentBuilder<CommandSourceStack, ?> unitActionTail(NameResolver ownerResolver) {
 		return Commands.argument("selectFrom", BlockPosArgument.blockPos())
 			.then(Commands.argument("selectTo", BlockPosArgument.blockPos())
-				.then(Commands.argument("action", StringArgumentType.word())
+				.then(shiftQueueTail(Commands.argument("action", StringArgumentType.word())
 					.suggests((ctx, builder) ->
 						SharedSuggestionProvider.suggest(
 							List.of(
@@ -461,42 +474,45 @@ public class CommandsServerEvents {
 							),
 							builder
 						)
-					)
+					),
 					// (1) action only – no position or entity target
-					.executes(ctx -> issueUnitAction(
+					(ctx, shiftQueue) -> issueUnitAction(
 						ctx,
 						ownerResolver.resolve(ctx),
 						BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 						BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 						StringArgumentType.getString(ctx, "action"),
 						null,   // targetPos
-						null
+						null,
+						shiftQueue
 					))
 					// (2) action + targetPos (MOVE, ATTACK_MOVE, GARRISON, BUILD_REPAIR, FARM, RETURN_RESOURCES, etc)
-					.then(Commands.argument("targetPos", BlockPosArgument.blockPos())
-						.executes(ctx -> issueUnitAction(
+					.then(shiftQueueTail(Commands.argument("targetPos", BlockPosArgument.blockPos()),
+						(ctx, shiftQueue) -> issueUnitAction(
 							ctx,
 							ownerResolver.resolve(ctx),
 							BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 							BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 							StringArgumentType.getString(ctx, "action"),
 							BlockPosArgument.getLoadedBlockPos(ctx, "targetPos"),
-							null
-						))
-					)
+							null,
+							shiftQueue
+						)
+					))
 					// (3) action + target unit (first unit found between targetFrom to targetTo) (ATTACK, FOLLOW, entity-targeting abilities)
 					.then(Commands.argument("targetFrom", BlockPosArgument.blockPos())
-						.then(Commands.argument("targetTo", BlockPosArgument.blockPos())
-							.executes(ctx -> issueUnitAction(
+						.then(shiftQueueTail(Commands.argument("targetTo", BlockPosArgument.blockPos()),
+							(ctx, shiftQueue) -> issueUnitAction(
 								ctx,
 								ownerResolver.resolve(ctx),
 								BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 								BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 								StringArgumentType.getString(ctx, "action"),
 								BlockPosArgument.getLoadedBlockPos(ctx, "targetFrom"),
-								BlockPosArgument.getLoadedBlockPos(ctx, "targetTo")
-							))
-						)
+								BlockPosArgument.getLoadedBlockPos(ctx, "targetTo"),
+								shiftQueue
+							)
+						))
 					)
 				)
 			);
@@ -534,6 +550,7 @@ public class CommandsServerEvents {
 	 * @param actionName string value of UnitAction to enact
 	 * @param targetFrom targeted pos (or start of target selection range if targetTo is non-null)
 	 * @param targetTo   end of target selection range
+	 * @param shiftQueue queue the action after each unit's current actions instead of replacing them
 	 */
 	public static int issueUnitAction(
 		CommandContext<CommandSourceStack> ctx,
@@ -542,7 +559,8 @@ public class CommandsServerEvents {
 		BlockPos selectTo,
 		String actionName,
 		BlockPos targetFrom,
-		BlockPos targetTo
+		BlockPos targetTo,
+		boolean shiftQueue
 	) {
 		UnitAction action;
 		try {
@@ -566,15 +584,14 @@ public class CommandsServerEvents {
 			targetUnitIds = collectUnitIds(targetFrom, targetTo);
 		}
 		
-		UnitActionItem item = new UnitActionItem(
-			ownerName,
-			action,
-			targetUnitIds.length != 0 ? targetUnitIds[0] : -1,
-			unitIds,
-			targetFrom != null ? targetFrom : new BlockPos(0, 0, 0),
-			new BlockPos(0, 0, 0)
-		);
-		item.action(ctx.getSource().getLevel());
+		int targetUnitId = targetUnitIds.length != 0 ? targetUnitIds[0] : -1;
+		BlockPos targetPos = targetFrom != null ? targetFrom : new BlockPos(0, 0, 0);
+		if (shiftQueue) {
+			UnitServerEvents.addActionItem(ownerName, action, targetUnitId, unitIds, targetPos, new BlockPos(0, 0, 0), true);
+		} else {
+			new UnitActionItem(ownerName, action, targetUnitId, unitIds, targetPos, new BlockPos(0, 0, 0))
+				.action(ctx.getSource().getLevel());
+		}
 
 		Component ownersText = ownerName.isEmpty() ? Component.empty() : Component.translatable("commands.reignofnether.unit.action.issue.owner", ownerName);
 		ctx.getSource().sendSuccess(

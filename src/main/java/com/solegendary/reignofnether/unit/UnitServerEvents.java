@@ -578,8 +578,10 @@ public class UnitServerEvents {
 
         // enemies dying while rotting prolong the world of rot by their population
         if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Unit unit &&
-                evt.getEntity().hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get()))
-            WorldEffectServerEvents.extendWorldOfRot(unit.getCost().population * WorldOfRot.EXTEND_TICKS_PER_POP);
+                evt.getEntity().hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get())) {
+            int extendTicks = (unit.getCost().population * WorldOfRot.EXTEND_TICKS_PER_POP) + WorldOfRot.EXTEND_TICKS_BASE;
+            WorldEffectServerEvents.extendWorldOfRot(extendTicks);
+        }
 
         // for some reason, if we discard() creepers en masse via exploding them,
         // /rts-reset fails to run
@@ -1108,7 +1110,10 @@ public class UnitServerEvents {
                 RANDOM.nextFloat() < aUnit.getExplosiveChance() && evt.getAmount() > 0.1f) {
                 doExplosiveHit((LivingEntity) aUnit, evt.getEntity());
             }
-            if (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypes.MOB_PROJECTILE) || evt.getSource().is(DamageTypes.ARROW)) {
+            if (evt.getSource().is(DamageTypes.MOB_ATTACK) ||
+                    evt.getSource().is(DamageTypes.MOB_PROJECTILE) ||
+                    evt.getSource().is(DamageTypes.TRIDENT) ||
+                    evt.getSource().is(DamageTypes.ARROW)) {
                 // before lifesteal is read, so the hit that triggers it also benefits
                 WitheringMark.applyFrenzy((LivingEntity) aUnit, evt.getEntity());
                 float lifeDmgPerc = aUnit.getLifeStealPercent();
