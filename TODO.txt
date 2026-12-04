@@ -1,5 +1,5 @@
 
-1.20.1-1.5.1e
+1.20.1-1.5.2
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
@@ -55,7 +55,7 @@ Bugfixes
 [✅] Fixed the healthbars for many heroes appearing too low down
 [✅] Fixed beacon victories causing a server crash in games with 3+ players
 [✅] Fixed a crash when an uninterruptible unit is stunned or frozen
-[🟡] Fixed iron golems sometimes attacking allied units (again)
+[✅] Fixed iron golems sometimes attacking allied units (again)
 
 Languages
 ---------
