@@ -184,10 +184,6 @@ public class GameruleClient {
                 () -> GameruleServerboundPacket.setRtsPathfinding(!rtsPathfinding),
                 I18n.get("commands.reignofnether.gamerule.rts_pathfinding")
         ));
-        buttons.add(new GameruleBooleanButton("betaFeatures", betaFeatures,
-                () -> GameruleServerboundPacket.setBetaFeatures(!betaFeatures),
-                I18n.get("commands.reignofnether.gamerule.beta_features")
-        ));
         buttons.add(new GameruleIntegerButton("allowedHeroes: " + Math.round(allowedHeroes),
             () -> {
                 int value = Math.min(2, allowedHeroes + 1);

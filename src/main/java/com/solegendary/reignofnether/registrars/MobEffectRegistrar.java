@@ -145,9 +145,7 @@ public class MobEffectRegistrar {
     // given to all enemies of the player who cast an active World of Rot (see WorldEffectServerEvents)
     // armour is clamped at 0 by the vanilla armour attribute
     public static final RegistryObject<MobEffect> WORLD_OF_ROT = MOB_EFFECTS.register("world_of_rot", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x4B8B2A)
-            .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE)
-            .addAttributeModifier(Attributes.ARMOR, "a94e1d62-7b3c-4f08-8e55-1c2d9b6a3f47", -WorldOfRot.ARMOUR_REDUCTION, AttributeModifier.Operation.ADDITION));
-
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE));
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||
                 mobEffect == UNCONTROLLABLE.get() ||

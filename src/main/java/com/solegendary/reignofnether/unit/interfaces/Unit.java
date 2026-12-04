@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.heroAbilities.enchanter.ProtectiveEnchantment;
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.ScorchingGaze;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.blocks.BlockServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -21,7 +22,6 @@ import com.solegendary.reignofnether.hud.effecticons.MobEffectIcon;
 import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.items.UnitInventory;
 import com.solegendary.reignofnether.items.UnitItem;
-import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.items.unititems.EdibleFoodItem;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
@@ -86,7 +86,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.w3c.dom.Attr;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -250,6 +249,10 @@ public interface Unit {
     default double getDamageTakenIncrease() {
         MobEffectInstance mei = ((LivingEntity) this).getEffect(MobEffectRegistrar.DAMAGE_TAKEN_INCREASE.get());
         double value = mei == null ? 0 : (mei.getAmplifier() + 1) * 0.05d;
+        MobEffectInstance mei2 = ((LivingEntity) this).getEffect(MobEffectRegistrar.WORLD_OF_ROT.get());
+        if (mei2 != null && mei2.getDuration() > 0) {
+            value += WorldOfRot.DAMAGE_TAKEN_INCREASE;
+        }
         return Math.round(value / 0.05d) * 0.05d;
     }
 

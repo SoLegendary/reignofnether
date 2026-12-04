@@ -43,14 +43,24 @@ public abstract class WitherbornAbility extends HeroAbility {
         return 0;
     }
 
-    @Override
-    public void setCooldown(float cooldown, Unit unit) {
+    // multiplier on this ability's cooldown for this unit
+    private float getCastigationCooldownMultiplier(Unit unit) {
         if (unit instanceof WitherbornUnit witherborn && witherborn.isCastigationEnabled()) {
             Castigation castigation = witherborn.getHeroAbility(Castigation.class);
             if (castigation != null)
-                cooldown *= castigation.getCooldownMultiplier(witherborn, getCastigationEffectiveness());
+                return castigation.getCooldownMultiplier(witherborn, getCastigationEffectiveness());
         }
-        super.setCooldown(cooldown, unit);
+        return 1;
+    }
+
+    @Override
+    public void setCooldown(float cooldown, Unit unit) {
+        super.setCooldown(cooldown * getCastigationCooldownMultiplier(unit), unit);
+    }
+
+    // full cooldown in seconds for tooltips, including Castigation's reduction
+    public int getCooldownSeconds(Unit unit) {
+        return Math.round(cooldownMax * getCastigationCooldownMultiplier(unit) / 20);
     }
 
     @Override

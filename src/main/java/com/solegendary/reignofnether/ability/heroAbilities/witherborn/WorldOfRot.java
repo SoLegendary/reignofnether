@@ -30,16 +30,16 @@ public class WorldOfRot extends WitherbornAbility {
 
     public static final int CAST_TICKS = 35;
     public static final int DEBUFF_PERCENT = 20; // enemy unit slow, building damage taken and production slowdown
-    public static final int ARMOUR_REDUCTION = 5; // enemy units
+    public static final float DAMAGE_TAKEN_INCREASE = 0.2f;
     public static final int DURATION_SECONDS = 30;
-    public static final int MAX_DURATION_SECONDS = 90;
+    public static final int MAX_DURATION_SECONDS = 90; // total lifetime including the starting duration, so extensions add at most the difference
     public static final int EXTEND_TICKS_PER_POP = 10; // when an enemy with the debuff dies
     public static final int EXTEND_TICKS_BASE = 5;
     public static final float BUILDING_DAMAGE_MULT = 1 + DEBUFF_PERCENT / 100f;
     public static final float BUILDING_PRODUCTION_SPEED_MULT = 1 - DEBUFF_PERCENT / 100f;
 
     public WorldOfRot() { // 175 mana, 420 cd
-        super(1, 15, UnitAction.WORLD_OF_ROT, 10 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+        super(1, 175, UnitAction.WORLD_OF_ROT, 420 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
     }
 
     // Castigation is only half as effective for World of Rot
@@ -93,7 +93,7 @@ public class WorldOfRot extends WitherbornAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.world_of_rot") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", (int) (cooldownMax / 20), getManaCost(hero))),
+                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", getCooldownSeconds(hero), getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip2", DEBUFF_PERCENT, DURATION_SECONDS)),

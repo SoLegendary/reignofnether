@@ -51,7 +51,7 @@ public class EssenceDrain extends WitherbornAbility {
         if (unit instanceof WitherbornUnit witherbornUnit) {
             GenericTargetedSpellGoal goal = witherbornUnit.getCastEssenceDrainGoal();
             if (goal != null)
-                return goal.isCasting();
+                return goal.isCasting() || goal.getMoveTarget() != null || goal.getTargetEntity() != null;
         }
         return false;
     }
@@ -88,7 +88,7 @@ public class EssenceDrain extends WitherbornAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.essence_drain") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", getDamagePerSecond(hero), (int) (cooldownMax / 20), RANGE, getManaCost(hero))),
+                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", getDamagePerSecond(hero), getCooldownSeconds(hero), RANGE, getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip1", CHANNEL_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip2")),

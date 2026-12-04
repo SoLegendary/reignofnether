@@ -78,7 +78,7 @@ public class WitheringMark extends WitherbornAbility {
         if (unit instanceof WitherbornUnit witherbornUnit) {
             GenericTargetedSpellGoal goal = witherbornUnit.getCastWitheringMarkGoal();
             if (goal != null)
-                return goal.isCasting();
+                return goal.isCasting() || goal.getMoveTarget() != null || goal.getTargetEntity() != null;
         }
         return false;
     }
@@ -115,7 +115,7 @@ public class WitheringMark extends WitherbornAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.withering_mark") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.withering_mark.stats", (int) (cooldownMax / 20), DURATION_SECONDS, getManaCost(hero))),
+                fcsIcons(I18n.get("abilities.reignofnether.withering_mark.stats", getCooldownSeconds(hero), DURATION_SECONDS, getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.withering_mark.tooltip2", getAttackSpeedBonusPercent(getRank(hero)), getLifestealPercent(getRank(hero)), DURATION_SECONDS)),

@@ -45,6 +45,7 @@ public class WorldEffectServerEvents {
 
     // World of Rot is tied to a player rather than a unit or location, so it carries on if its caster dies
     private static int worldOfRotTicksLeft = 0;
+    private static int worldOfRotTicksExtended = 0; // total added by extensions so far, capped so the whole effect lasts at most MAX_DURATION_SECONDS
     private static String worldOfRotOwnerName = "";
     // RTS player id sent to clients to find the owner (everyone has the RTS player list, but may not have the caster loaded)
     private static int worldOfRotOwnerId = Integer.MIN_VALUE;
@@ -54,6 +55,7 @@ public class WorldEffectServerEvents {
         bloodMoonOwner = null;
         bloodMoonTarget = null;
         worldOfRotTicksLeft = 0;
+        worldOfRotTicksExtended = 0;
         worldOfRotOwnerName = "";
         worldOfRotOwnerId = Integer.MIN_VALUE;
     }
@@ -87,6 +89,7 @@ public class WorldEffectServerEvents {
 
     public static void startWorldOfRot(int tickDuration, Unit owner) {
         worldOfRotTicksLeft = tickDuration;
+        worldOfRotTicksExtended = 0;
         worldOfRotOwnerName = owner.getOwnerName();
         RTSPlayer rtsPlayer = PlayerServerEvents.getRTSPlayer(worldOfRotOwnerName);
         worldOfRotOwnerId = rtsPlayer != null ? rtsPlayer.id : Integer.MIN_VALUE;
@@ -99,14 +102,24 @@ public class WorldEffectServerEvents {
     public static void extendWorldOfRot(int ticks) {
         if (!isWorldOfRotActive() || ticks <= 0)
             return;
-        worldOfRotTicksLeft = Math.min(worldOfRotTicksLeft + ticks, WorldOfRot.MAX_DURATION_SECONDS * 20);
+        int addedTicks = Math.min(ticks, getWorldOfRotMaxExtensionTicks() - worldOfRotTicksExtended);
+        if (addedTicks <= 0)
+            return;
+        worldOfRotTicksExtended += addedTicks;
+        worldOfRotTicksLeft += addedTicks;
         syncWorldOfRot(false);
     }
 
     // fresh: just cast. The client fades its tint in for that, but snaps it on if it's only joining midway.
+    // pos is used as flags: x = fresh, y = the extension cap has been reached
     private static void syncWorldOfRot(boolean fresh) {
+        boolean maxed = worldOfRotTicksExtended >= getWorldOfRotMaxExtensionTicks();
         AbilityClientboundPacket.doAbility(worldOfRotOwnerId, UnitAction.WORLD_OF_ROT_UPDATE, worldOfRotTicksLeft,
-                new BlockPos(fresh ? 1 : 0, 0, 0));
+                new BlockPos(fresh ? 1 : 0, maxed ? 1 : 0, 0));
+    }
+
+    private static int getWorldOfRotMaxExtensionTicks() {
+        return (WorldOfRot.MAX_DURATION_SECONDS - WorldOfRot.DURATION_SECONDS) * 20;
     }
 
     // refreshed regularly rather than applied once, so enemies who spawn or lose it later still get it

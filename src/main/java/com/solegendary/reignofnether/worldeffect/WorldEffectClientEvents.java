@@ -52,6 +52,7 @@ public class WorldEffectClientEvents {
     private static final int UNKNOWN_PLAYER_ID = Integer.MIN_VALUE;
 
     private static int worldOfRotTicksLeft = 0;
+    private static boolean worldOfRotMaxed = false; // the extension cap has been reached
     private static int worldOfRotOwnerId = UNKNOWN_PLAYER_ID; // RTS player id, as the caster may not be loaded clientside
     private static String worldOfRotOwnerName = ""; // blank until the owner is found in the RTS player list
 
@@ -61,6 +62,7 @@ public class WorldEffectClientEvents {
         BLOOD_MOON_TINT.reset();
 
         worldOfRotTicksLeft = 0;
+        worldOfRotMaxed = false;
         worldOfRotOwnerId = UNKNOWN_PLAYER_ID;
         worldOfRotOwnerName = "";
         WORLD_OF_ROT_TINT.reset();
@@ -79,10 +81,11 @@ public class WorldEffectClientEvents {
     // Applies to everyone regardless of fog or whether the caster is loaded clientside, so it only needs the
     // owner's RTS player id (everyone has the full RTS player list).
     // fresh: just cast, so fade the tint in. Otherwise we're joining midway and it's snapped on.
-    public static void setWorldOfRot(int ownerPlayerId, int ticksLeft, boolean fresh) {
+    public static void setWorldOfRot(int ownerPlayerId, int ticksLeft, boolean fresh, boolean maxed) {
         boolean newWorldOfRot = ticksLeft > 0 && worldOfRotTicksLeft <= 0;
         boolean wasActive = worldOfRotTicksLeft > 0;
         worldOfRotTicksLeft = ticksLeft;
+        worldOfRotMaxed = maxed;
         worldOfRotOwnerId = ownerPlayerId;
         resolveWorldOfRotOwnerName();
 
@@ -149,6 +152,32 @@ public class WorldEffectClientEvents {
         );
     }
 
+    private static Button getWorldOfRotButton() {
+        Button button = new Button("Clock",
+                16,
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/world_of_rot.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_green.png"), // the blood moon texture has its own border baked in
+                null,
+                () -> false,
+                () -> !OrthoviewClientEvents.isEnabled() || !isWorldOfRotActive(),
+                () -> true,
+                null,
+                null,
+                List.of(
+                        fcs(I18n.get("abilities.reignofnether.world_of_rot.clock_warning1"), Style.EMPTY.withColor(0x55FF55)),
+                        fcs(I18n.get("abilities.reignofnether.world_of_rot.clock_warning2", getTimeStrFromTicks(worldOfRotTicksLeft)) +
+                                (worldOfRotMaxed ? " " + I18n.get("abilities.reignofnether.world_of_rot.clock_max") : ""))
+                )
+        );
+        button.innerIconSizeModifier = 1; // draws the icon 2px larger
+        return button;
+    }
+
+    // true while an active world effect takes over the clock icon (see TimeClientEvents)
+    public static boolean isClockReplaced() {
+        return isBloodMoonActive() || isWorldOfRotActive();
+    }
+
     public static void setBloodMoonTicks(int tickDuration, BlockPos pos) {
         boolean newBloodMoon = tickDuration > 0 && bloodMoonTicksLeft <= 0;
         bloodMoonTicksLeft = tickDuration;
@@ -180,7 +209,7 @@ public class WorldEffectClientEvents {
         return color;
     }
 
-    // replaces the clock icon (see TimeClientEvents) while active
+    // replaces the clock icon (see TimeClientEvents) while blood moon or world of rot is active
     @SubscribeEvent
     public static void onDrawScreen(ScreenEvent.Render.Post evt) {
         if (!OrthoviewClientEvents.isEnabled() || MC.isPaused() || !HudClientEvents.enabled
@@ -197,6 +226,15 @@ public class WorldEffectClientEvents {
             bloodMoonButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
             if (bloodMoonButton.isMouseOver(evt.getMouseX(), evt.getMouseY()))
                 bloodMoonButton.renderTooltip(evt.getGuiGraphics(), evt.getMouseX(), evt.getMouseY());
+        }
+
+        Button worldOfRotButton = getWorldOfRotButton();
+        if (!worldOfRotButton.isHidden.get() && evt.getScreen() instanceof TopdownGui) {
+            int xPos = TimeClientEvents.getClockXPos();
+            int yPos = TimeClientEvents.getClockYPos();
+            worldOfRotButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
+            if (worldOfRotButton.isMouseOver(evt.getMouseX(), evt.getMouseY()))
+                worldOfRotButton.renderTooltip(evt.getGuiGraphics(), evt.getMouseX(), evt.getMouseY());
         }
     }
 

@@ -66,7 +66,7 @@ public class TimeClientEvents {
             return;
         }
 
-        if (!WorldEffectClientEvents.isBloodMoonActive()) {
+        if (!WorldEffectClientEvents.isClockReplaced()) {
             updateClockPos();
             evt.getGuiGraphics().renderItem(new ItemStack(Items.CLOCK), xPos, yPos);
             evt.getGuiGraphics().renderItemDecorations(MC.font, new ItemStack(Items.CLOCK), xPos, yPos);
@@ -112,7 +112,7 @@ public class TimeClientEvents {
 
         updateClockPos();
 
-        if (!WorldEffectClientEvents.isBloodMoonActive() && !clockButton.isHidden.get() && evt.getScreen() instanceof TopdownGui)
+        if (!WorldEffectClientEvents.isClockReplaced() && !clockButton.isHidden.get() && evt.getScreen() instanceof TopdownGui)
             clockButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
     }
 
@@ -138,7 +138,7 @@ public class TimeClientEvents {
                 evt.getMouseY() > yPos &&
                 evt.getMouseY() <= yPos + GUI_LENGTH;
 
-        if (!WorldEffectClientEvents.isBloodMoonActive() && (isMouseOver || showClockTooltip)) {
+        if (!WorldEffectClientEvents.isClockReplaced() && (isMouseOver || showClockTooltip)) {
 
             // 'day' is when undead start burning, ~500
             // 'night' is when undead stop burning, ~12500

@@ -37,7 +37,7 @@ public class WitheringMarkRenderer {
             ReignOfNether.MOD_ID, "textures/misc/withering_mark.png");
 
     private static final float SIZE = 1.25f; // in blocks
-    private static final float GAP_ABOVE_BAR = 0.15f; // in blocks, between the top of the health bar and the bottom of the eye
+    private static final float GAP_ABOVE_BAR = 0.25f; // in blocks, between the top of the health bar and the bottom of the eye
     private static final float OPEN_TICKS = 10; // how long the eye takes to zip open when applied
     private static final float CLOSE_TICKS = 10; // how long the eye takes to zip shut at the end
     // the eye is 32x32 in the top left of a 64x64 texture
