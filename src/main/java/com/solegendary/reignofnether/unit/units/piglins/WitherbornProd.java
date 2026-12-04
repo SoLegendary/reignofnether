@@ -87,13 +87,8 @@ public class WitherbornProd extends HeroProductionItem implements IUnitProductio
         tooltips.addAll(getAdditionalHeroTooltips());
 
         StartProductionButton button = super.getStartButton(prodBuilding, hotkey, tooltips);
-
-        // on top of the usual hero rules: hidden unless betaFeatures is on, and requires a Wither Shrine
         Supplier<Boolean> heroHidden = button.isHidden;
-        Supplier<Boolean> heroEnabled = button.isEnabled;
         button.isHidden = () -> !GameruleClient.betaFeatures || heroHidden.get();
-        button.isEnabled = () -> heroEnabled.get() &&
-                (BuildingClientEvents.hasFinishedBuilding(Buildings.WITHER_SHRINE) || prodBuilding instanceof CustomBuildingPlacement);
         return button;
     }
 }
