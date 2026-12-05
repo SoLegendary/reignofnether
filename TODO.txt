@@ -5,38 +5,6 @@
 [🟡] Partially done and/or needs testing
 [❌] Not done, including unmerged PRs
 
-Witherborn
-----------
-
-Balance
--------
-[❌] Health of all workers decreased from 25 to 20
-[❌] Health of all farms increased from 65 to 75
-[❌] All garrisonable buildings can now hold +1 unit
-
-Villagers
-[❌] Raised ravager artillery siege range from 32 to 36
-[❌] The Enchanter's Enchanted Tether now has +1 charge at all levels
-[❌] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
-[❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
-    - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
-    - Activating it with multiple windcallers at the same time expands the area of effect
-    - One windcaller's barrier is only large enough to protect itself
-
-Monsters
-[❌] Creeper health reduced from 20 to 15
-[❌] Staff of lightning no longer creates fire on impact
-[❌] Skeletons and zombies garrisoned in a Dark watchtower now gain hats to avoid burning in sunlight
-
-Piglins
-[❌] The Piglin Merchant's loot explosion now grants heavy tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
-    - Sweeping edge grants 25% splash damage to two nearby targets
-[❌] Loot explosion now prioritises items for units closest to the merchant
-[❌] The Wildfire's ultimate now grants fire aspect to nearby friendly piglin units during its effect
-[❌] Raised the value of nether wood from 17 to 18
-[❌] Golden Piglin Armour damage bonus increased from 10% to 15%
-[❌] Pocket Portals now come in sets of 2 (for the same price)
-
 
 Quality of Life
 ---------------
@@ -56,6 +24,7 @@ Bugfixes
 [✅] Fixed beacon victories causing a server crash in games with 3+ players
 [✅] Fixed a crash when an uninterruptible unit is stunned or frozen
 [✅] Fixed iron golems sometimes attacking allied units (again)
+[✅] Fixed Staff of Lightning dealing too much damage (now capped at 6 per strike, excluding fire and fire block damage)
 
 Languages
 ---------

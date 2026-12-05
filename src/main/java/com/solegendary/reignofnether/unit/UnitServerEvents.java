@@ -1034,7 +1034,7 @@ public class UnitServerEvents {
             if (evt.getEntity() instanceof CreeperUnit) {
                 evt.setCanceled(true);
             } else {
-                evt.setAmount(evt.getAmount() / 2);
+                evt.setAmount(LIGHTNING_DAMAGE); // after armour, so every strike deals exactly this
             }
         }
 
@@ -1190,8 +1190,23 @@ public class UnitServerEvents {
         }
     }
 
+    private static final float LIGHTNING_DAMAGE = 6;
+    private static final int LIGHTNING_STRIKE_COOLDOWN_TICKS = 20;
+    private static final String LAST_LIGHTNING_STRIKE_TAG = "ron_last_lightning_strike_tick";
+
     @SubscribeEvent
     public static void onLightningStrike(EntityStruckByLightningEvent evt) {
+        // a bolt strikes everything in range again on each of its flashes (and several bolts may land together),
+        // so only let one strike through per mob per LIGHTNING_STRIKE_COOLDOWN_TICKS
+        Entity struck = evt.getEntity();
+        long now = struck.level().getGameTime();
+        if (struck.getPersistentData().contains(LAST_LIGHTNING_STRIKE_TAG) &&
+                now - struck.getPersistentData().getLong(LAST_LIGHTNING_STRIKE_TAG) < LIGHTNING_STRIKE_COOLDOWN_TICKS) {
+            evt.setCanceled(true);
+            return;
+        }
+        struck.getPersistentData().putLong(LAST_LIGHTNING_STRIKE_TAG, now);
+
         if (evt.getEntity() instanceof CreeperUnit creeperUnit) {
             creeperUnit.setSecondsOnFire(0);
         }
