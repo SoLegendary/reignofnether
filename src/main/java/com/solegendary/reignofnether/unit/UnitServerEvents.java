@@ -1190,7 +1190,7 @@ public class UnitServerEvents {
         }
     }
 
-    private static final float LIGHTNING_DAMAGE = 6;
+    private static final float LIGHTNING_DAMAGE = 4;
     private static final int LIGHTNING_STRIKE_COOLDOWN_TICKS = 20;
     private static final String LAST_LIGHTNING_STRIKE_TAG = "ron_last_lightning_strike_tick";
 

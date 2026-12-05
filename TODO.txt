@@ -24,7 +24,7 @@ Bugfixes
 [✅] Fixed beacon victories causing a server crash in games with 3+ players
 [✅] Fixed a crash when an uninterruptible unit is stunned or frozen
 [✅] Fixed iron golems sometimes attacking allied units (again)
-[✅] Fixed Staff of Lightning dealing too much damage (now capped at 6 per strike, excluding fire and fire block damage)
+[✅] Fixed Staff of Lightning dealing too much damage (now capped at 4 per strike, excluding fire and fire block damage)
 
 Languages
 ---------
