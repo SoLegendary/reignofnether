@@ -22,6 +22,7 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.faction.Factions;
 import com.solegendary.reignofnether.unit.*;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
@@ -662,6 +663,16 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
         if (!level().isClientSide()) {
             convertNearbyBlazes();
             convertNearbyFires();
+            grantNearbyPiglinsSoulfireAspect();
+        }
+    }
+
+    private void grantNearbyPiglinsSoulfireAspect() {
+        for (LivingEntity le : MiscUtil.getEntitiesWithinRange(position(), SoulsAflame.RANGE, LivingEntity.class, level())) {
+            if (le instanceof Unit unit && Factions.getFaction(unit).equals(Factions.PIGLINS) &&
+                    UnitServerEvents.getUnitToEntityRelationship(this, le) == Relationship.FRIENDLY) {
+                le.addEffect(new MobEffectInstance(MobEffectRegistrar.SOULFIRE_ASPECT.get(), SoulsAflame.DURATION, 0, true, true));
+            }
         }
     }
 

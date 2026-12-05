@@ -18,18 +18,25 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
+import com.solegendary.reignofnether.unit.Relationship;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 
+import com.solegendary.reignofnether.util.MiscUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,6 +57,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -386,11 +394,53 @@ public class BruteUnit extends PiglinBrute implements Unit, AttackerUnit {
         setItemSlot(getEquipmentSlotForItem(itemStack), itemStack);
     }
 
+    private static final float SWEEPING_EDGE_DAMAGE_MULT_PER_LEVEL = 0.25f;
+    private static final int SWEEPING_EDGE_TARGETS = 2;
+
+    private float hitDamageMultiplier = 1f;
+    @Override public float getHitDamageMultiplier() { return hitDamageMultiplier; }
+
+    public int getSweepingEdgeLevel() {
+        return getItemBySlot(EquipmentSlot.MAINHAND).getEnchantmentLevel(Enchantments.SWEEPING_EDGE);
+    }
+
+    @Override
+    public boolean doHurtTarget(@NotNull Entity pEntity) {
+        boolean hurt = super.doHurtTarget(pEntity);
+        int sweepingEdgeLevel = getSweepingEdgeLevel();
+        if (hurt && sweepingEdgeLevel > 0 && level() instanceof ServerLevel serverLevel)
+            sweepingEdgeAttack(serverLevel, pEntity, sweepingEdgeLevel);
+        return hurt;
+    }
+
+    private void sweepingEdgeAttack(ServerLevel serverLevel, Entity primaryTarget, int sweepingEdgeLevel) {
+        float damage = getUnitAttackDamage() * SWEEPING_EDGE_DAMAGE_MULT_PER_LEVEL * sweepingEdgeLevel;
+
+        List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class,
+                primaryTarget.getBoundingBox().inflate(1.0, 0.25, 1.0),
+                le -> le != this && le != primaryTarget && le.isAlive() && le instanceof Unit unit &&
+                        !MiscUtil.isAlliedOrOwned(level(), unit.getOwnerName(), getOwnerName()));
+        targets.sort(Comparator.comparingDouble(le -> le.distanceToSqr(primaryTarget)));
+
+        hitDamageMultiplier = SWEEPING_EDGE_DAMAGE_MULT_PER_LEVEL * sweepingEdgeLevel;
+        try {
+            for (LivingEntity target : targets.subList(0, Math.min(targets.size(), SWEEPING_EDGE_TARGETS)))
+                target.hurt(damageSources().mobAttack(this), damage);
+        } finally {
+            hitDamageMultiplier = 1f;
+        }
+
+        double dx = -Mth.sin(getYRot() * Mth.DEG_TO_RAD);
+        double dz = Mth.cos(getYRot() * Mth.DEG_TO_RAD);
+        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, getX() + dx, getY(), getZ() + dz, 0, dx, 0, dz, 0);
+    }
+
     @Override
     public List<FormattedCharSequence> getAttackDamageStatTooltip() {
         return hasEnchantedNetheriteSword() ? List.of(
                 fcs(I18n.get("unitstats.reignofnether.attack_damage"), true),
-                fcs(I18n.get("unitstats.reignofnether.attack_damage_bonus_fire_damage", 3, 3))
+                fcs(I18n.get("unitstats.reignofnether.attack_damage_sweeping_edge",
+                        (int) (SWEEPING_EDGE_DAMAGE_MULT_PER_LEVEL * Math.max(1, getSweepingEdgeLevel()) * 100), SWEEPING_EDGE_TARGETS))
         ) : List.of(
                 fcs(I18n.get("unitstats.reignofnether.attack_damage"), true)
         );

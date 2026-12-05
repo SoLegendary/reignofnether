@@ -138,7 +138,10 @@ public class MobEffectRegistrar {
     public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
             .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));
 
-    public static final UUID ENCHANTED_TETHER_UUID = UUID.fromString("12fd7bff-d0a0-470c-84ea-fc6fe49ce319");
+    // Units with this effect apply SOULS_AFLAME to the targets of their melee and projectile attacks
+    public static final RegistryObject<MobEffect> SOULFIRE_ASPECT = MOB_EFFECTS.register("soulfire_aspect", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x4287f5));
+
+    public static final UUID ENCHANTED_TETHER_UUID =UUID.fromString("12fd7bff-d0a0-470c-84ea-fc6fe49ce319");
     public static final RegistryObject<MobEffect> ENCHANTED_TETHER = MOB_EFFECTS.register("enchanted_tether", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
             .addAttributeModifier(AttributeRegistrar.SCALE.get(), "12fd7bff-d0a0-470c-84ea-fc6fe49ce319", 0.3, AttributeModifier.Operation.ADDITION));
 

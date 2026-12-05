@@ -162,7 +162,7 @@ public class CreeperUnit extends Creeper implements Unit, AttackerUnit {
 
     final static public float attackDamage = 20.0f;
     final static public float attacksPerSecond = 1f;
-    final static public float maxHealth = 20.0f;
+    final static public float maxHealth = 15.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.27f;
     final static public float attackRange = 2; // only used by ranged units or melee building attackers
@@ -221,7 +221,7 @@ public class CreeperUnit extends Creeper implements Unit, AttackerUnit {
                 .add(AttributeRegistrar.ATTACK_RANGE.get(), attackRange)
                 .add(AttributeRegistrar.AGGRO_RANGE.get(), aggroRange)
                 .add(AttributeRegistrar.SIGHT_RANGE.get(), Unit.DEFAULT_SIGHT_RANGE)
-                .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), 0)
+                .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), -0.2d)
                 .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0);
     }
 

@@ -36,7 +36,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -165,7 +164,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
     public ResourceCost getCost() {return ResourceCosts.HEADHUNTER;}
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
-    public float getUnitAttackDamage() {return AttackerUnit.super.getUnitAttackDamage() + (hasFlameTrident() ? 1 : 0) + getPowerLevel();}
+    public float getUnitAttackDamage() {return AttackerUnit.super.getUnitAttackDamage() + (hasKnockbackTrident() ? 1 : 0) + getPowerLevel();}
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public Goal getAttackGoal() { return attackGoal; }
@@ -321,7 +320,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
 
     @Override
     public void setupEquipmentAndUpgradesServer() {
-        if (!hasFlameTrident()) {
+        if (!hasKnockbackTrident()) {
             ItemStack tridentStack = new ItemStack(Items.TRIDENT);
             AttributeModifier mod = new AttributeModifier(UUID.randomUUID().toString(), 0, AttributeModifier.Operation.ADDITION);
             tridentStack.addAttributeModifier(Attributes.ATTACK_DAMAGE, mod, EquipmentSlot.MAINHAND);
@@ -347,9 +346,9 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
         return itemStack.getItem() == Items.NETHERITE_CHESTPLATE;
     }
 
-    public boolean hasFlameTrident() {
+    public boolean hasKnockbackTrident() {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
-        return itemStack.getAllEnchantments().containsKey(Enchantments.FLAMING_ARROWS);
+        return itemStack.getAllEnchantments().containsKey(Enchantments.PUNCH_ARROWS);
     }
 
     @Override
@@ -366,7 +365,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
                 item == Items.NETHERITE_HELMET ||
                 item == Items.TRIDENT) &&
                 (currentItemStack.getItem() != item ||
-                        (!hasFlameTrident() && itemStack.isEnchanted())));
+                        (!hasKnockbackTrident() && itemStack.isEnchanted())));
     }
 
     @Override
@@ -378,16 +377,6 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
         setItemSlot(getEquipmentSlotForItem(itemStack), itemStack);
     }
 
-    @Override
-    public List<FormattedCharSequence> getAttackDamageStatTooltip() {
-        return hasFlameTrident() ? List.of(
-                fcs(I18n.get("unitstats.reignofnether.attack_damage"), true),
-                fcs(I18n.get("unitstats.reignofnether.attack_damage_bonus_fire_damage", 3, 3))
-        ) : List.of(
-                fcs(I18n.get("unitstats.reignofnether.attack_damage"), true)
-        );
-    }
-
     public int getPowerLevel() {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         return itemStack.getEnchantmentLevel(Enchantments.POWER_ARROWS);
@@ -395,6 +384,6 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
 
     @Override
     public int getDamageTooltipColour() {
-        return (hasFlameTrident() || getPowerLevel() > 0) ? TooltipColours.GREEN : TooltipColours.WHITE;
+        return (hasKnockbackTrident() || getPowerLevel() > 0) ? TooltipColours.GREEN : TooltipColours.WHITE;
     }
 }

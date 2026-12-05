@@ -28,6 +28,10 @@ import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
 import com.solegendary.reignofnether.unit.modelling.animations.NecromancerAnimations;
+import com.solegendary.reignofnether.items.ItemUtil;
+import com.solegendary.reignofnether.items.UnitInventory;
+import com.solegendary.reignofnether.items.UnitItem;
+import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.util.MiscUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -42,7 +46,10 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -52,7 +59,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,7 +69,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, RangedAttackerUnit, HeroUnit, KeyframeAnimated, RangeIndicator {
     public final Abilities ABILITIES = new Abilities(
@@ -584,24 +592,47 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
                     boots = new ItemStack(Items.IRON_BOOTS);
                     sword = new ItemStack(Items.IRON_SWORD);
                 }
-                if (soulRank >= 1)
-                    chestPlate.enchant(Enchantments.THORNS, 3);
-                if (soulRank >= 2)
-                    leggings.enchant(Enchantments.THORNS, 3);
-                if (soulRank >= 3) {
-                    boots.enchant(Enchantments.THORNS, 2);
-                    helmet.enchant(Enchantments.THORNS, 2);
-                }
                 zombieUnit.setItemSlot(EquipmentSlot.HEAD, helmet);
                 zombieUnit.setItemSlot(EquipmentSlot.CHEST, chestPlate);
                 zombieUnit.setItemSlot(EquipmentSlot.LEGS, leggings);
                 zombieUnit.setItemSlot(EquipmentSlot.FEET, boots);
-                zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, sword);
+                if (soulRank >= 1)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, sword);
+
+                grantItemBonuses(zombieUnit, RaiseDead.getItemBonusMultiplier(raiseDeadRank));
 
                 AttributeInstance ai2 = zombieUnit.getAttribute(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get());
                 if (ai2 != null) {
                     ai2.setBaseValue(getBuildingDamageBonus() * 0.5f);
                 }
+            }
+        }
+    }
+
+    // gives a summoned unit a fraction of this hero's item attribute bonuses, except max health (heart medallion)
+    private void grantItemBonuses(Mob summon, float multiplier) {
+        if (!(this instanceof UnitInventory inv))
+            return;
+        Set<Attribute> appliedNonStackable = new HashSet<>();
+        for (ItemStack stack : inv.getAllItems()) {
+            UnitItem unitItem = ItemUtil.getUnitItem(stack);
+            if (unitItem == null)
+                continue;
+            for (Map.Entry<Attribute, AttributeModifier> entry : unitItem.attributes.entrySet()) {
+                Attribute attribute = entry.getKey();
+                // building damage is already inherited at 50% from our total
+                if (attribute == AttributeRegistrar.BUILDING_DAMAGE_BONUS.get() ||
+                    attribute == AttributeRegistrar.BASE_MAX_HEALTH.get())
+                    continue;
+                if (ItemUtil.isNonStackableAttribute(attribute) && !appliedNonStackable.add(attribute))
+                    continue;
+                AttributeInstance instance = summon.getAttribute(attribute);
+                if (instance == null)
+                    continue;
+                AttributeModifier modifier = entry.getValue();
+                instance.addPermanentModifier(new AttributeModifier(UUID.randomUUID(),
+                        "reignofnether:raise_dead:" + unitItem.descId,
+                        modifier.getAmount() * multiplier, modifier.getOperation()));
             }
         }
     }

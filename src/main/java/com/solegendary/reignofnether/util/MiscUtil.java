@@ -354,6 +354,7 @@ public class MiscUtil {
         Faction faction = isUnit ? Factions.getFaction((Unit) unitMob) : null;
         boolean isMelee = unitMob instanceof AttackerUnit attacker &&
                 attacker.getAttackGoal() instanceof AbstractMeleeAttackUnitGoal;
+        boolean isNeutral = isUnit && ownerName.isBlank();
 
         Predicate<LivingEntity> preferred = null;
         if (unitMob instanceof BoggedUnit) {
@@ -373,6 +374,7 @@ public class MiscUtil {
                 entity -> entity.getId() != unitMob.getId() &&
                         !(entity instanceof Player player && (player.isCreative() || player.isSpectator())) &&
                         !(isMelee && entity instanceof Unit unit && unit.isFlyingUnit()) &&
+                        !(isNeutral && entity instanceof Unit scout && scout.isScout()) &&
                         entity.level().getWorldBorder().isWithinBounds(entity.blockPosition()) &&
                         hasLineOfSightForAttacks(unitMob, entity) &&
                         !(unitMob instanceof AttackerUnit attacker && attacker.isBelowMinAttackRange(entity)) &&

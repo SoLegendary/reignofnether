@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.unit.units.piglins;
 
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.abilities.WitherCloud;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
@@ -193,6 +194,9 @@ public class WitherSkeletonUnit extends WitherSkeleton implements Unit, Attacker
         super(entityType, level);
 
         updateAbilityButtons();
+        for (Ability ability : abilities.get())
+            if (ability.isDefaultAutocast())
+                autocast = ability;
     }
 
     @Override
@@ -369,6 +373,14 @@ public class WitherSkeletonUnit extends WitherSkeleton implements Unit, Attacker
             if (pEntity instanceof LivingEntity le) {
                 applyStackingEffect(le, MobEffects.WITHER, le instanceof HeroUnit ? WITHER_MAX_AMPLIFIER_HERO : WITHER_MAX_AMPLIFIER);
                 applyStackingEffect(le, MobEffects.WEAKNESS, le instanceof HeroUnit ? WEAKNESS_MAX_AMPLIFIER_HERO : WEAKNESS_MAX_AMPLIFIER);
+            }
+            if (!level().isClientSide() && ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_WITHER_CLOUDS)) {
+                for (Ability ability : abilities.get()) {
+                    if (ability instanceof WitherCloud witherCloud && witherCloud.isAutocasting(this) && witherCloud.isOffCooldown(this)) {
+                        witherCloud.use(level(), this, getOnPos());
+                        AbilityClientboundPacket.sendSetCooldownPacket(getId(), witherCloud.action, witherCloud.cooldownMax);
+                    }
+                }
             }
             return true;
         }

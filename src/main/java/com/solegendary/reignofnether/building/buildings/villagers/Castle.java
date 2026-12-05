@@ -36,7 +36,7 @@ import java.util.UUID;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Castle extends ProductionBuilding implements GarrisonableBuildingAddon {
-    public final static int MAX_OCCUPANTS = 7;
+    public final static int MAX_OCCUPANTS = 8;
 
     public final static String buildingName = "Castle";
     public final static String structureName = "castle";

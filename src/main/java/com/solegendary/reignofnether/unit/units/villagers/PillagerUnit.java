@@ -246,7 +246,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
 
     // ---- siege mode (driven by the ravager this pillager is riding) ----
     private static final UUID SIEGE_RANGE_UUID = UUID.fromString("5d1a7a3e-4c0e-4a7e-9b52-1f6a2c9e7b11");
-    private static final double SIEGE_RANGE_BONUS = 1.0; // +100% of base = doubled
+    private static final double SIEGE_RANGE_BONUS = 1.25d; // +100% of base
 
     public static final float SIEGE_MIN_ATTACK_RANGE = 6;
 

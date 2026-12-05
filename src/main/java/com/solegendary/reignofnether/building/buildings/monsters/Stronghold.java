@@ -33,7 +33,7 @@ import java.util.Set;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Stronghold extends ProductionBuilding implements GarrisonableBuildingAddon, RangeIndicatorAddon, NightSourceAddon {
-    public final static int MAX_OCCUPANTS = 7;
+    public final static int MAX_OCCUPANTS = 8;
 
     public final static String buildingName = "Stronghold";
     public final static String structureName = "stronghold";

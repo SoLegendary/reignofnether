@@ -115,6 +115,11 @@ public interface AttackerUnit {
         return Math.max(0, value * (1 - weak + str));
     }
 
+    // scales the damage of the hit currently being dealt, as LivingEntityMixin.actuallyHurt ignores the damage passed to hurt()
+    public default float getHitDamageMultiplier() {
+        return 1f;
+    }
+
     // used to scale explosion damage based on attack bonuses
     public default float getEffectiveDamageMultiplier() {
         return getUnitAttackDamage() / getBaseUnitAttackDamage();

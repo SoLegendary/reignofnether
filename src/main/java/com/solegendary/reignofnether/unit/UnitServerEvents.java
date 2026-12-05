@@ -12,7 +12,6 @@ import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.BuildingUtils;
-import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.building.buildings.monsters.SculkCatalyst;
 import com.solegendary.reignofnether.building.buildings.placements.GraveyardPlacement;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
@@ -754,6 +753,8 @@ public class UnitServerEvents {
     // animal hunting
     @SubscribeEvent
     public static void onDropItem(LivingDropsEvent evt) {
+        evt.getDrops().removeIf(drop -> Unit.isGarrisonHat(drop.getItem()));
+
         if (ResourceSources.isHuntableAnimal(evt.getEntity()) && !evt.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO) && evt.getSource()
             .getEntity() instanceof Unit unit && evt.getSource().getEntity() instanceof WorkerUnit && evt.getSource()
             .getEntity() instanceof Mob mob && mob.canPickUpLoot()) {
@@ -981,7 +982,17 @@ public class UnitServerEvents {
         if (evt.getEntity().hasEffect(MobEffectRegistrar.INVINCIBLE.get())) {
             evt.setCanceled(true);
         }
+
+        if (!evt.isCanceled() && evt.getSource().getEntity() instanceof LivingEntity attacker &&
+                attacker != evt.getEntity() &&
+                attacker.hasEffect(MobEffectRegistrar.SOULFIRE_ASPECT.get()) &&
+                (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
+            evt.getEntity().addEffect(new MobEffectInstance(MobEffectRegistrar.SOULS_AFLAME.get(), SOULFIRE_ASPECT_TICKS, 0, false, false));
+            evt.getEntity().setSecondsOnFire(SOULFIRE_ASPECT_TICKS / 20);
+        }
     }
+
+    private static final int SOULFIRE_ASPECT_TICKS = 2 * 20;
 
     @SubscribeEvent
     public static void onEntityDamaged(LivingDamageEvent evt) {
@@ -1053,11 +1064,6 @@ public class UnitServerEvents {
         MinecraftServer server = evt.getEntity().level().getServer();
         if (evt.getEntity().getAbsorptionAmount() > 0 && server != null)
             UnitSyncClientboundPacket.sendSyncStatsPacket(server.getPlayerList().getPlayers(), evt.getEntity());
-
-        if (evt.getSource().getEntity() instanceof HeadhunterUnit headhunterUnit &&
-                headhunterUnit.hasFlameTrident() &&
-                evt.getAmount() > 0)
-            evt.getEntity().setSecondsOnFire(4);
 
         if (evt.getSource().getEntity() instanceof LivingEntity le) {
             int breachLevel = le.getMainHandItem().getEnchantmentLevel(EnchantmentRegistrar.BREACHING.get());

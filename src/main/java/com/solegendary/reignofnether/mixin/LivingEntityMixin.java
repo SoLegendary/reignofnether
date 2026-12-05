@@ -204,6 +204,7 @@ public abstract class LivingEntityMixin extends Entity {
             boolean isMelee = pDamageSource.is(DamageTypes.MOB_ATTACK) && !pDamageSource.is(DamageTypeTags.IS_PROJECTILE);
             if (isMelee && !(pDamageSource.getEntity() instanceof WorkerUnit))
                 dmg += AttackerUnit.getWeaponDamageModifier(attackerUnit);
+            dmg *= attackerUnit.getHitDamageMultiplier();
 
             if (isHuntableAnimal) {
                 if (pDamageSource.getEntity() instanceof MilitiaUnit)

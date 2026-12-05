@@ -143,7 +143,7 @@ public class BuildingCommands {
 								.executes(
 									(ctx) -> CommandsServerEvents.setBuildingOwner(
 										ctx,
-										StringArgumentType.getString(ctx, "ownerName"),
+										PlayerNameArgument.getPlayerName(ctx, "ownerName"),
 										BlockPosArgument.getLoadedBlockPos(ctx, "from"),
 										BlockPosArgument.getLoadedBlockPos(ctx, "to")
 									)

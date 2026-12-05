@@ -127,6 +127,8 @@ public class HudClientEvents {
     // buttons which are rendered at the moment in RenderEvent
     private static final ArrayList<Button> renderedButtons = new ArrayList<>();
 
+    // action of the ability button with a range that the mouse is over, used to show its range indicator
+    public static UnitAction hoveredAbilityAction = null;
     // unit that is selected in the list of unit icons
     public static LivingEntity hudSelectedEntity = null;
     // building that is selected in the list of unit icons
@@ -1939,9 +1941,19 @@ public class HudClientEvents {
         // ------------------------------------------------------
         // Button tooltips (has to be rendered last to be on top)
         // ------------------------------------------------------
-        for (Button button : renderedButtons)
-            if (button.isMouseOver(mouseX, mouseY))
+        UnitAction newHoveredAbilityAction = null;
+        for (Button button : renderedButtons) {
+            if (button.isMouseOver(mouseX, mouseY)) {
                 button.renderTooltip(evt.getGuiGraphics(), mouseX, mouseY);
+                if (button instanceof AbilityButton abilityButton && abilityButton.ability != null &&
+                        abilityButton.ability.range > 0)
+                    newHoveredAbilityAction = abilityButton.ability.action;
+            }
+        }
+        if (newHoveredAbilityAction != hoveredAbilityAction) {
+            hoveredAbilityAction = newHoveredAbilityAction;
+            CursorClientEvents.updateHudRangeIndicators();
+        }
 
         TutorialClientEvents.checkAndRenderNextAction(evt.getGuiGraphics(), renderedButtons);
     }

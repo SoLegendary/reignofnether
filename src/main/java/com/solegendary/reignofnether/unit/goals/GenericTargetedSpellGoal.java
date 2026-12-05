@@ -40,6 +40,8 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     protected final UnitAnimationAction animationEnd;
     private Consumer<BlockPos> onStartWindup = null;
     public boolean instantLook = false;
+    // if true, never move towards the target: cast immediately towards it, at most range away from the mob
+    public boolean castInDirection = false;
 
     public GenericTargetedSpellGoal(Mob mob, int windupTicksMax, float range,
                                     UnitAnimationAction animationStart,
@@ -94,17 +96,26 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     // if we set a BlockPos as the target, remove any entity target
     // the user will only start casting once we reach the target
     public void setTarget(LivingEntity entity) {
-        if (entity != this.mob) {
+        if (castInDirection && entity != null) {
+            if (entity != this.mob)
+                this.setTarget(entity.getOnPos());
+        } else if (entity != this.mob) {
             this.targetEntity = entity;
         }
     }
     public void setTarget(BlockPos bpTarget) {
+        if (castInDirection) {
+            // set moveTarget directly as setMoveTarget would start pathing towards it
+            // +1 matches the cursor range indicator, see RangeIndicator
+            this.moveTarget = MyMath.getXZRangeLimitedBlockPos(this.mob.getOnPos(), bpTarget, range + 1);
+            this.targetEntity = null;
+            return;
+        }
         this.setMoveTarget(bpTarget);
         this.setTarget((LivingEntity) null);
     }
     public void setTarget(BuildingPlacement building) {
-        this.setMoveTarget(building.centrePos);
-        this.setTarget((LivingEntity) null);
+        this.setTarget(building.centrePos);
     }
     public int getWindupTicks() {
         return windupTicks;
@@ -126,6 +137,9 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     }
 
     protected boolean isInRange() {
+        if (castInDirection)
+            return moveTarget != null || castTarget != null;
+
         float finalRange = range;
         if (isCasting())
             finalRange += bonusWindupRange;

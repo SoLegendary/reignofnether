@@ -5,6 +5,48 @@
 [🟡] Partially done and/or needs testing
 [❌] Not done, including unmerged PRs
 
+Balance
+-------
+[✅] Health of all farms increased from 65 to 75
+[✅] All garrisonable buildings can now hold +1 unit
+[✅] Broadsword damage bonus reduced to 25% but now affects total damage at higher levels, not just base damage
+[🟡] Scout units no longer draw aggro from neutral enemies
+
+Villagers
+[🟡] Raised ravager artillery siege range from 32 to 36
+[✅] The Royal's guard's mace slam now slams in the targeted direction instead of trying to move towards the targeted location
+[✅] The Enchanter's Enchanted Tether now has +1 charge at all levels
+[🟡] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
+[❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
+  - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
+  - Activating it with multiple windcallers at the same time expands the area of effect
+  - One windcaller's barrier is only large enough to protect itself
+[❌] Witches can now attack-move and auto-attack using the potion they currently have auto-casted
+  - Healing potions prioritise targeting the closest enemy undead mobs while attack-moving over healing allies
+  - Attack-moving with a beneficial potion such as regen potions will only the closest target allied units while staying out of range
+[❌] Raised the vertical hitbox of evoker fangs to more reliably hit knocked-back units
+
+Monsters
+[🟡] Creeper health reduced from 20 to 15 and now have -20% ranged armour
+[✅] Staves of Lightning now share a cooldown
+[✅] Staff of Lightning mana cost increased from 50 to 75 and cooldown from 60s to 90s
+[✅] Undead units garrisoned in a Dark watchtower now have hats to avoid burning in sunlight
+[✅] Necromancer Raise Dead zombies no longer have swords unless empowered by Soul Siphon
+[✅] Necromancer Raise Dead zombies no longer gain Thorns
+[✅] Necromancer zombies now inherit 20/35/50% of the necromancer's item attributes (except max health)
+[❌] Spiders now autocast web at range instead on melee hits
+[❌] Sonic boom can now be autocasted (targeting the closest enemy unit whenever off cooldown)
+
+Piglins
+[🟡] The Piglin Merchant's loot explosion now grants knockback tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
+    - Sweeping edge grants 25% splash damage to two enemies within melee range of the main target
+[🟡] Loot explosion now prioritises items for units closest to the merchant
+[🟡] The Wildfire's ultimate now grants soulfire aspect to nearby friendly piglin units during its effect
+    - This causes all attacks to ignite enemies with soulfire for 2s (4 damage total)
+[✅] Raised the value of nether wood from 17 to 18
+[✅] Golden Piglin Armour damage bonus increased from 10% to 15%
+[🟡] Pocket Portals now come in sets of 2 (for the same price)
+[🟡] Wither Clouds can now be autocasted (activated off cooldown on melee attack) and is on by default
 
 Quality of Life
 ---------------
@@ -15,6 +57,7 @@ Quality of Life
 [✅] Pressing D to return resources now has the worker go back to work afterwards
 [✅] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
 [✅] Added a new hidden gamerule `betaFeatures` (default off)
+[🟡] All units now show the range of abilities when hovering over their button
 
 Bugfixes
 --------
@@ -25,6 +68,7 @@ Bugfixes
 [✅] Fixed a crash when an uninterruptible unit is stunned or frozen
 [✅] Fixed iron golems sometimes attacking allied units (again)
 [✅] Fixed Staff of Lightning dealing too much damage (now capped at 4 per strike, excluding fire and fire block damage)
+[🟡] Fixed an error when using `/rtsapi building owner` with player selectors
 
 Languages
 ---------

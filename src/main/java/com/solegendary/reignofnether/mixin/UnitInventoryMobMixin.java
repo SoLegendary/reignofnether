@@ -385,8 +385,14 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
         }
         if (this instanceof HeroUnit heroUnit && unitItem.manaCost > 0)
             heroUnit.setMana(heroUnit.getMana() - unitItem.manaCost);
-        if (unitItem.cooldownTicksMax > 0)
-            itemStack.getOrCreateTag().putLong(UnitItem.RON$COOLDOWN_KEY, this.level().getGameTime() + unitItem.cooldownTicksMax);
+        if (unitItem.cooldownTicksMax > 0) {
+            long cooldownEndTick = this.level().getGameTime() + unitItem.cooldownTicksMax;
+            itemStack.getOrCreateTag().putLong(UnitItem.RON$COOLDOWN_KEY, cooldownEndTick);
+            if (unitItem.sharedCooldown)
+                for (ItemStack held : getAllItems())
+                    if (ItemUtil.getUnitItem(held) == unitItem)
+                        held.getOrCreateTag().putLong(UnitItem.RON$COOLDOWN_KEY, cooldownEndTick);
+        }
         //if (this instanceof KeyframeAnimated && unitItem.doCastAnimation) {
         //    UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.CAST_SPELL, this);
         //}
@@ -404,7 +410,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
             return false;
         }
         if (!isOffCooldown(unitItem, itemStack)) {
-            long cooldownSecondsLeft = ItemUtil.getCooldownTicksLeft(itemStack, level()) / 20;
+            long cooldownSecondsLeft = ItemUtil.getCooldownTicksLeft(this, unitItem, itemStack, level()) / 20;
             String str = Component.translatable("item.reignofnether.error.on_cooldown", cooldownSecondsLeft).getString();
             if (!level().isClientSide()) {
                 HudClientboundPacket.showTempMessageI18n(((Unit) this).getOwnerName(), str);
@@ -431,11 +437,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
             AttributeModifier modifier = unitItem.attributes.get(attr);
             AttributeInstance instance = this.getAttribute(attr);
             if (instance != null) {
-                Set<Attribute> NON_STACKABLE_ATTRIBUTES = Set.of(
-                        Attributes.MOVEMENT_SPEED,
-                        AttributeRegistrar.EVASION_CHANCE.get()
-                );
-                boolean isNonStackable = NON_STACKABLE_ATTRIBUTES.contains(attr);
+                boolean isNonStackable = ItemUtil.isNonStackableAttribute(attr);
                 boolean hasExistingMod = false;
 
                 if (isNonStackable) {
@@ -490,6 +492,16 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
     private boolean isOffCooldown(UnitItem unitItem, ItemStack itemStack) {
         if (unitItem.cooldownTicksMax <= 0)
             return true;
+        if (!isStackOffCooldown(itemStack))
+            return false;
+        if (unitItem.sharedCooldown)
+            for (ItemStack held : getAllItems())
+                if (ItemUtil.getUnitItem(held) == unitItem && !isStackOffCooldown(held))
+                    return false;
+        return true;
+    }
+
+    private boolean isStackOffCooldown(ItemStack itemStack) {
         CompoundTag tag = itemStack.getTag();
         if (tag == null || !tag.contains(UnitItem.RON$COOLDOWN_KEY))
             return true;

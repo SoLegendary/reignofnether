@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Rotation;
 public abstract class AbstractFarm extends Building {
     public AbstractFarm(String structureName, ResourceCost cost, boolean isCapitol) {
         super(structureName, cost, isCapitol);
-        this.maxHealth = 65d;
+        this.maxHealth = 75d;
 
         this.abilities.add(new AssignWorker(), Keybindings.abilitySlot1);
     }

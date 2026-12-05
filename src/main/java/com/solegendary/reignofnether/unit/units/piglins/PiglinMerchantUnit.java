@@ -18,7 +18,6 @@ import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.ItemRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
-import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.Checkpoint;
@@ -588,7 +587,20 @@ public class PiglinMerchantUnit extends Piglin implements Unit, AttackerUnit, He
         setMana(getMana() + (resourceBonus * FancyFeast.MANA_REFUND_PER_CHUNK_RESOURCES));
     }
 
-    // give at least one rare item per unit
+    // true if the unit still lacks something the merchant can give it, as per getRandomLoot
+    private boolean canReceiveMerchantItem(LivingEntity unit) {
+        if (unit instanceof BruteUnit bruteUnit)
+            return !bruteUnit.hasNetheriteChestplate() || !bruteUnit.hasEnchantedNetheriteSword();
+        if (unit instanceof HeadhunterUnit headhunterUnit)
+            return !headhunterUnit.hasNetheriteChestplate() || !headhunterUnit.hasKnockbackTrident();
+        if (unit instanceof WitherSkeletonUnit wither)
+            return !wither.hasNetheriteChestplate();
+        if (unit instanceof MarauderUnit marauder)
+            return !marauder.hasNetheriteChestplate();
+        return unit instanceof HoglinUnit && !(unit instanceof ArmouredHoglinUnit);
+    }
+
+    // give at least one rare item per unit, prioritising the closest units that can still receive one
     private List<ItemStack> getRandomLoot(int amount) {
         ArrayList<ItemStack> items = new ArrayList<>();
         List<LivingEntity> list = new ArrayList<>();
@@ -601,7 +613,9 @@ public class PiglinMerchantUnit extends Piglin implements Unit, AttackerUnit, He
             }
         }
         ArrayList<LivingEntity> units = new ArrayList<>(list);
-        Collections.shuffle(units);
+        units.sort(Comparator
+                .comparing((LivingEntity le) -> !canReceiveMerchantItem(le))
+                .thenComparingDouble(le -> le.distanceToSqr(this)));
 
         for (int n = 0; n < amount; n++) {
             ItemStack appleStack = new ItemStack(Items.ENCHANTED_GOLDEN_APPLE);
@@ -625,7 +639,7 @@ public class PiglinMerchantUnit extends Piglin implements Unit, AttackerUnit, He
                 else if (unit instanceof HeadhunterUnit headhunterUnit) {
                     if (i >= 50 && !headhunterUnit.hasNetheriteChestplate())
                         items.add(chestPlateStack);
-                    else if (i > 0 && !headhunterUnit.hasFlameTrident()) {
+                    else if (i > 0 && !headhunterUnit.hasKnockbackTrident()) {
                         items.add(tridentStack);
                     } else {
                         items.add(appleStack);

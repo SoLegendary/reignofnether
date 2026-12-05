@@ -246,6 +246,12 @@ public class MobEffectIcons {
             "withering_frenzy"
     );
 
+    public static final MobEffectIcon SOULFIRE_ASPECT = new MobEffectIcon(
+            MobEffectRegistrar.SOULFIRE_ASPECT.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/blocks/soul_fire.png"),
+            "soulfire_aspect"
+    );
+
     public static final MobEffectIcon PIGLIN_FERVOR = new MobEffectIcon(
             MobEffectRegistrar.PIGLIN_FERVOR.get(),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/item/golden_piglin_armour.png"),
@@ -313,6 +319,7 @@ public class MobEffectIcons {
             LIFESTEAL,
             WITHERING_FRENZY,
             PIGLIN_FERVOR,
+            SOULFIRE_ASPECT,
             ENCHANTED_TETHER,
             WORLD_OF_ROT
     );

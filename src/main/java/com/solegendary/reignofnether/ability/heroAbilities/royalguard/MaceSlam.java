@@ -36,7 +36,9 @@ public class MaceSlam extends HeroAbility {
     public static final float KNOCKBACK = 0.5f;
 
     public MaceSlam() {
-        super(3, 60, UnitAction.MACE_SLAM, 20 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 60, UnitAction.MACE_SLAM, 20 * ResourceCost.TICKS_PER_SECOND, RANGE, RADIUS, true);
+        this.showRadiusCircle = true;
+        this.showRangeCircle = false;
     }
 
     @Override

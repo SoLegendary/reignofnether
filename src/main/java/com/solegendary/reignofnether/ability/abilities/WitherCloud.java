@@ -34,6 +34,9 @@ public class WitherCloud extends Ability {
                 false,
                 true
         );
+        this.autocastEnableAction = UnitAction.WITHER_CLOUD_AUTOCAST_ENABLE;
+        this.autocastDisableAction = UnitAction.WITHER_CLOUD_AUTOCAST_DISABLE;
+        this.setDefaultAutocast(true);
     }
 
     @Override
@@ -44,17 +47,19 @@ public class WitherCloud extends Ability {
                 "Death Cloud",
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/wither_cloud.png"),
                 hotkey,
-                () -> witherSkeletonUnit.deathCloudTicks > 0,
+                () -> witherSkeletonUnit.deathCloudTicks > 0 || isAutocasting(unit),
                 () -> !ResearchClient.hasResearch(ProductionItems.RESEARCH_WITHER_CLOUDS),
                 () -> true,
                 () -> UnitClientEvents.sendUnitCommand(UnitAction.WITHER_CLOUD),
-                null,
+                () -> toggleAutocast(unit),
                 List.of(
                         fcs(I18n.get("abilities.reignofnether.wither_cloud")),
                         fcsIcons("\uE004  " + CD_MAX_SECONDS + "s"),
                         fcs(""),
                         fcs(I18n.get("abilities.reignofnether.wither_cloud.tooltip1")),
-                        fcs(I18n.get("abilities.reignofnether.wither_cloud.tooltip2", DURATION_SECONDS))
+                        fcs(I18n.get("abilities.reignofnether.wither_cloud.tooltip2", DURATION_SECONDS)),
+                        fcs(""),
+                        fcs(I18n.get("abilities.reignofnether.autocast"))
                 ),
                 this,
                 unit

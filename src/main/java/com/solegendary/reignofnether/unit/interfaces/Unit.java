@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.blocks.BlockServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
+import com.solegendary.reignofnether.building.buildings.monsters.DarkWatchtower;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.debug.RtsDebugClientEvents;
@@ -72,6 +73,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -425,6 +427,9 @@ public interface Unit {
             }
         }
 
+        if (!unitMob.level().isClientSide() && unitMob.tickCount % 10 == 0)
+            updateGarrisonHat(unit);
+
         if (unitMob.tickCount % 20 == 0) {
             if (unit.hasEffectWithDuration(MobEffectRegistrar.ANGRY.get())) {
                 addParticlesAroundSelf(unit, ParticleTypes.ANGRY_VILLAGER);
@@ -708,6 +713,36 @@ public interface Unit {
 
     public default SunlightEffect getSunlightEffect() {
         return SunlightEffect.NONE;
+    }
+
+    String GARRISON_HAT_TAG = "reignofnether_garrison_hat";
+
+    static boolean isGarrisonHat(ItemStack stack) {
+        return stack.is(Items.LEATHER_HELMET) && stack.hasTag() && stack.getTag().getBoolean(GARRISON_HAT_TAG);
+    }
+
+    // units that would burn in sunlight wear a temporary hat while garrisoned in a Dark Watchtower
+    static void updateGarrisonHat(Unit unit) {
+        Mob mob = (Mob) unit;
+        ItemStack head = mob.getItemBySlot(EquipmentSlot.HEAD);
+        BuildingPlacement garrison = unit.getGarrison();
+        boolean inDarkWatchtower = garrison != null && garrison.getBuilding() instanceof DarkWatchtower;
+
+        if (inDarkWatchtower) {
+            if (head.isEmpty() && unit.getSunlightEffect() == SunlightEffect.FIRE) {
+                ItemStack hat = new ItemStack(Items.LEATHER_HELMET);
+                hat.getOrCreateTag().putBoolean(GARRISON_HAT_TAG, true);
+                hat.getOrCreateTag().putInt("HideFlags", 2); // hide attribute modifiers
+                UUID uuid = UUID.nameUUIDFromBytes(GARRISON_HAT_TAG.getBytes());
+                hat.addAttributeModifier(Attributes.ARMOR,
+                        new AttributeModifier(uuid, GARRISON_HAT_TAG, 0, AttributeModifier.Operation.ADDITION), EquipmentSlot.HEAD);
+                hat.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
+                        new AttributeModifier(uuid, GARRISON_HAT_TAG, 0, AttributeModifier.Operation.ADDITION), EquipmentSlot.HEAD);
+                mob.setItemSlot(EquipmentSlot.HEAD, hat);
+            }
+        } else if (isGarrisonHat(head)) {
+            mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        }
     }
 
     static boolean hasAnchor(Unit unit) {

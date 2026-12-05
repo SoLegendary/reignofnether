@@ -324,6 +324,7 @@ public class PlayerClientEvents {
         // nothing from the old world left selected, armed or open in the next one
         HudClientEvents.hudSelectedEntity = null;
         HudClientEvents.hudSelectedPlacement = null;
+        HudClientEvents.hoveredAbilityAction = null;
         BuildingClientEvents.setBuildingToPlace(null);
         CursorClientEvents.setLeftClickAction(null);
         CursorClientEvents.setLeftClickSandboxAction(null);

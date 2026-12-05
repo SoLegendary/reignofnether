@@ -166,6 +166,13 @@ public class CursorClientEvents {
         else if (actionName == null)
             leftClickAction = null;
 
+        updateHudRangeIndicators();
+        if (actionName != null)
+            ItemClientEvents.resetActions();
+    }
+
+    // refreshes the range indicator of the unit/building shown in the HUD, eg. after the left click action or hovered ability changes
+    public static void updateHudRangeIndicators() {
         RangeIndicatorAddon hudSelectedRIA;
         if (HudClientEvents.hudSelectedEntity instanceof RangeIndicator ri) {
             ri.updateHighlightBps(MC.level);
@@ -173,8 +180,6 @@ public class CursorClientEvents {
                 (hudSelectedRIA = HudClientEvents.hudSelectedPlacement.getBuilding().getActiveAddon(RangeIndicatorAddon.class)) != null) {
             hudSelectedRIA.updateHighlightBps(HudClientEvents.hudSelectedPlacement);
         }
-        if (actionName != null)
-            ItemClientEvents.resetActions();
     }
 
     public static void setLeftClickSandboxAction(SandboxAction actionName) {

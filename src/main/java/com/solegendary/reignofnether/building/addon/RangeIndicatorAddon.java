@@ -33,7 +33,7 @@ public interface RangeIndicatorAddon extends BuildingAddon {
             if (le.level().isClientSide()) {
                 setHighlightBps(placement, new HashSet<>());
                 for (Ability ability : unit.getAbilities().get()) {
-                    if (CursorClientEvents.getLeftClickAction() == ability.action) {
+                    if (CursorClientEvents.getLeftClickAction() == ability.action || ability.isHoveredInHud()) {
                         setHighlightBps(placement, MiscUtil.getRangeIndicatorCircleBlocks(le.blockPosition(),
                                 (int) (ability.range - 1),
                                 le.level()
@@ -45,7 +45,7 @@ public interface RangeIndicatorAddon extends BuildingAddon {
             if (bpl.level.isClientSide()) {
                 setHighlightBps(placement, new HashSet<>());
                 for (Ability ability : bpl.getAbilities()) {
-                    if (CursorClientEvents.getLeftClickAction() == ability.action) {
+                    if (CursorClientEvents.getLeftClickAction() == ability.action || ability.isHoveredInHud()) {
                         setHighlightBps(placement, MiscUtil.getRangeIndicatorCircleBlocks(bpl.centrePos,
                                 (int) (ability.range - 1),
                                 bpl.level

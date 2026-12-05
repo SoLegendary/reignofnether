@@ -24,7 +24,7 @@ import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Watchtower extends Building implements GarrisonableBuildingAddon {
-    public final static int MAX_OCCUPANTS = 3;
+    public final static int MAX_OCCUPANTS = 4;
 
     public final static String buildingName = "Watchtower";
     public final static String structureName = "watchtower";

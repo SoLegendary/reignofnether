@@ -26,7 +26,7 @@ import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Fortress extends ProductionBuilding implements GarrisonableBuildingAddon {
-    public final static int MAX_OCCUPANTS = 7;
+    public final static int MAX_OCCUPANTS = 8;
 
     public final static String buildingName = "Fortress";
     public final static String structureName = "fortress";
