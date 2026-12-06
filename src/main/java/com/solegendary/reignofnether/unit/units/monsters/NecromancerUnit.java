@@ -578,26 +578,26 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
                 ItemStack chestPlate = new ItemStack(Items.LEATHER_CHESTPLATE);
                 ItemStack leggings = new ItemStack(Items.LEATHER_LEGGINGS);
                 ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
-                ItemStack sword = new ItemStack(Items.WOODEN_SWORD);
                 if (raiseDeadRank == 2) {
                     helmet = new ItemStack(Items.CHAINMAIL_HELMET);
                     chestPlate = new ItemStack(Items.CHAINMAIL_CHESTPLATE);
                     leggings = new ItemStack(Items.CHAINMAIL_LEGGINGS);
                     boots = new ItemStack(Items.CHAINMAIL_BOOTS);
-                    sword = new ItemStack(Items.STONE_SWORD);
                 } else if (raiseDeadRank >= 3) {
                     helmet = new ItemStack(Items.IRON_HELMET);
                     chestPlate = new ItemStack(Items.IRON_CHESTPLATE);
                     leggings = new ItemStack(Items.IRON_LEGGINGS);
-                    boots = new ItemStack(Items.IRON_BOOTS);
-                    sword = new ItemStack(Items.IRON_SWORD);
                 }
                 zombieUnit.setItemSlot(EquipmentSlot.HEAD, helmet);
                 zombieUnit.setItemSlot(EquipmentSlot.CHEST, chestPlate);
                 zombieUnit.setItemSlot(EquipmentSlot.LEGS, leggings);
                 zombieUnit.setItemSlot(EquipmentSlot.FEET, boots);
                 if (soulRank >= 1)
-                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, sword);
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WOODEN_SWORD));
+                if (soulRank >= 2)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+                if (soulRank >= 3)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 
                 grantItemBonuses(zombieUnit, RaiseDead.getItemBonusMultiplier(raiseDeadRank));
 

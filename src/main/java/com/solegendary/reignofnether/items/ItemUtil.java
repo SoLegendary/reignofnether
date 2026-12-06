@@ -117,9 +117,13 @@ public class ItemUtil {
         return ticksLeft;
     }
 
-    // only the first copy of an item with these attributes applies its bonus
+    // only the highest bonus out of all held items with these attributes applies
+    public static Set<Attribute> getNonStackableAttributes() {
+        return Set.of(Attributes.MOVEMENT_SPEED, AttributeRegistrar.EVASION_CHANCE.get());
+    }
+
     public static boolean isNonStackableAttribute(Attribute attribute) {
-        return attribute == Attributes.MOVEMENT_SPEED || attribute == AttributeRegistrar.EVASION_CHANCE.get();
+        return getNonStackableAttributes().contains(attribute);
     }
 
     public static boolean isActive(ItemStack itemStack) {

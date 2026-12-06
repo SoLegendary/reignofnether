@@ -76,5 +76,7 @@ Bugfixes
 [✅] Fixed Staff of Lightning dealing too much damage (now capped at 4 per strike, excluding fire and fire block damage)
 [🟡] Fixed an error when using `/rtsapi building owner` with player selectors
 
+[❌] soul siphon allowing more than wooden swords at low level
+
 Languages
 ---------

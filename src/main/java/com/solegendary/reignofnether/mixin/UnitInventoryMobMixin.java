@@ -54,6 +54,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -140,6 +143,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
         ItemStack newStack = stack == null ? ItemStack.EMPTY : stack;
         this.unitItems.set(index, newStack);
         if (!newStack.isEmpty()) ron$applyItemAttributes(newStack);
+        ron$refreshNonStackableAttributes();
         if (this instanceof HeroUnit heroUnit) heroUnit.setStatsForLevel();
         syncToClient();
     }
@@ -170,6 +174,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
                     }
                     ron$removeItemAttributes(stack);
                     this.unitItems.set(i, ItemStack.EMPTY);
+                    ron$refreshNonStackableAttributes();
                     if (this instanceof HeroUnit heroUnit) heroUnit.setStatsForLevel();
                     syncToClient();
                     return true;
@@ -191,6 +196,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
                     }
                     ron$removeItemAttributes(stack);
                     this.unitItems.set(i, ItemStack.EMPTY);
+                    ron$refreshNonStackableAttributes();
                     if (this instanceof HeroUnit heroUnit) heroUnit.setStatsForLevel();
                     syncToClient();
                     return true;
@@ -211,6 +217,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
                     }
                     ron$removeItemAttributes(stack);
                     this.unitItems.set(i, ItemStack.EMPTY);
+                    ron$refreshNonStackableAttributes();
                     if (this instanceof HeroUnit heroUnit) heroUnit.setStatsForLevel();
                     syncToClient();
                     return true;
@@ -436,28 +443,57 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
         for (Attribute attr : unitItem.attributes.keySet()) {
             AttributeModifier modifier = unitItem.attributes.get(attr);
             AttributeInstance instance = this.getAttribute(attr);
-            if (instance != null) {
-                boolean isNonStackable = ItemUtil.isNonStackableAttribute(attr);
-                boolean hasExistingMod = false;
-
-                if (isNonStackable) {
-                    for (AttributeModifier mod : instance.getModifiers()) {
-                        if (mod.getName().startsWith("reignofnether:item:")) {
-                            hasExistingMod = true;
-                            break;
-                        }
-                    }
-                }
-                if (!isNonStackable || !hasExistingMod) {
-                    UUID modUuid = ron$deriveModifierUUID(itemUuid, i);
-                    if (instance.getModifier(modUuid) == null) {
-                        instance.addTransientModifier(new AttributeModifier(
-                                modUuid, "reignofnether:item:" + i,
-                                modifier.getAmount(), modifier.getOperation()));
-                    }
+            // non-stackable attributes are handled by ron$refreshNonStackableAttributes
+            if (instance != null && !ItemUtil.isNonStackableAttribute(attr)) {
+                UUID modUuid = ron$deriveModifierUUID(itemUuid, i);
+                if (instance.getModifier(modUuid) == null) {
+                    instance.addTransientModifier(new AttributeModifier(
+                            modUuid, "reignofnether:item:" + i,
+                            modifier.getAmount(), modifier.getOperation()));
                 }
             }
             i++;
+        }
+    }
+
+    // non-stackable attributes (eg. movement speed from boots) only apply the highest bonus out of all held items,
+    // so rebuild them whenever the held items change
+    @Unique
+    private void ron$refreshNonStackableAttributes() {
+        if (this.level().isClientSide() || !(this instanceof HeroUnit)) return;
+
+        Map<Attribute, AttributeModifier> bestModifiers = new HashMap<>();
+        Map<Attribute, UUID> bestModUuids = new HashMap<>();
+        for (ItemStack stack : this.unitItems) {
+            UnitItem unitItem = ItemUtil.getUnitItem(stack);
+            if (stack.isEmpty() || unitItem == null || stack.getTag() == null || !stack.getTag().hasUUID("uuid")) continue;
+            UUID itemUuid = stack.getTag().getUUID("uuid");
+            int i = 0;
+            for (Attribute attr : unitItem.attributes.keySet()) {
+                if (ItemUtil.isNonStackableAttribute(attr)) {
+                    AttributeModifier modifier = unitItem.attributes.get(attr);
+                    AttributeModifier best = bestModifiers.get(attr);
+                    if (best == null || modifier.getAmount() > best.getAmount()) {
+                        bestModifiers.put(attr, modifier);
+                        bestModUuids.put(attr, ron$deriveModifierUUID(itemUuid, i));
+                    }
+                }
+                i++;
+            }
+        }
+
+        // clear whatever is currently applied for each non-stackable attribute, then apply the best
+        for (Attribute attr : ItemUtil.getNonStackableAttributes()) {
+            AttributeInstance instance = this.getAttribute(attr);
+            if (instance == null) continue;
+            for (AttributeModifier mod : List.copyOf(instance.getModifiers()))
+                if (mod.getName().startsWith("reignofnether:item:"))
+                    instance.removeModifier(mod);
+
+            AttributeModifier best = bestModifiers.get(attr);
+            if (best != null)
+                instance.addTransientModifier(new AttributeModifier(
+                        bestModUuids.get(attr), "reignofnether:item:0", best.getAmount(), best.getOperation()));
         }
     }
 
@@ -541,6 +577,7 @@ public abstract class UnitInventoryMobMixin extends LivingEntity implements Unit
             this.unitItems.set(i, stack);
             if (!stack.isEmpty()) ron$applyItemAttributes(stack);
         }
+        ron$refreshNonStackableAttributes();
     }
 
     @Inject(method = "dropCustomDeathLoot", at = @At("RETURN"))
