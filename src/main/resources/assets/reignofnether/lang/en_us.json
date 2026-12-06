@@ -435,9 +435,9 @@
 
     "abilities.reignofnether.raise_dead": "Raise Dead",
     "abilities.reignofnether.raise_dead.stats": "\uE004  %ds   \uE008  %d",
-    "abilities.reignofnether.raise_dead.tooltip1": "Summons a pair of elite Zombies with %d%% of item stat bonuses.",
-    "abilities.reignofnether.raise_dead.tooltip2": "Soul Siphon grants the zombies swords.",
-    "abilities.reignofnether.raise_dead.tooltip3": "Zombies die after %ss",
+    "abilities.reignofnether.raise_dead.tooltip1": "Summons a pair of elite Zombies lasting %ss",
+    "abilities.reignofnether.raise_dead.tooltip2": "Zombies inherit %d%% of item stat bonuses (except max health)",
+    "abilities.reignofnether.raise_dead.tooltip3": "Soul Siphon grants the zombies swords.",
     "abilities.reignofnether.raise_dead.rank1": "Rank 1: Leather armour, %d%% item stats",
     "abilities.reignofnether.raise_dead.rank2": "Rank 2: Chainmail armour, %d%% item stats",
     "abilities.reignofnether.raise_dead.rank3": "Rank 3: Iron armour, %d%% item stats",
@@ -2247,8 +2247,8 @@
     "disconnect.reignofnether.clear_failed": "Failed to clear, closing connection",
 
     "unitstats.reignofnether.attack_damage": "Attack damage",
-    "unitstats.reignofnether.attack_damage_bonus_buildings": "%s to buildings",
-    "unitstats.reignofnether.attack_damage_bonus_workers": "%s to workers",
+    "unitstats.reignofnether.attack_damage_bonus_buildings": "+%s to buildings",
+    "unitstats.reignofnether.attack_damage_bonus_workers": "+%s to workers",
     "unitstats.reignofnether.attack_damage_bonus_poison_damage": "+%d poison damage over %d seconds",
     "unitstats.reignofnether.attack_damage_bonus_fire_damage": "+%d fire damage over %d seconds",
     "unitstats.reignofnether.attack_damage_sweeping_edge": "+%d%% damage to %d nearby enemies",

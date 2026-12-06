@@ -432,7 +432,7 @@ public class BruteUnit extends PiglinBrute implements Unit, AttackerUnit {
 
         double dx = -Mth.sin(getYRot() * Mth.DEG_TO_RAD);
         double dz = Mth.cos(getYRot() * Mth.DEG_TO_RAD);
-        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, getX() + dx, getY(), getZ() + dz, 0, dx, 0, dz, 0);
+        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, getX() + dx, getY(0.75), getZ() + dz, 0, dx, 0, dz, 0);
     }
 
     @Override

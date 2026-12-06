@@ -61,6 +61,10 @@ public class UnitRangedAttackGoal<T extends net.minecraft.world.entity.Mob> exte
         this.attackCooldown = 0;
     }
 
+    public void setAttackCooldown(int ticks) {
+        this.attackCooldown = ticks;
+    }
+
     public boolean canUse() { return this.mob.getTarget() != null; }
 
     public boolean canContinueToUse() {

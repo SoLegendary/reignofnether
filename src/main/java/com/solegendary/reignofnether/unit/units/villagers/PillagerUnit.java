@@ -246,7 +246,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
 
     // ---- siege mode (driven by the ravager this pillager is riding) ----
     private static final UUID SIEGE_RANGE_UUID = UUID.fromString("5d1a7a3e-4c0e-4a7e-9b52-1f6a2c9e7b11");
-    private static final double SIEGE_RANGE_BONUS = 1.25d; // +100% of base
+    private static final double SIEGE_RANGE_BONUS = 1.5d; // +100% of base
 
     public static final float SIEGE_MIN_ATTACK_RANGE = 6;
 
@@ -273,7 +273,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
             boolean has = ai.getModifier(SIEGE_RANGE_UUID) != null;
             if (sieging && !has)
                 ai.addTransientModifier(new AttributeModifier(SIEGE_RANGE_UUID, "siege_mode",
-                        sup == AttributeRegistrar.SIGHT_RANGE ? 0.5f : 1.0f,
+                        sup == AttributeRegistrar.SIGHT_RANGE ? 0.5f : SIEGE_RANGE_BONUS,
                         AttributeModifier.Operation.MULTIPLY_BASE));
             else if (!sieging && has)
                 ai.removeModifier(SIEGE_RANGE_UUID);
@@ -292,6 +292,50 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
             p.addTag(RangedAttackerUnit.SIEGE_ARROW_TAG);
             siegeShots.put(p, p.position());
         }
+    }
+
+    // siege shots are lobbed along the aim vector (dx, SIEGE_LOB_AIM_Y, dz), so the launch angle depends on distance.
+    // dx/dz are the horizontal offset and dy the height of the target relative to the arrow. Returns the launch speed
+    // that makes the arrow land there, simulating AbstractArrow.tick (move, then x0.99 drag, then -0.05 gravity)
+    private static final double SIEGE_LOB_AIM_Y = 75;
+
+    private static float getSiegeLobSpeed(double dx, double dz, double dy, float fallbackSpeed) {
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 1)
+            return fallbackSpeed;
+        double aimLen = Math.sqrt(dist * dist + SIEGE_LOB_AIM_Y * SIEGE_LOB_AIM_Y);
+        double dirH = dist / aimLen;
+        double dirY = SIEGE_LOB_AIM_Y / aimLen;
+
+        double lo = 0.1;
+        double hi = 5;
+        for (int i = 0; i < 24; i++) {
+            double mid = (lo + hi) / 2;
+            if (getSiegeLobRange(mid * dirH, mid * dirY, dy) < dist)
+                lo = mid;
+            else
+                hi = mid;
+        }
+        return (float) ((lo + hi) / 2);
+    }
+
+    // horizontal distance travelled by an arrow launched with the given velocity by the time it falls to height dy
+    private static double getSiegeLobRange(double vh, double vy, double dy) {
+        double x = 0;
+        double y = 0;
+        for (int tick = 0; tick < 1000; tick++) {
+            double prevX = x;
+            double prevY = y;
+            x += vh;
+            y += vy;
+            if (vy < 0 && prevY > dy && y <= dy) {
+                double t = (prevY - dy) / (prevY - y);
+                return prevX + (x - prevX) * t;
+            }
+            vh *= 0.99;
+            vy = vy * 0.99 - 0.05;
+        }
+        return 0; // never came down to dy, ie. launched too weakly to reach it
     }
 
     private void tickSiegeShotTrails() {
@@ -508,9 +552,10 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
         if (isSieging()) {
             double sdx = pTarget.getX() - pUser.getX();
             double sdz = pTarget.getZ() - pUser.getZ();
-            Vector3f lob = this.getProjectileShotVector(pUser, new Vec3(sdx, 75, sdz), pProjectileAngle);
+            Vector3f lob = this.getProjectileShotVector(pUser, new Vec3(sdx, SIEGE_LOB_AIM_Y, sdz), pProjectileAngle);
             markSiegeShot(pProjectile, pProjectileAngle);
-            pProjectile.shoot(lob.x(), lob.y(), lob.z(), pVelocity * 1.09f, 0);
+            float lobSpeed = getSiegeLobSpeed(sdx, sdz, pTarget.getY(0.3333333333333333) - pProjectile.getY(), pVelocity * 1.09f);
+            pProjectile.shoot(lob.x(), lob.y(), lob.z(), lobSpeed, 0);
             ParticleUtil.addParticleExplosion(ParticleTypes.POOF, 5, level(), getEyePosition());
         } else {
             double d0 = pTarget.getX() - pUser.getX();
@@ -538,9 +583,10 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
             double d0 = rabg.getBuildingTarget().centrePos.getX() - pUser.getX() + 0.5f;
             double d1 = rabg.getBuildingTarget().centrePos.getZ() - pUser.getZ() + 0.5f;
 
-            Vector3f vector3f = this.getProjectileShotVector(pUser, new Vec3(d0, 75, d1), pProjectileAngle);
+            Vector3f vector3f = this.getProjectileShotVector(pUser, new Vec3(d0, SIEGE_LOB_AIM_Y, d1), pProjectileAngle);
             markSiegeShot(pProjectile, pProjectileAngle);
-            pProjectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), pVelocity * 1.09f, 0);
+            float lobSpeed = getSiegeLobSpeed(d0, d1, rabg.getBuildingTarget().centrePos.getY() + 0.5 - pProjectile.getY(), pVelocity * 1.09f);
+            pProjectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), lobSpeed, 0);
         } else {
             // outside of siege mode, shoot straight at a placed block of the building (with the same drop compensation
             // as unit shots). crossbow shots don't go through the goal's own retargeting, so pick a new block per volley
@@ -566,9 +612,10 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
         double d0 = ragg.getGroundTarget().getX() - pUser.getX() + 0.5f;
         double d1 = ragg.getGroundTarget().getZ() - pUser.getZ() + 0.5f;
 
-        Vector3f vector3f = this.getProjectileShotVector(pUser, new Vec3(d0, 75, d1), pProjectileAngle);
+        Vector3f vector3f = this.getProjectileShotVector(pUser, new Vec3(d0, SIEGE_LOB_AIM_Y, d1), pProjectileAngle);
         markSiegeShot(pProjectile, pProjectileAngle);
-        pProjectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), pVelocity * 1.09f, 0);
+        float lobSpeed = getSiegeLobSpeed(d0, d1, ragg.getGroundTarget().getY() + 0.5 - pProjectile.getY(), pVelocity * 1.09f);
+        pProjectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), lobSpeed, 0);
     }
 
     @Override

@@ -93,9 +93,9 @@ public class RaiseDead extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.raise_dead") + " " + rankString(hero), true),
                 fcsIcons(I18n.get("abilities.reignofnether.raise_dead.stats", CD_MAX_SECONDS / 20, getManaCost())),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip1", getItemBonusPercent(getRank(hero)))),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip2")),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip3", ZOMBIE_TICKS_BEFORE_DECAY / 20))
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip1", ZOMBIE_TICKS_BEFORE_DECAY / 20)),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip2", getItemBonusPercent(getRank(hero)))),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip3"))
         );
     }
 
@@ -104,8 +104,9 @@ public class RaiseDead extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.raise_dead"), true),
                 fcs(I18n.get("abilities.reignofnether.level_req", getLevelRequirement(hero)), getLevelReqStyle(hero)),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip1", getItemBonusPercent(Math.max(getRank(hero), 1)))),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip1", ZOMBIE_TICKS_BEFORE_DECAY / 20)),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip2", getItemBonusPercent(getRank(hero)))),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip3")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.raise_dead.rank1", getItemBonusPercent(1)), getRank(hero) == 0),
                 fcs(I18n.get("abilities.reignofnether.raise_dead.rank2", getItemBonusPercent(2)), getRank(hero) == 1),

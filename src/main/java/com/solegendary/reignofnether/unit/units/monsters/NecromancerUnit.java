@@ -622,7 +622,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
                 Attribute attribute = entry.getKey();
                 // building damage is already inherited at 50% from our total
                 if (attribute == AttributeRegistrar.BUILDING_DAMAGE_BONUS.get() ||
-                    attribute == AttributeRegistrar.BASE_MAX_HEALTH.get())
+                    attribute == Attributes.MAX_HEALTH)
                     continue;
                 if (ItemUtil.isNonStackableAttribute(attribute) && !appliedNonStackable.add(attribute))
                     continue;

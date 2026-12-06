@@ -35,6 +35,8 @@ public class SonicBoom extends Ability {
             true,
             true
         );
+        this.autocastEnableAction = UnitAction.CAST_SONIC_BOOM_AUTOCAST_ENABLE;
+        this.autocastDisableAction = UnitAction.CAST_SONIC_BOOM_AUTOCAST_DISABLE;
     }
 
     @Override
@@ -50,18 +52,20 @@ public class SonicBoom extends Ability {
         return new AbilityButton("Sonic Boom",
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/sonic_boom.png"),
             hotkey,
-            () -> CursorClientEvents.getLeftClickAction() == UnitAction.CAST_SONIC_BOOM,
+            () -> CursorClientEvents.getLeftClickAction() == UnitAction.CAST_SONIC_BOOM || isAutocasting(unit),
             () -> false,
             () -> true,
             () -> CursorClientEvents.setLeftClickAction(UnitAction.CAST_SONIC_BOOM),
-            null,
+            () -> toggleAutocast(unit),
             List.of(fcs(I18n.get("abilities.reignofnether.sonic_boom"), true),
                 fcsIcons(I18n.get("abilities.reignofnether.sonic_boom.tooltip1",
                         WardenUnit.SONIC_BOOM_DAMAGE,
                         CD_MAX_SECONDS
                     ) + WardenUnit.SONIC_BOOM_RANGE),
                 fcs(I18n.get("abilities.reignofnether.sonic_boom.tooltip2")),
-                fcs(I18n.get("abilities.reignofnether.sonic_boom.tooltip3"))
+                fcs(I18n.get("abilities.reignofnether.sonic_boom.tooltip3")),
+                fcs(""),
+                fcs(I18n.get("abilities.reignofnether.autocast"))
             ),
             this,
             unit

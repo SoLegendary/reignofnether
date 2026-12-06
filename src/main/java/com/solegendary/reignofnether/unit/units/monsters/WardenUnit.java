@@ -22,6 +22,7 @@ import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.util.MiscUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 
@@ -193,6 +194,14 @@ public class WardenUnit extends Warden implements Unit, AttackerUnit, RangeIndic
 
     public SonicBoomGoal getSonicBoomGoal() { return sonicBoomGoal; }
 
+    @Nullable
+    public SonicBoom getSonicBoom() {
+        for (Ability ability : getAbilities().get())
+            if (ability instanceof SonicBoom sonicBoom)
+                return sonicBoom;
+        return null;
+    }
+
     private Abilities abilities = ABILITIES.clone();
     private final List<ItemStack> items = new ArrayList<>();
 
@@ -246,6 +255,7 @@ public class WardenUnit extends Warden implements Unit, AttackerUnit, RangeIndic
         Unit.tick(this);
         AttackerUnit.tick(this);
         this.sonicBoomGoal.tick();
+        tickSonicBoomAutocast();
 
         if (level().isClientSide() && HudClientEvents.hudSelectedEntity == this) {
             if (!lastOnPos.equals(getOnPos())) {
@@ -253,6 +263,31 @@ public class WardenUnit extends Warden implements Unit, AttackerUnit, RangeIndic
             }
             lastOnPos = getOnPos();
         }
+    }
+
+    // fires at the closest enemy unit in range while idle, attack moving or auto-attacking (but not on a forced attack or move)
+    private void tickSonicBoomAutocast() {
+        if (level().isClientSide())
+            return;
+
+        // stand still while winding up, as the melee attack goal and attack-moving would otherwise walk us around
+        if (sonicBoomGoal.isCasting()) {
+            getMoveGoal().stopMoving();
+            return;
+        }
+
+        SonicBoom sonicBoom = getSonicBoom();
+        if (sonicBoom == null || tickCount % 4 != 0 || !sonicBoom.isAutocasting(this) || !sonicBoom.isOffCooldown(this) ||
+                isCasting() || isChanneling() || hasEffect(MobEffectRegistrar.STUN.get()))
+            return;
+
+        boolean autoAttacking = hasLivingTarget() && !getTargetGoal().forced;
+        if (!isIdle() && getAttackMoveTarget() == null && !autoAttacking)
+            return;
+
+        LivingEntity target = MiscUtil.findClosestAttackableEntity(this, SONIC_BOOM_RANGE, (ServerLevel) level());
+        if (target instanceof Unit)
+            sonicBoom.use(level(), this, target);
     }
 
     @Override

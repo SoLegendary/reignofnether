@@ -136,7 +136,8 @@ public class MobEffectRegistrar {
             .addAttributeModifier(AttributeRegistrar.LIFESTEAL.get(), WitheringFrenzyEffect.LIFESTEAL_UUID.toString(), 0, AttributeModifier.Operation.ADDITION));
 
     public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
-            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));
+            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE)
+            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get(), "998d4582-5273-4541-bc89-2e16904dc17c", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));
 
     // Units with this effect apply SOULS_AFLAME to the targets of their melee and projectile attacks
     public static final RegistryObject<MobEffect> SOULFIRE_ASPECT = MOB_EFFECTS.register("soulfire_aspect", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x4287f5));

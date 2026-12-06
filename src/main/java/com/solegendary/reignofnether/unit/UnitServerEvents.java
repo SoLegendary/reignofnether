@@ -48,6 +48,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -1011,7 +1012,7 @@ public class UnitServerEvents {
             evt.setAmount(evt.getAmount() / 2);
 
             if (evt.getEntity() instanceof CreeperUnit)
-                evt.setAmount(evt.getAmount() / 2);
+                evt.setAmount(evt.getAmount() / 3);
         }
 
         if (evt.getEntity() instanceof Unit && (
@@ -1199,6 +1200,8 @@ public class UnitServerEvents {
     private static final float LIGHTNING_DAMAGE = 4;
     private static final int LIGHTNING_STRIKE_COOLDOWN_TICKS = 20;
     private static final String LAST_LIGHTNING_STRIKE_TAG = "ron_last_lightning_strike_tick";
+    private static final int LIGHTNING_MAX_CHARGED_CREEPERS = 3;
+    private static final String CREEPERS_CHARGED_TAG = "ron_creepers_charged";
 
     @SubscribeEvent
     public static void onLightningStrike(EntityStruckByLightningEvent evt) {
@@ -1210,6 +1213,17 @@ public class UnitServerEvents {
                 now - struck.getPersistentData().getLong(LAST_LIGHTNING_STRIKE_TAG) < LIGHTNING_STRIKE_COOLDOWN_TICKS) {
             evt.setCanceled(true);
             return;
+        }
+
+        // each bolt can only charge a limited number of creepers
+        if (struck instanceof Creeper creeper && !creeper.isPowered()) {
+            CompoundTag boltData = evt.getLightning().getPersistentData();
+            int numCharged = boltData.getInt(CREEPERS_CHARGED_TAG);
+            if (numCharged >= LIGHTNING_MAX_CHARGED_CREEPERS) {
+                evt.setCanceled(true);
+                return;
+            }
+            boltData.putInt(CREEPERS_CHARGED_TAG, numCharged + 1);
         }
         struck.getPersistentData().putLong(LAST_LIGHTNING_STRIKE_TAG, now);
 

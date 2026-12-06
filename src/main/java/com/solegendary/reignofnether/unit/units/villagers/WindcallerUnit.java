@@ -201,17 +201,17 @@ public class WindcallerUnit extends Pillager implements Unit, AttackerUnit, Rang
     final static public int LONGSHOT_BONUS_RANGE = 4;
 
     final static public float attackDamage = 5.0f;
-    final static public float attacksPerSecondFlying = 0.25f;
-    final static public float attacksPerSecond = 0.30f;
+    final static public float attacksPerSecondFlying = 0.30f;
+    final static public float attacksPerSecond = 0.40f;
     final static public float maxHealth = 45.0f;
     final static public float armorValue = 0.0f;
-    final static public float movementSpeed = 0.25f;
-    final static public float movementSpeedFlying = 0.30f;
-    final static public float attackRange = 12.0F;
+    final static public float movementSpeed = 0.27f;
+    final static public float movementSpeedFlying = 0.32f;
+    final static public float attackRange = 14.0F;
     final static public float attackRangeFlying = 14.0F;
     final static public float sightRange = 16.0F;
     final static public float sightRangeFlying = 24.0F;
-    final static public float aggroRange = 12;
+    final static public float aggroRange = 14;
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
     public int maxResources = 100;

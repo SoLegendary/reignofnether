@@ -226,7 +226,7 @@ public class UnitItems {
     public static final UnitItem BOOTS_OF_SWIFTNESS = UnitItemBuilder.of(ItemRegistrar.BOOTS_OF_SWIFTNESS.get())
             .descId("boots_of_swiftness")
             .type(UnitItemType.PASSIVE)
-            .rarity(Rarity.UNCOMMON)
+            .rarity(Rarity.RARE)
             .attribute(Attributes.MOVEMENT_SPEED, 0.04, ADDITION)
             .build();
 
@@ -234,6 +234,7 @@ public class UnitItems {
             .descId("frost_walker_boots")
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.RARE)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.02, ADDITION)
             .noRandomDrop()
             .build();
 
@@ -241,6 +242,7 @@ public class UnitItems {
             .descId("magma_walker_boots")
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.RARE)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.02, ADDITION)
             .noRandomDrop()
             .build();
 

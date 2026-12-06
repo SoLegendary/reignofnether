@@ -9,44 +9,50 @@ Balance
 -------
 [✅] Health of all farms increased from 65 to 75
 [✅] All garrisonable buildings can now hold +1 unit
+[✅] Scout units no longer draw aggro from neutral enemies
 [✅] Broadsword damage bonus reduced to 25% but now affects total damage at higher levels, not just base damage
-[🟡] Scout units no longer draw aggro from neutral enemies
+[✅] Boots of Swiftness are now Rare
+[✅] Magmawalker and Frostwalker boots now grant +2 movement speed (does not stack with any other boots)
 
 Villagers
-[🟡] Raised ravager artillery siege range from 32 to 36
+[✅] Raised ravager artillery siege range from 32 to 40 (sight range not increased)
 [✅] The Royal's guard's mace slam now slams in the targeted direction instead of trying to move towards the targeted location
 [✅] The Enchanter's Enchanted Tether now has +1 charge at all levels
-[🟡] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
+[✅] Witches can now attack-move and auto-attack using the potion they currently have auto-casted
+  - Healing potions prioritise targeting the closest enemy undead mobs while attack-moving over healing allies
+  - Attack-moving with a beneficial potion such as regen potions will only the closest target allied units while staying out of range
+[✅] Raised the vertical hitbox of evoker fangs by 0.5 blocks to more reliably hit knocked-back units
+[✅] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
+[✅] Windcaller flying attack speed increased from 0.25 to 0.3, and while grounded from 0.3 to 0.4
+[✅] Windcaller movement speed increased by 2
+[✅] Windcaller range while grounded increased from 12 to 14 (to match flying range)
 [❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
   - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
   - Activating it with multiple windcallers at the same time expands the area of effect
   - One windcaller's barrier is only large enough to protect itself
-[❌] Witches can now attack-move and auto-attack using the potion they currently have auto-casted
-  - Healing potions prioritise targeting the closest enemy undead mobs while attack-moving over healing allies
-  - Attack-moving with a beneficial potion such as regen potions will only the closest target allied units while staying out of range
-[❌] Raised the vertical hitbox of evoker fangs to more reliably hit knocked-back units
 
 Monsters
-[🟡] Creeper health reduced from 20 to 15 and now have -20% ranged armour
+[✅] Creeper health reduced from 20 to 15
+[✅] Creeper damage to other creepers reduced from 50% to 33%
+[✅] Lightning from all sources can now only charge a maximum of 3 creepers per strike
 [✅] Staves of Lightning now share a cooldown
 [✅] Staff of Lightning mana cost increased from 50 to 75 and cooldown from 60s to 90s
 [✅] Undead units garrisoned in a Dark watchtower now have hats to avoid burning in sunlight
 [✅] Necromancer Raise Dead zombies no longer have swords unless empowered by Soul Siphon
 [✅] Necromancer Raise Dead zombies no longer gain Thorns
 [✅] Necromancer zombies now inherit 20/35/50% of the necromancer's item attributes (except max health)
-[❌] Spiders now autocast web at range instead on melee hits
-[❌] Sonic boom can now be autocasted (targeting the closest enemy unit whenever off cooldown)
+[✅] Sonic boom can now be autocasted (targeting the closest enemy unit whenever off cooldown) (off by default)
 
 Piglins
-[🟡] The Piglin Merchant's loot explosion now grants knockback tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
+[✅] The Piglin Merchant's loot explosion now grants knockback tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
     - Sweeping edge grants 25% splash damage to two enemies within melee range of the main target
-[🟡] Loot explosion now prioritises items for units closest to the merchant
-[🟡] The Wildfire's ultimate now grants soulfire aspect to nearby friendly piglin units during its effect
+[✅] Loot explosion now prioritises items for units closer to the merchant
+[✅] The Wildfire's ultimate now grants soulfire aspect to nearby friendly piglin units during its effect
     - This causes all attacks to ignite enemies with soulfire for 2s (4 damage total)
 [✅] Raised the value of nether wood from 17 to 18
 [✅] Golden Piglin Armour damage bonus increased from 10% to 15%
-[🟡] Pocket Portals now come in sets of 2 (for the same price)
-[🟡] Wither Clouds can now be autocasted (activated off cooldown on melee attack) and is on by default
+[✅] Pocket Portals now come in sets of 2 (for the same price)
+[✅] Wither Clouds can now be autocasted (activated off cooldown on melee attack) and is on by default
 
 Quality of Life
 ---------------
@@ -57,7 +63,7 @@ Quality of Life
 [✅] Pressing D to return resources now has the worker go back to work afterwards
 [✅] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
 [✅] Added a new hidden gamerule `betaFeatures` (default off)
-[🟡] All units now show the range of abilities when hovering over their button
+[✅] All heroes now show the range of abilities when hovering over their buttons
 
 Bugfixes
 --------
