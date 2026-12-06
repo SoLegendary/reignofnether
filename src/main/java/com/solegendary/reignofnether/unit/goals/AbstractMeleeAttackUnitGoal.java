@@ -77,7 +77,7 @@ public abstract class AbstractMeleeAttackUnitGoal extends Goal {
             boolean canContinue = !(livingentity instanceof Player) || !livingentity.isSpectator() && !((Player)livingentity).isCreative();
             if (canContinue) {
                 this.path = this.mob.getNavigation().createPath(livingentity, 0);
-                this.mob.getNavigation().moveTo(this.path, ((Unit) this.mob).getSpeedModifier());
+                this.mob.getNavigation().moveTo(this.path, ((Unit) this.mob).getNavSpeedModifier());
             }
             return canContinue;
         }
@@ -85,7 +85,7 @@ public abstract class AbstractMeleeAttackUnitGoal extends Goal {
 
     public void start() {
         if (!((Unit) this.mob).getHoldPosition())
-            this.mob.getNavigation().moveTo(this.path, ((Unit) this.mob).getSpeedModifier());
+            this.mob.getNavigation().moveTo(this.path, ((Unit) this.mob).getNavSpeedModifier());
         this.mob.setAggressive(true);
     }
 
@@ -118,7 +118,7 @@ public abstract class AbstractMeleeAttackUnitGoal extends Goal {
                     } else {
                         path = mob.getNavigation().createPath(target, 0);
                     }
-                    this.mob.getNavigation().moveTo(path, ((Unit) this.mob).getSpeedModifier());
+                    this.mob.getNavigation().moveTo(path, ((Unit) this.mob).getNavSpeedModifier());
                     if (distSqr < 16)
                         ticksUntilNextPathRecalculation = tickPathRecalcMax;
                     else if (distSqr < 64)

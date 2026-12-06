@@ -1,30 +1,22 @@
 package com.solegendary.reignofnether.unit.goals;
 
 import com.solegendary.reignofnether.ability.Ability;
-import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
-import com.solegendary.reignofnether.ability.abilities.ThrowHealingPotion;
-import com.solegendary.reignofnether.ability.abilities.ThrowLingeringHarmingPotion;
-import com.solegendary.reignofnether.ability.abilities.ThrowLingeringRegenPotion;
 import com.solegendary.reignofnether.ability.abilities.ThrowWaterPotion;
-import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
-import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.WitchUnit;
-import com.solegendary.reignofnether.util.MiscUtil;
 import com.solegendary.reignofnether.util.MyMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3d;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 
+// used for manually targeted potions, and autocasting water potions at fire blocks
+// all other autocasting is handled by WitchUnit as an AttackerUnit (the potion is its attack)
 public class ThrowPotionGoal extends MoveToTargetBlockGoal {
 
     private Potion potion = null;
@@ -66,94 +58,26 @@ public class ThrowPotionGoal extends MoveToTargetBlockGoal {
                     witch.throwPotion(new Vec3(moveTarget.getX(), moveTarget.getY(), moveTarget.getZ()), this.potion);
 
                     if (!this.mob.level().isClientSide())
-                        for (Ability potionAbility : witch.getAbilities().get())
-                            AbilityClientboundPacket.sendSetCooldownPacket(this.mob.getId(), potionAbility.action, potionAbility.cooldownMax);
+                        witch.setPotionCooldowns();
                 }
                 this.stop();
             }
         }
 
-        // autocast
-        if (this.targetEntity == null && moveTarget == null && !mob.level().isClientSide() && witch.isIdle() && witch.tickCount % 4 == 0) {
+        // autocast water potions at fire blocks while idle or attack moving, as fire blocks can't be attack targets
+        if (this.targetEntity == null && moveTarget == null && !mob.level().isClientSide() &&
+                witch.tickCount % 20 == 0 && !witch.hasLivingTarget() &&
+                (witch.isIdle() || witch.getAttackMoveTarget() != null)) {
 
             for (Ability potionAbility : witch.getAbilities().get()) {
-                if (!potionAbility.isAutocasting(witch) || !potionAbility.isOffCooldown(witch))
-                    continue;
-
-                List<Mob> nearbyMobs = MiscUtil.getEntitiesWithinRange(
-                        new Vector3d(witch.position().x, witch.position().y, witch.position().z),
-                        potionAbility.range + 4,
-                        Mob.class,
-                        witch.level());
-
-                if (potionAbility instanceof ThrowLingeringRegenPotion ||
-                    potionAbility instanceof ThrowHealingPotion) {
-
-                    List<Mob> nearbyFriendlyHurtUnits = new ArrayList<>();
-                    for (Mob nearbyMob : nearbyMobs) {
-                        if (nearbyMob instanceof Unit unit &&
-                            nearbyMob.getMobType() != MobType.UNDEAD &&
-                            nearbyMob.getHealth() < nearbyMob.getMaxHealth() && (
-                                    unit.getOwnerName().equals(witch.getOwnerName()) ||
-                                    AlliancesServerEvents.isAllied(unit.getOwnerName(), witch.getOwnerName())
-                            )) {
-                            nearbyFriendlyHurtUnits.add(nearbyMob);
-                        }
-                    }
-                    nearbyFriendlyHurtUnits.sort(Comparator.comparing(mb -> mb.getHealth() / mb.getMaxHealth()));
-
-                    if (!nearbyFriendlyHurtUnits.isEmpty()) {
-                        if (potionAbility instanceof ThrowLingeringRegenPotion pa)
-                            setPotion(pa.potion);
-                        else if (potionAbility instanceof ThrowHealingPotion pa)
-                            setPotion(pa.potion);
-                        setTarget(nearbyFriendlyHurtUnits.get(0));
-                        break;
-                    }
-                }
-                else if (potionAbility instanceof ThrowWaterPotion throwWaterPotion) {
-                    List<Mob> nearbyOnFireUnits = new ArrayList<>();
-                    for (Mob nearbyMob : nearbyMobs) {
-                        if (nearbyMob instanceof Unit unit &&
-                            nearbyMob.isOnFire() && (
-                                    unit.getOwnerName().equals(witch.getOwnerName()) ||
-                                    AlliancesServerEvents.isAllied(unit.getOwnerName(), witch.getOwnerName())
-                            )) {
-                            nearbyOnFireUnits.add(nearbyMob);
-                        }
-                    }
-                    nearbyOnFireUnits.sort(Comparator.comparing(mb -> mb.getHealth() / mb.getMaxHealth()));
-
-                    if (!nearbyOnFireUnits.isEmpty()) {
+                if (potionAbility instanceof ThrowWaterPotion throwWaterPotion &&
+                        potionAbility.isAutocasting(witch) && potionAbility.isOffCooldown(witch)) {
+                    BlockPos fireBp = findNearbyFireBlock();
+                    if (fireBp != null) {
                         setPotion(throwWaterPotion.potion);
-                        setTarget(nearbyOnFireUnits.get(0));
-                        break;
-                    } else if (witch.tickCount % 20 == 0) {
-                        BlockPos fireBp = findNearbyFireBlock();
-                        if (fireBp != null) {
-                            setPotion(throwWaterPotion.potion);
-                            setTarget(fireBp);
-                            break;
-                        }
+                        setTarget(fireBp);
                     }
-                }
-                else if (potionAbility instanceof ThrowLingeringHarmingPotion throwHarmingPotion) {
-                    List<Mob> nearbyEnemyUnits = new ArrayList<>();
-                    for (Mob mb : nearbyMobs) {
-                        if (mb instanceof Unit unit &&
-                            mb.getMobType() != MobType.UNDEAD && (
-                                    !unit.getOwnerName().equals(witch.getOwnerName()) &&
-                                    !AlliancesServerEvents.isAllied(unit.getOwnerName(), witch.getOwnerName())
-                            )) {
-                            nearbyEnemyUnits.add(mb);
-                        }
-                    }
-
-                    if (!nearbyEnemyUnits.isEmpty()) {
-                        setPotion(throwHarmingPotion.potion);
-                        setTarget(nearbyEnemyUnits.get(0));
-                        break;
-                    }
+                    break;
                 }
             }
         }

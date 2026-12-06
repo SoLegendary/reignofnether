@@ -5,10 +5,11 @@ import com.mojang.blaze3d.vertex.*;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WitheringMark;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientEvents;
+import com.solegendary.reignofnether.healthbars.HealthBarClientEvents;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
-import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.modelling.animations.WitheringMarkAnimations;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,9 +25,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 
-// draws the withering mark eye as a camera-facing quad above any unit with the WITHERING_MARK effect
+// draws the withering mark eye as a camera-facing quad above any mob with the WITHERING_MARK effect
 // the eye is a flat plane so it doesn't need an entity or model, just the texture and the scale animation
 @OnlyIn(Dist.CLIENT)
 public class WitheringMarkRenderer {
@@ -34,7 +37,7 @@ public class WitheringMarkRenderer {
             ReignOfNether.MOD_ID, "textures/misc/withering_mark.png");
 
     private static final float SIZE = 1.25f; // in blocks
-    private static final float HEIGHT_ABOVE_HEAD = 2.0f; // clears the in-world health bar
+    private static final float GAP_ABOVE_BAR = 0.25f; // in blocks, between the top of the health bar and the bottom of the eye
     private static final float OPEN_TICKS = 10; // how long the eye takes to zip open when applied
     private static final float CLOSE_TICKS = 10; // how long the eye takes to zip shut at the end
     // the eye is 32x32 in the top left of a 64x64 texture
@@ -44,11 +47,17 @@ public class WitheringMarkRenderer {
         if (camera == null)
             return;
 
-        List<LivingEntity> markedEntities = UnitClientEvents.getAllUnits().stream()
-                .filter(e -> !e.isRemoved() &&
-                        e.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) &&
-                        FogOfWarClientEvents.isInBrightChunk(e))
-                .toList();
+        // any mob can be marked, not just units, so look through everything rendered rather than UnitClientEvents.getAllUnits()
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null)
+            return;
+        List<LivingEntity> markedEntities = new ArrayList<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof LivingEntity le && !le.isRemoved() &&
+                    le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) &&
+                    FogOfWarClientEvents.isInBrightChunk(le))
+                markedEntities.add(le);
+        }
         if (markedEntities.isEmpty())
             return;
 
@@ -67,8 +76,10 @@ public class WitheringMarkRenderer {
                 continue;
 
             double x = Mth.lerp(partialTick, entity.xo, entity.getX());
-            double y = Mth.lerp(partialTick, entity.yo, entity.getY());
             double z = Mth.lerp(partialTick, entity.zo, entity.getZ());
+            // the quad is centred on its position, so lift it by half its height to sit just above the health bar
+            // (the bar's position is used even when it isn't shown at full health so the eye stays at a consistent height)
+            double y = HealthBarClientEvents.getInWorldBarY(entity, partialTick) + GAP_ABOVE_BAR + SIZE / 2;
 
             // each mark animates from when it was applied rather than in sync with every other mark
             // (effect durations count down so the effect's age is the max duration minus what's left)
@@ -83,7 +94,7 @@ public class WitheringMarkRenderer {
                 continue;
 
             matrix.pushPose();
-            matrix.translate(x - camPos.x, y + entity.getBbHeight() + HEIGHT_ABOVE_HEAD - camPos.y, z - camPos.z);
+            matrix.translate(x - camPos.x, y - camPos.y, z - camPos.z);
             matrix.mulPose(camera.rotation());
             matrix.scale(SIZE * scale.x, SIZE * scale.y * openness, 1);
 

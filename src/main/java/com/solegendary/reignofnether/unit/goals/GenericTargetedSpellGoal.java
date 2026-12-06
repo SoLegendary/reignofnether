@@ -25,9 +25,9 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
 
     protected LivingEntity targetEntity = null;
     protected Ability ability; // used for syncing cooldown with clientside
-    protected int channelTicks = 0; // how long have we spent trying to cast this spell
+    protected int windupTicks = 0; // how long have we spent trying to cast this spell
     public boolean isCasting() { return isCasting; }
-    protected int channelTicksMax; // max time required to cast a spell
+    protected int windupTicksMax; // max time required to cast a spell
     protected boolean isCasting = false;
     protected BlockPos castTarget = null; // pos that the spell will be cast at
     public float range;
@@ -35,19 +35,21 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     public Consumer<BlockPos> onGroundCast;
     public Consumer<BuildingPlacement> onBuildingCast;
     public boolean hasKeyframeAnimations = false;
-    protected float bonusChannelingRange = 0; // extra range added while channeling
+    protected float bonusWindupRange = 0; // extra range added while winding up
     protected final UnitAnimationAction animationStart;
     protected final UnitAnimationAction animationEnd;
-    private Consumer<BlockPos> onStartChanneling = null;
+    private Consumer<BlockPos> onStartWindup = null;
     public boolean instantLook = false;
+    // if true, never move towards the target: cast immediately towards it, at most range away from the mob
+    public boolean castInDirection = false;
 
-    public GenericTargetedSpellGoal(Mob mob, int channelTicksMax, float range,
+    public GenericTargetedSpellGoal(Mob mob, int windupTicksMax, float range,
                                     UnitAnimationAction animationStart,
                                     @Nullable Consumer<LivingEntity> onEntityCast,
                                     @Nullable Consumer<BlockPos> onGroundCast,
                                     @Nullable Consumer<BuildingPlacement> onBuildingCast) {
         super(mob, false, 0);
-        this.channelTicksMax = channelTicksMax;
+        this.windupTicksMax = windupTicksMax;
         this.range = range;
         this.animationStart = animationStart;
         if (this.animationStart != null)
@@ -58,14 +60,14 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
         this.onBuildingCast = onBuildingCast;
     }
 
-    public GenericTargetedSpellGoal(Mob mob, int channelTicksMax, float range,
+    public GenericTargetedSpellGoal(Mob mob, int windupTicksMax, float range,
                                     UnitAnimationAction animationStart,
                                     UnitAnimationAction animationEnd,
                                     @Nullable Consumer<LivingEntity> onEntityCast,
                                     @Nullable Consumer<BlockPos> onGroundCast,
                                     @Nullable Consumer<BuildingPlacement> onBuildingCast) {
         super(mob, false, 0);
-        this.channelTicksMax = channelTicksMax;
+        this.windupTicksMax = windupTicksMax;
         this.range = range;
         this.animationStart = animationStart;
         if (this.animationStart != null)
@@ -76,12 +78,12 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
         this.onBuildingCast = onBuildingCast;
     }
 
-    public GenericTargetedSpellGoal(Mob mob, int channelTicksMax, float range,
+    public GenericTargetedSpellGoal(Mob mob, int windupTicksMax, float range,
                                     @Nullable Consumer<LivingEntity> onEntityCast,
                                     @Nullable Consumer<BlockPos> onGroundCast,
                                     @Nullable Consumer<BuildingPlacement> onBuildingCast) {
         super(mob, false, 0);
-        this.channelTicksMax = channelTicksMax;
+        this.windupTicksMax = windupTicksMax;
         this.range = range;
         this.animationStart = null;
         this.animationEnd = null;
@@ -94,23 +96,32 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     // if we set a BlockPos as the target, remove any entity target
     // the user will only start casting once we reach the target
     public void setTarget(LivingEntity entity) {
-        if (entity != this.mob) {
+        if (castInDirection && entity != null) {
+            if (entity != this.mob)
+                this.setTarget(entity.getOnPos());
+        } else if (entity != this.mob) {
             this.targetEntity = entity;
         }
     }
     public void setTarget(BlockPos bpTarget) {
+        if (castInDirection) {
+            // set moveTarget directly as setMoveTarget would start pathing towards it
+            // +1 matches the cursor range indicator, see RangeIndicator
+            this.moveTarget = MyMath.getXZRangeLimitedBlockPos(this.mob.getOnPos(), bpTarget, range + 1);
+            this.targetEntity = null;
+            return;
+        }
         this.setMoveTarget(bpTarget);
         this.setTarget((LivingEntity) null);
     }
     public void setTarget(BuildingPlacement building) {
-        this.setMoveTarget(building.centrePos);
-        this.setTarget((LivingEntity) null);
+        this.setTarget(building.centrePos);
     }
-    public int getChannelTicks() {
-        return channelTicks;
+    public int getWindupTicks() {
+        return windupTicks;
     }
-    public int getChannelTicksMax() {
-        return channelTicksMax;
+    public int getWindupTicksMax() {
+        return windupTicksMax;
     }
 
     public LivingEntity getTargetEntity() {
@@ -121,14 +132,17 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
         this.ability = ability;
     }
 
-    public void setOnStartChanneling(Consumer<BlockPos> onStartChanneling) {
-        this.onStartChanneling = onStartChanneling;
+    public void setOnStartWindup(Consumer<BlockPos> onStartWindup) {
+        this.onStartWindup = onStartWindup;
     }
 
     protected boolean isInRange() {
+        if (castInDirection)
+            return moveTarget != null || castTarget != null;
+
         float finalRange = range;
         if (isCasting())
-            finalRange += bonusChannelingRange;
+            finalRange += bonusWindupRange;
 
         if (moveTarget != null && MyMath.distance(
                 this.mob.getX(), this.mob.getZ(),
@@ -179,34 +193,16 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
             }
 
             if (isCasting && castTarget != null) {
-                if (channelTicks == 1 && onStartChanneling != null) {
-                    onStartChanneling.accept(castTarget);
+                if (windupTicks == 1 && onStartWindup != null) {
+                    onStartWindup.accept(castTarget);
                 }
                 if (!instantLook) {
                     this.mob.getLookControl().setLookAt(castTarget.getX(), castTarget.getY(), castTarget.getZ());
                 } else {
-                    double dx = castTarget.getX() + 0.5 - mob.getX();
-                    double dy = castTarget.getY() + 0.5 - mob.getEyeY();
-                    double dz = castTarget.getZ() + 0.5 - mob.getZ();
-
-                    double horizontalDist = Math.sqrt(dx * dx + dz * dz);
-
-                    float yaw = (float)(Math.atan2(dz, dx) * (180F / Math.PI)) - 90F;
-                    float pitch = (float)-(Math.atan2(dy, horizontalDist) * (180F / Math.PI));
-
-                    mob.setYRot(yaw);
-                    mob.setXRot(pitch);
-
-                    // Sync previous rotation so it doesn't lerp back
-                    mob.yRotO = yaw;
-                    mob.xRotO = pitch;
-                    mob.yBodyRot = yaw;
-                    mob.yHeadRot = yaw;
-                    mob.yBodyRotO = yaw;
-                    mob.yHeadRotO = yaw;
+                    MiscUtil.instantLookAt(mob, castTarget.getX() + 0.5, castTarget.getY() + 0.5, castTarget.getZ() + 0.5);
                 }
-                channelTicks += 1;
-                if (channelTicks >= getChannelTicksMax()) {
+                windupTicks += 1;
+                if (windupTicks >= getWindupTicksMax()) {
                     if (onEntityCast != null && targetEntity != null)
                         onEntityCast.accept(targetEntity);
                     else if (onGroundCast != null || onBuildingCast != null) {
@@ -223,7 +219,7 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
                                 AbilityClientboundPacket.sendSetCooldownPacket(this.mob.getId(), this.ability.action, this.ability.cooldownMax);
                             }
                             if (mob instanceof HeroUnit heroUnit && this.ability instanceof HeroAbility heroAbility) {
-                                heroUnit.setMana(heroUnit.getMana() - heroAbility.manaCost);
+                                heroUnit.setMana(heroUnit.getMana() - heroAbility.getManaCost(heroUnit));
                             }
                         }
                         else if (mob instanceof Unit unit && this.ability.isOffCooldown(unit)) {
@@ -253,9 +249,9 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
     }
     public void stopCasting() {
         this.isCasting = false;
-        this.channelTicks = 0;
+        this.windupTicks = 0;
         this.castTarget = null;
-        if (!this.mob.level().isClientSide() && channelTicks < getChannelTicksMax()) {
+        if (!this.mob.level().isClientSide() && windupTicks < getWindupTicksMax()) {
             if (!hasKeyframeAnimations) {
                 UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.NON_KEYFRAME_STOP, this.mob);
             } else if (animationEnd != null) {
@@ -277,7 +273,7 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
         this.stopMoving();
         this.setTarget((LivingEntity) null);
         this.isCasting = false;
-        this.channelTicks = 0;
+        this.windupTicks = 0;
         this.castTarget = null;
     }
 }

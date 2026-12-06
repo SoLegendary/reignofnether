@@ -205,7 +205,29 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
                 .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 1.0);
     }
 
-    private LivingEntity lastTarget = null;
+    // due to vanilla AI, iron golems like to attack friendly illagers, so reject them as targets unless it was intentional
+    private boolean isUnintendedFriendlyTarget(@Nullable LivingEntity target) {
+        return target instanceof Unit unit &&
+                targetGoal != null &&
+                !targetGoal.forced &&
+                !level().isClientSide() &&
+                AlliancesServerEvents.isAlliedOrOwned(unit.getOwnerName(), getOwnerName());
+    }
+
+    // AttackerUnit sets forced only after the target is applied, so set it first to let the checks above see the command
+    @Override
+    public void setUnitAttackTargetForced(@Nullable LivingEntity target) {
+        if (target != null)
+            getTargetGoal().forced = true;
+        AttackerUnit.super.setUnitAttackTargetForced(target);
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity pTarget) {
+        if (isUnintendedFriendlyTarget(pTarget))
+            return;
+        super.setTarget(pTarget);
+    }
 
     public void tick() {
         this.setCanPickUpLoot(true);
@@ -213,15 +235,6 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
         super.tick();
         Unit.tick(this);
         AttackerUnit.tick(this);
-
-        // due to vanilla AI, iron golems like to attack friendly illagers, so force them off unless it was intentional
-        if (!level().isClientSide() &&
-                !getTargetGoal().forced &&
-                getTarget() instanceof Unit unit &&
-                AlliancesServerEvents.isAlliedOrOwned(unit.getOwnerName(), getOwnerName()))
-            setTarget(lastTarget);
-
-        lastTarget = getTarget();
     }
 
     @Override
@@ -245,7 +258,14 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
     public void initialiseGoals() {
         this.usePortalGoal = new UsePortalGoal(this);
         this.moveGoal = new MoveToTargetBlockGoal(this, false, 0);
-        this.targetGoal = new SelectedTargetGoal<>(this, true, true);
+        this.targetGoal = new SelectedTargetGoal<LivingEntity>(this, true, true) {
+            @Override
+            public void setTarget(@Nullable LivingEntity target) {
+                if (isUnintendedFriendlyTarget(target))
+                    return;
+                super.setTarget(target);
+            }
+        };
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new MeleeAttackUnitGoal(this, false);
         this.attackBuildingGoal = new MeleeAttackBuildingGoal(this);

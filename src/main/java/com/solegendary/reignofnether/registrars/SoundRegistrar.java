@@ -224,6 +224,10 @@ public class SoundRegistrar {
             SOUND_EVENTS.register("witherborn_essence_drain_start", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn_essence_drain_start")));
 
+    public static final RegistryObject<SoundEvent> WITHERBORN_WORLD_OF_ROT_START =
+            SOUND_EVENTS.register("witherborn_world_of_rot_start", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn_world_of_rot_start")));
+
     public static final RegistryObject<SoundEvent> WITHERBORN_ESSENCE_DRAIN_LOOP =
             SOUND_EVENTS.register("witherborn_essence_drain_loop", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn_essence_drain_loop")));

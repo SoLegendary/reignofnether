@@ -240,6 +240,18 @@ public class MobEffectIcons {
             "lifesteal"
     );
 
+    public static final MobEffectIcon WITHERING_FRENZY = new MobEffectIcon(
+            MobEffectRegistrar.WITHERING_FRENZY.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/withering_mark.png"),
+            "withering_frenzy"
+    );
+
+    public static final MobEffectIcon SOULFIRE_ASPECT = new MobEffectIcon(
+            MobEffectRegistrar.SOULFIRE_ASPECT.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/blocks/soul_fire.png"),
+            "soulfire_aspect"
+    );
+
     public static final MobEffectIcon PIGLIN_FERVOR = new MobEffectIcon(
             MobEffectRegistrar.PIGLIN_FERVOR.get(),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/item/golden_piglin_armour.png"),
@@ -250,6 +262,12 @@ public class MobEffectIcons {
             MobEffectRegistrar.ENCHANTED_TETHER.get(),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/icons/abilities/enchanted_tether.png"),
             "enchanted_tether"
+    );
+
+    public static final MobEffectIcon WORLD_OF_ROT = new MobEffectIcon(
+            MobEffectRegistrar.WORLD_OF_ROT.get(),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,  "textures/icons/abilities/world_of_rot.png"),
+            "world_of_rot"
     );
 
     @Nullable
@@ -299,7 +317,10 @@ public class MobEffectIcons {
             VILLAGER_INSPIRATION,
             LIMITED_LIFESPAN,
             LIFESTEAL,
+            WITHERING_FRENZY,
             PIGLIN_FERVOR,
-            ENCHANTED_TETHER
+            SOULFIRE_ASPECT,
+            ENCHANTED_TETHER,
+            WORLD_OF_ROT
     );
 }

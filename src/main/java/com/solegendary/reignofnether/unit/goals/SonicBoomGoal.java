@@ -10,10 +10,10 @@ import java.util.function.Consumer;
 
 public class SonicBoomGoal extends GenericTargetedSpellGoal {
 
-    public SonicBoomGoal(Mob mob, int channelTicks, int range,
+    public SonicBoomGoal(Mob mob, int windupTicks, int range,
                          Consumer<LivingEntity> onEntityCast, Consumer<BuildingPlacement> onBuildingCast) {
-        super(mob, channelTicks, range, onEntityCast, null, onBuildingCast);
-        this.bonusChannelingRange = 10;
+        super(mob, windupTicks, range, onEntityCast, null, onBuildingCast);
+        this.bonusWindupRange = 10;
     }
 
     @Override
@@ -27,7 +27,7 @@ public class SonicBoomGoal extends GenericTargetedSpellGoal {
     public void stop() {
         // hack fix to stop a weird bug where it gets stopped unexpectedly (serverside)
         // happens when needing to move towards the target first
-        if (this.channelTicks <= 5 && isInRange())
+        if (this.windupTicks <= 5 && isInRange())
             return;
         super.stop();
     }

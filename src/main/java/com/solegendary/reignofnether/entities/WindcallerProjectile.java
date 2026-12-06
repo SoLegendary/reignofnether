@@ -1,10 +1,8 @@
 package com.solegendary.reignofnether.entities;
 
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
-import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.registrars.EnchantmentRegistrar;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
-import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
@@ -49,7 +47,6 @@ public class WindcallerProjectile extends AbstractMagicProjectile {
                     (!(pResult.getEntity() instanceof Unit unit) || !AlliancesServerEvents.isAlliedOrOwned(windcallerUnit.getOwnerName(), unit.getOwnerName())) &&
                     pResult.getEntity() instanceof LivingEntity le &&
                     !le.hasEffect(MobEffects.LEVITATION) &&
-                    (windcallerUnit.onGround() || ResearchServerEvents.playerHasResearch(windcallerUnit.getOwnerName(), ProductionItems.RESEARCH_UPGRADED_WINDCALLERS)) &&
                     !(pResult.getEntity() instanceof HeroUnit) &&
                     !levitationDealt) {
                 ItemStack itemStack = ((LivingEntity) this.getOwner()).getItemBySlot(EquipmentSlot.MAINHAND);

@@ -20,7 +20,7 @@ import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.time.NightUtils;
-import com.solegendary.reignofnether.time.TimeServerEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAction;
@@ -28,6 +28,10 @@ import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
 import com.solegendary.reignofnether.unit.modelling.animations.NecromancerAnimations;
+import com.solegendary.reignofnether.items.ItemUtil;
+import com.solegendary.reignofnether.items.UnitInventory;
+import com.solegendary.reignofnether.items.UnitItem;
+import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.util.MiscUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -42,7 +46,10 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -52,7 +59,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,7 +69,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, RangedAttackerUnit, HeroUnit, KeyframeAnimated, RangeIndicator {
     public final Abilities ABILITIES = new Abilities(
@@ -452,7 +460,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.castRaiseDeadGoal = new GenericUntargetedSpellGoal(
                 this,
-                RaiseDead.CHANNEL_TICKS,
+                RaiseDead.WINDUP_TICKS,
                 this::raiseDead,
                 UnitAnimationAction.CHARGE_SPELL,
                 UnitAnimationAction.STOP,
@@ -469,7 +477,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         );
         this.castBloodMoonGoal = new GenericTargetedSpellGoal(
                 this,
-                BloodMoon.CHANNEL_TICKS,
+                BloodMoon.WINDUP_TICKS,
                 999999,
                 UnitAnimationAction.CAST_SPELL,
                 null,
@@ -478,7 +486,7 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
         );
             /*= new GenericUntargetedSpellGoal(
             this,
-            BloodMoon.CHANNEL_TICKS,
+            BloodMoon.WINDUP_TICKS,
             this::doBloodMoon,
             UnitAnimationAction.CHARGE_SPELL,
             UnitAnimationAction.STOP,
@@ -570,38 +578,61 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
                 ItemStack chestPlate = new ItemStack(Items.LEATHER_CHESTPLATE);
                 ItemStack leggings = new ItemStack(Items.LEATHER_LEGGINGS);
                 ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
-                ItemStack sword = new ItemStack(Items.WOODEN_SWORD);
                 if (raiseDeadRank == 2) {
                     helmet = new ItemStack(Items.CHAINMAIL_HELMET);
                     chestPlate = new ItemStack(Items.CHAINMAIL_CHESTPLATE);
                     leggings = new ItemStack(Items.CHAINMAIL_LEGGINGS);
                     boots = new ItemStack(Items.CHAINMAIL_BOOTS);
-                    sword = new ItemStack(Items.STONE_SWORD);
                 } else if (raiseDeadRank >= 3) {
                     helmet = new ItemStack(Items.IRON_HELMET);
                     chestPlate = new ItemStack(Items.IRON_CHESTPLATE);
                     leggings = new ItemStack(Items.IRON_LEGGINGS);
-                    boots = new ItemStack(Items.IRON_BOOTS);
-                    sword = new ItemStack(Items.IRON_SWORD);
-                }
-                if (soulRank >= 1)
-                    chestPlate.enchant(Enchantments.THORNS, 3);
-                if (soulRank >= 2)
-                    leggings.enchant(Enchantments.THORNS, 3);
-                if (soulRank >= 3) {
-                    boots.enchant(Enchantments.THORNS, 2);
-                    helmet.enchant(Enchantments.THORNS, 2);
                 }
                 zombieUnit.setItemSlot(EquipmentSlot.HEAD, helmet);
                 zombieUnit.setItemSlot(EquipmentSlot.CHEST, chestPlate);
                 zombieUnit.setItemSlot(EquipmentSlot.LEGS, leggings);
                 zombieUnit.setItemSlot(EquipmentSlot.FEET, boots);
-                zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, sword);
+                if (soulRank >= 1)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WOODEN_SWORD));
+                if (soulRank >= 2)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+                if (soulRank >= 3)
+                    zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+
+                grantItemBonuses(zombieUnit, RaiseDead.getItemBonusMultiplier(raiseDeadRank));
 
                 AttributeInstance ai2 = zombieUnit.getAttribute(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get());
                 if (ai2 != null) {
                     ai2.setBaseValue(getBuildingDamageBonus() * 0.5f);
                 }
+            }
+        }
+    }
+
+    // gives a summoned unit a fraction of this hero's item attribute bonuses, except max health (heart medallion)
+    private void grantItemBonuses(Mob summon, float multiplier) {
+        if (!(this instanceof UnitInventory inv))
+            return;
+        Set<Attribute> appliedNonStackable = new HashSet<>();
+        for (ItemStack stack : inv.getAllItems()) {
+            UnitItem unitItem = ItemUtil.getUnitItem(stack);
+            if (unitItem == null)
+                continue;
+            for (Map.Entry<Attribute, AttributeModifier> entry : unitItem.attributes.entrySet()) {
+                Attribute attribute = entry.getKey();
+                // building damage is already inherited at 50% from our total
+                if (attribute == AttributeRegistrar.BUILDING_DAMAGE_BONUS.get() ||
+                    attribute == Attributes.MAX_HEALTH)
+                    continue;
+                if (ItemUtil.isNonStackableAttribute(attribute) && !appliedNonStackable.add(attribute))
+                    continue;
+                AttributeInstance instance = summon.getAttribute(attribute);
+                if (instance == null)
+                    continue;
+                AttributeModifier modifier = entry.getValue();
+                instance.addPermanentModifier(new AttributeModifier(UUID.randomUUID(),
+                        "reignofnether:raise_dead:" + unitItem.descId,
+                        modifier.getAmount() * multiplier, modifier.getOperation()));
             }
         }
     }
@@ -650,13 +681,13 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
     public void doBloodMoon(BuildingPlacement bpl) {
         if (level().isClientSide())
             return;
-        if (TimeServerEvents.isBloodMoonActive())
+        if (WorldEffectServerEvents.isBloodMoonActive() || WorldEffectServerEvents.isWorldOfRotActive())
             return;
 
         int soulRank = consumeSoulsAndGetSoulRank();
         int bonusDuration = BloodMoon.BONUS_DURATION_PER_SOUL_RANK * soulRank;
 
-        TimeServerEvents.startBloodMoon(BloodMoon.DURATION + bonusDuration, this, bpl.centrePos);
+        WorldEffectServerEvents.startBloodMoon(BloodMoon.DURATION + bonusDuration, this, bpl.centrePos);
         AbilityClientboundPacket.doAbility(this.getId(), UnitAction.BLOOD_MOON, BloodMoon.DURATION + bonusDuration, bpl.centrePos);
     }
 
@@ -664,5 +695,10 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
     public AABB getInflatedSelectionBox() {
         AABB aabb = this.getBoundingBox().inflate(-0.075f, 0, -0.075f);
         return aabb.setMaxY(aabb.maxY + 0.4875f);
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(32.5f / 16f * 1.25f); // head top in model units / 16, renderer scale 1.25
     }
 }

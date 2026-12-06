@@ -63,6 +63,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -353,6 +354,7 @@ public class MiscUtil {
         Faction faction = isUnit ? Factions.getFaction((Unit) unitMob) : null;
         boolean isMelee = unitMob instanceof AttackerUnit attacker &&
                 attacker.getAttackGoal() instanceof AbstractMeleeAttackUnitGoal;
+        boolean isNeutral = isUnit && ownerName.isBlank();
 
         Predicate<LivingEntity> preferred = null;
         if (unitMob instanceof BoggedUnit) {
@@ -372,6 +374,7 @@ public class MiscUtil {
                 entity -> entity.getId() != unitMob.getId() &&
                         !(entity instanceof Player player && (player.isCreative() || player.isSpectator())) &&
                         !(isMelee && entity instanceof Unit unit && unit.isFlyingUnit()) &&
+                        !(isNeutral && entity instanceof Unit scout && scout.isScout()) &&
                         entity.level().getWorldBorder().isWithinBounds(entity.blockPosition()) &&
                         hasLineOfSightForAttacks(unitMob, entity) &&
                         !(unitMob instanceof AttackerUnit attacker && attacker.isBelowMinAttackRange(entity)) &&
@@ -956,6 +959,47 @@ public class MiscUtil {
 
     public static boolean isMagicDamage(DamageSource source) {
         return source.is(DamageTypeTags.WITCH_RESISTANT_TO) || source.is(DamageTypes.ON_FIRE);
+    }
+
+    // snaps the mob's body, head and previous rotations to face a point so it doesn't lerp
+    public static void instantLookAt(Mob mob, double x, double y, double z) {
+        float[] yawPitch = getYawPitchTo(mob, x, y, z);
+        float yaw = yawPitch[0];
+        float pitch = yawPitch[1];
+
+        mob.setYRot(yaw);
+        mob.setXRot(pitch);
+        mob.yRotO = yaw;
+        mob.xRotO = pitch;
+        mob.yBodyRot = yaw;
+        mob.yHeadRot = yaw;
+        mob.yBodyRotO = yaw;
+        mob.yHeadRotO = yaw;
+    }
+
+    // turns the mob's body and head towards a point, by at most maxDegrees per tick (call once per tick)
+    // previous rotations are left alone so the renderer interpolates the turn smoothly
+    public static void lookAtLimited(Mob mob, double x, double y, double z, float maxDegrees) {
+        float[] yawPitch = getYawPitchTo(mob, x, y, z);
+        float yaw = Mth.approachDegrees(mob.getYRot(), yawPitch[0], maxDegrees);
+        float pitch = Mth.approachDegrees(mob.getXRot(), yawPitch[1], maxDegrees);
+
+        mob.setYRot(yaw);
+        mob.setXRot(pitch);
+        mob.yBodyRot = yaw;
+        mob.yHeadRot = yaw;
+    }
+
+    private static float[] getYawPitchTo(Mob mob, double x, double y, double z) {
+        double dx = x - mob.getX();
+        double dy = y - mob.getEyeY();
+        double dz = z - mob.getZ();
+
+        double horizontalDist = Math.sqrt(dx * dx + dz * dz);
+
+        float yaw = (float) (Math.atan2(dz, dx) * (180F / Math.PI)) - 90F;
+        float pitch = (float) -(Math.atan2(dy, horizontalDist) * (180F / Math.PI));
+        return new float[] { yaw, pitch };
     }
 
     public static <T> T getRandomItem(List<T> list) {

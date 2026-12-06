@@ -84,6 +84,9 @@ public class Ability {
     public float getCooldown(Unit unit) { return unit.getCooldown(this); }
     public float getCooldown(BuildingPlacement placement) { return placement.getCooldown(this); }
 
+    // clientside only: true while the mouse is over this ability's button in the HUD
+    public boolean isHoveredInHud() { return range > 0 && action != null && action == HudClientEvents.hoveredAbilityAction; }
+
     public boolean isOffCooldown(Unit unit) { return getCooldown(unit) <= 0 || (usesCharges() && getCharges(unit) > 0); }
     public boolean isOffCooldown(BuildingPlacement placement) { return getCooldown(placement) <= 0 || (usesCharges() && getCharges(placement) > 0); }
 
@@ -111,6 +114,9 @@ public class Ability {
         if (useCharge && usesCharges() && unit.getAbilityCharges(this) > 0)
             unit.setCharges(this, unit.getAbilityCharges(this) - 1);
     }
+
+    // clientside only: if true, target is outlined while this ability is the active left click action
+    public boolean isHighlightedTarget(LivingEntity target) { return false; }
 
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) { }
 

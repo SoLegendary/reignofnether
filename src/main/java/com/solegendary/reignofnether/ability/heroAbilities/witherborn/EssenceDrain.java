@@ -1,7 +1,6 @@
 package com.solegendary.reignofnether.ability.heroAbilities.witherborn;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
@@ -24,18 +23,27 @@ import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
-public class EssenceDrain extends HeroAbility {
+public class EssenceDrain extends WitherbornAbility {
 
     public static final int RANGE = 10;
+    public static final int BREAK_RANGE = 15;
     public static final int WINDUP_TICKS = 10;
-    public static final int CHANNEL_SECONDS = 15;
-    public static final int CHANNEL_TICKS = CHANNEL_SECONDS * ResourceCost.TICKS_PER_SECOND;
-    public static final int DAMAGE_PER_SECOND_RANK_1 = 3;
-    public static final int DAMAGE_PER_SECOND_RANK_2 = 5;
-    public static final int DAMAGE_PER_SECOND_RANK_3 = 7;
+    public static final int CHANNEL_SECONDS = 12;
+    public static final float DAMAGE_PER_SECOND_RANK_1 = 3;
+    public static final float DAMAGE_PER_SECOND_RANK_2 = 4.5f;
+    public static final float DAMAGE_PER_SECOND_RANK_3 = 6;
 
     public EssenceDrain() {
-        super(3, 60, UnitAction.ESSENCE_DRAIN_SET_TARGET, 25 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 70, UnitAction.ESSENCE_DRAIN_SET_TARGET, 25 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+    }
+
+    public float getDamagePerSecond(HeroUnit hero) {
+        return switch (getRank(hero)) {
+            case 0 -> 0;
+            case 1 -> DAMAGE_PER_SECOND_RANK_1;
+            case 2 -> DAMAGE_PER_SECOND_RANK_2;
+            default -> DAMAGE_PER_SECOND_RANK_3;
+        };
     }
 
     @Override
@@ -43,7 +51,7 @@ public class EssenceDrain extends HeroAbility {
         if (unit instanceof WitherbornUnit witherbornUnit) {
             GenericTargetedSpellGoal goal = witherbornUnit.getCastEssenceDrainGoal();
             if (goal != null)
-                return goal.isCasting();
+                return goal.isCasting() || goal.getMoveTarget() != null || goal.getTargetEntity() != null;
         }
         return false;
     }
@@ -57,7 +65,7 @@ public class EssenceDrain extends HeroAbility {
                 () -> CursorClientEvents.getLeftClickAction() == UnitAction.ESSENCE_DRAIN_SET_TARGET,
                 () -> getRank(hero) == 0,
                 () -> true,
-                () -> CursorClientEvents.setLeftClickAction(UnitAction.ESSENCE_DRAIN_SET_TARGET),
+                withHealthCostCheck(unit, () -> CursorClientEvents.setLeftClickAction(UnitAction.ESSENCE_DRAIN_SET_TARGET)),
                 null,
                 getTooltipLines(hero),
                 this,
@@ -78,14 +86,14 @@ public class EssenceDrain extends HeroAbility {
     }
 
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
-        return List.of(
+        return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.essence_drain") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", (int) (cooldownMax / 20), CHANNEL_SECONDS, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.essence_drain.stats", getDamagePerSecond(hero), getCooldownSeconds(hero), RANGE, getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip1", CHANNEL_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip2")),
                 fcs(I18n.get("abilities.reignofnether.essence_drain.tooltip3", RANGE))
-        );
+        ), hero);
     }
 
     public List<FormattedCharSequence> getRankUpTooltipLines(HeroUnit hero) {

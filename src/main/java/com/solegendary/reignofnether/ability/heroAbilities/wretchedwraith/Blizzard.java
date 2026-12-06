@@ -78,7 +78,7 @@ public class Blizzard extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.blizzard") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.blizzard.stats", CD_MAX_SECONDS / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.blizzard.stats", CD_MAX_SECONDS / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.blizzard.tooltip1", CHANNEL_DURATION / 20)),
                 fcs(I18n.get("abilities.reignofnether.blizzard.tooltip2")),

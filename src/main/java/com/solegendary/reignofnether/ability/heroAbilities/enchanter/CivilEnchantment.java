@@ -114,7 +114,7 @@ public class CivilEnchantment extends AbstractEnchantment {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.civil_enchantment") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.civil_enchantment.stats", cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.civil_enchantment.stats", cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.civil_enchantment.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.civil_enchantment.tooltip2", DURATION_SECONDS)),

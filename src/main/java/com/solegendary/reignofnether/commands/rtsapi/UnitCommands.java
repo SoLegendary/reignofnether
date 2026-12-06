@@ -12,6 +12,7 @@ import com.solegendary.reignofnether.sandbox.SandboxServer;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitActionItem;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 
@@ -183,43 +184,45 @@ public class UnitCommands {
 					.then(Commands.argument("selectFrom", BlockPosArgument.blockPos())
 						.then(Commands.argument("selectTo", BlockPosArgument.blockPos())
 							.then(Commands.argument("ownerName", StringArgumentType.string())
-								.then(Commands.argument("action", StringArgumentType.word())
+								.then(CommandsServerEvents.shiftQueueTail(Commands.argument("action", StringArgumentType.word())
 									.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-										UNIT_ACTIONS, builder))
+										UNIT_ACTIONS, builder)),
 									// (1) action only – no position or entity target
-									.executes(ctx -> CommandsServerEvents.issueUnitAction(
+									(ctx, shiftQueue) -> CommandsServerEvents.issueUnitAction(
 										ctx,
 										StringArgumentType.getString(ctx, "ownerName"),
 										BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 										BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 										StringArgumentType.getString(ctx, "action"),
-										null, null
+										null, null, shiftQueue
 									))
 									// (2) action + targetPos (MOVE, ATTACK_MOVE, GARRISON, BUILD_REPAIR, FARM, RETURN_RESOURCES, etc)
-									.then(Commands.argument("targetPos", BlockPosArgument.blockPos())
-										.executes(ctx -> CommandsServerEvents.issueUnitAction(
+									.then(CommandsServerEvents.shiftQueueTail(Commands.argument("targetPos", BlockPosArgument.blockPos()),
+										(ctx, shiftQueue) -> CommandsServerEvents.issueUnitAction(
 											ctx,
 											StringArgumentType.getString(ctx, "ownerName"),
 											BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 											BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 											StringArgumentType.getString(ctx, "action"),
 											BlockPosArgument.getLoadedBlockPos(ctx, "targetPos"),
-											null
-										))
-									)
+											null,
+											shiftQueue
+										)
+									))
 									// (3) action + target unit range (first unit found between targetFrom to targetTo)
 									.then(Commands.argument("targetFrom", BlockPosArgument.blockPos())
-										.then(Commands.argument("targetTo", BlockPosArgument.blockPos())
-											.executes(ctx -> CommandsServerEvents.issueUnitAction(
+										.then(CommandsServerEvents.shiftQueueTail(Commands.argument("targetTo", BlockPosArgument.blockPos()),
+											(ctx, shiftQueue) -> CommandsServerEvents.issueUnitAction(
 												ctx,
 												StringArgumentType.getString(ctx, "ownerName"),
 												BlockPosArgument.getLoadedBlockPos(ctx, "selectFrom"),
 												BlockPosArgument.getLoadedBlockPos(ctx, "selectTo"),
 												StringArgumentType.getString(ctx, "action"),
 												BlockPosArgument.getLoadedBlockPos(ctx, "targetFrom"),
-												BlockPosArgument.getLoadedBlockPos(ctx, "targetTo")
-											))
-										)
+												BlockPosArgument.getLoadedBlockPos(ctx, "targetTo"),
+												shiftQueue
+											)
+										))
 									)
 								)
 							)
@@ -227,43 +230,43 @@ public class UnitCommands {
 					)
 					.then(Commands.argument("targets", UnitArgument.units())
 						.then(Commands.argument("ownerName", PlayerNameArgument.players())
-							.then(Commands.argument("action", StringArgumentType.word())
+							.then(CommandsServerEvents.shiftQueueTail(Commands.argument("action", StringArgumentType.word())
 								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-									UNIT_ACTIONS, builder))
-								.executes(ctx ->
-									issueUnitAction(
+									UNIT_ACTIONS, builder)),
+								// (1) action only
+								(ctx, shiftQueue) -> issueUnitAction(
+									ctx,
+									PlayerNameArgument.getPlayerName(ctx, "ownerName"),
+									UnitArgument.getUnits(ctx, "targets", PlayerNameArgument.getPlayerName(ctx, "ownerName")),
+									StringArgumentType.getString(ctx, "action"),
+									null,
+									null,
+									shiftQueue
+								))
+								// (2) action + targetPos
+								.then(CommandsServerEvents.shiftQueueTail(Commands.argument("targetPos", BlockPosArgument.blockPos()),
+									(ctx, shiftQueue) -> issueUnitAction(
+										ctx,
+										PlayerNameArgument.getPlayerName(ctx, "ownerName"),
+										UnitArgument.getUnits(ctx, "targets", PlayerNameArgument.getPlayerName(ctx, "ownerName")),
+										StringArgumentType.getString(ctx, "action"),
+										BlockPosArgument.getLoadedBlockPos(ctx, ctx.getSource().getLevel(), "targetPos"),
+										null,
+										shiftQueue
+									)
+								))
+								// (3) action + target entity
+								.then(CommandsServerEvents.shiftQueueTail(Commands.argument("target", EntityArgument.entity()),
+									(ctx, shiftQueue) -> issueUnitAction(
 										ctx,
 										PlayerNameArgument.getPlayerName(ctx, "ownerName"),
 										UnitArgument.getUnits(ctx, "targets", PlayerNameArgument.getPlayerName(ctx, "ownerName")),
 										StringArgumentType.getString(ctx, "action"),
 										null,
-										null
+										EntityArgument.getEntity(ctx, "target"),
+										shiftQueue
 									)
-								)
-								.then(Commands.argument("targetPos", BlockPosArgument.blockPos())
-									.executes(ctx ->
-										issueUnitAction(
-											ctx,
-											PlayerNameArgument.getPlayerName(ctx, "ownerName"),
-											UnitArgument.getUnits(ctx, "targets", PlayerNameArgument.getPlayerName(ctx, "ownerName")),
-											StringArgumentType.getString(ctx, "action"),
-											BlockPosArgument.getLoadedBlockPos(ctx, ctx.getSource().getLevel(), "targetPos"),
-											null
-										)
-									)
-								)
-								.then(Commands.argument("target", EntityArgument.entity())
-									.executes(ctx ->
-										issueUnitAction(
-											ctx,
-											PlayerNameArgument.getPlayerName(ctx, "ownerName"),
-											UnitArgument.getUnits(ctx, "targets", PlayerNameArgument.getPlayerName(ctx, "ownerName")),
-											StringArgumentType.getString(ctx, "action"),
-											null,
-											EntityArgument.getEntity(ctx, "target")
-										)
-									)
-								)
+								))
 							)
 						)
 					)
@@ -349,7 +352,7 @@ public class UnitCommands {
 			);
 	}
 	
-	private static int issueUnitAction(CommandContext<CommandSourceStack> ctx, String ownerName, List<Unit> units, String actionName, BlockPos targetPos, Entity target) {
+	private static int issueUnitAction(CommandContext<CommandSourceStack> ctx, String ownerName, List<Unit> units, String actionName, BlockPos targetPos, Entity target, boolean shiftQueue) {
 		UnitAction action;
 		try {
 			action = UnitAction.valueOf(actionName.trim().toUpperCase());
@@ -362,14 +365,14 @@ public class UnitCommands {
 			unitIds[i] = ((Entity) units.get(i)).getId();
 		}
 		
-		UnitActionItem item = new UnitActionItem(
-			ownerName, action,
-			target == null ? -1 : target.getId(),
-			unitIds,
-			targetPos != null ? targetPos : new BlockPos(0, 0, 0),
-			new BlockPos(0, 0, 0)
-		);
-		item.action(ctx.getSource().getLevel());
+		int targetId = target == null ? -1 : target.getId();
+		BlockPos pos = targetPos != null ? targetPos : new BlockPos(0, 0, 0);
+		if (shiftQueue) {
+			UnitServerEvents.addActionItem(ownerName, action, targetId, unitIds, pos, new BlockPos(0, 0, 0), true);
+		} else {
+			new UnitActionItem(ownerName, action, targetId, unitIds, pos, new BlockPos(0, 0, 0))
+				.action(ctx.getSource().getLevel());
+		}
 		ctx.getSource().sendSuccess(
 			() -> Component.translatable("commands.reignofnether.unit.action.issue.success", action.name().toLowerCase(), unitIds.length),
 			true);

@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.items;
 import com.mojang.datafixers.util.Pair;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.items.unititems.EdibleFoodItem;
+import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.ItemRegistrar;
 import com.solegendary.reignofnether.registrars.ParticleRegistrar;
 import com.solegendary.reignofnether.time.TimeClientEvents;
@@ -14,6 +15,8 @@ import com.solegendary.reignofnether.util.ParticleUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
@@ -101,6 +104,26 @@ public class ItemUtil {
             return Math.max(0, tag.getLong(UnitItem.RON$COOLDOWN_KEY) - gameTime);
         }
         return 0L;
+    }
+
+    // if the item has a shared cooldown, the longest cooldown among all copies held by the unit counts
+    public static Long getCooldownTicksLeft(UnitInventory inv, UnitItem unitItem, ItemStack itemStack, Level level) {
+        if (!unitItem.sharedCooldown)
+            return getCooldownTicksLeft(itemStack, level);
+        long ticksLeft = 0;
+        for (ItemStack held : inv.getAllItems())
+            if (getUnitItem(held) == unitItem)
+                ticksLeft = Math.max(ticksLeft, getCooldownTicksLeft(held, level));
+        return ticksLeft;
+    }
+
+    // only the highest bonus out of all held items with these attributes applies
+    public static Set<Attribute> getNonStackableAttributes() {
+        return Set.of(Attributes.MOVEMENT_SPEED, AttributeRegistrar.EVASION_CHANCE.get());
+    }
+
+    public static boolean isNonStackableAttribute(Attribute attribute) {
+        return getNonStackableAttributes().contains(attribute);
     }
 
     public static boolean isActive(ItemStack itemStack) {

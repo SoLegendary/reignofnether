@@ -2,7 +2,9 @@ package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.abilities.*;
+import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
 import com.solegendary.reignofnether.hud.HudClientEvents;
@@ -11,7 +13,10 @@ import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.unit.Checkpoint;
+import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.goals.*;
+import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
+import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.faction.Faction;
 import com.solegendary.reignofnether.util.MiscUtil;
@@ -19,6 +24,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,10 +36,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
@@ -47,11 +55,12 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class WitchUnit extends Witch implements Unit, RangeIndicator {
+public class WitchUnit extends Witch implements Unit, AttackerUnit, RangedAttackerUnit, RangeIndicator {
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new ThrowLingeringHarmingPotion(8), Keybindings.abilitySlot1);
@@ -69,7 +78,11 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
     Object2ObjectArrayMap<Ability, Integer> charges = new Object2ObjectArrayMap<>();
     @Override public Object2ObjectArrayMap<Ability, Float> getAbilityCooldowns() { return cooldowns; }
     @Override public boolean hasAutocast(Ability ability) { return autocast == ability; }
-    @Override public void setAutocast(Ability autocast) { this.autocast = autocast; }
+    @Override
+    public void setAutocast(Ability autocast) {
+        this.autocast = autocast;
+        syncAttackCooldown();
+    }
     @Override public Object2ObjectArrayMap<Ability, Integer> getAbilityCharges() { return charges; }
 
     Ability autocast;
@@ -166,10 +179,161 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
         return throwPotionGoal;
     }
 
+    // "attacking" is throwing the autocasted potion at a valid target for it (see findPotionTarget)
+    // attack damage is 0 while attack speed and range follow the autocasted potion's cooldown and range
+    private UnitRangedAttackGoal<? extends LivingEntity> attackGoal;
+    @Override public Goal getAttackGoal() { return attackGoal; }
+    @Override public Goal getAttackBuildingGoal() { return null; }
+    @Override public boolean canAttackBuildings() { return false; }
+    @Override public boolean getWillRetaliate() { return false; } // retaliating would ignore the potion's valid targets
+    @Override public boolean getAggressiveWhenIdle() { return true; }
+
+    private BlockPos attackMoveTarget = null;
+    @Override public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
+    @Override public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
+
+    private EnemySearchBehaviour attackSearchBehaviour = EnemySearchBehaviour.NONE;
+    @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return attackSearchBehaviour; }
+    @Override public void setEnemySearchBehaviour(EnemySearchBehaviour behaviour) { attackSearchBehaviour = behaviour; }
+
+    public int fogRevealDuration = 0;
+    @Override public int getFogRevealDuration() { return fogRevealDuration; }
+    @Override public void setFogRevealDuration(int duration) { fogRevealDuration = duration; }
+
+    @Nullable
+    public Ability getAutocastPotion() {
+        // registerGoals() runs in the super constructor before abilities is initialised, and the goals read our attack stats
+        if (abilities == null)
+            return null;
+        for (Ability ability : getAbilities().get())
+            if (ability.isAutocasting(this))
+                return ability;
+        return null;
+    }
+
+    @Override
+    public float getNonBaseAttacksPerSecond() {
+        Ability potionAbility = getAutocastPotion();
+        return potionAbility != null && potionAbility.cooldownMax > 0 ? 20f / potionAbility.cooldownMax : 0f;
+    }
+    @Override public float getBaseAttacksPerSecond() { return getNonBaseAttacksPerSecond(); }
+
+    @Override
+    public float getAttackRange() {
+        return getAutocastPotion() != null ? getPotionThrowRange() : 0f;
+    }
+    @Override
+    public float getBaseAttackRange() {
+        Ability potionAbility = getAutocastPotion();
+        return potionAbility != null ? potionAbility.range : 0f;
+    }
+
+    private static Potion getPotion(Ability potionAbility) {
+        if (potionAbility instanceof ThrowLingeringHarmingPotion harming)
+            return harming.potion;
+        if (potionAbility instanceof ThrowLingeringRegenPotion regen)
+            return regen.potion;
+        if (potionAbility instanceof ThrowHealingPotion healing)
+            return healing.potion;
+        if (potionAbility instanceof ThrowWaterPotion water)
+            return water.potion;
+        return null;
+    }
+
+    private boolean isFriendly(Unit unit) {
+        return unit.getOwnerName().equals(getOwnerName()) ||
+                AlliancesServerEvents.isAllied(unit.getOwnerName(), getOwnerName());
+    }
+
+    // harming: non-undead enemies
+    // regen: hurt friendlies
+    // healing: enemy undead, then hurt non-undead friendlies
+    // water: burning friendlies (fire blocks are handled by ThrowPotionGoal as they aren't entities)
+    public boolean isValidPotionTarget(Ability potionAbility, LivingEntity target) {
+        if (target == this || !target.isAlive() || !(target instanceof Unit unit))
+            return false;
+        boolean friendly = isFriendly(unit);
+        boolean undead = target.getMobType() == MobType.UNDEAD;
+        boolean hurt = target.getHealth() < target.getMaxHealth();
+
+        if (potionAbility instanceof ThrowLingeringHarmingPotion)
+            return !friendly && !undead;
+        if (potionAbility instanceof ThrowLingeringRegenPotion)
+            return friendly && hurt;
+        if (potionAbility instanceof ThrowHealingPotion)
+            return (!friendly && undead) || (friendly && !undead && hurt);
+        if (potionAbility instanceof ThrowWaterPotion)
+            return friendly && target.isOnFire();
+        return false;
+    }
+
+    @Override
+    public LivingEntity findClosestTarget(float targetLockRange, ServerLevel level) {
+        Ability potionAbility = getAutocastPotion();
+        if (potionAbility == null)
+            return null;
+
+        List<LivingEntity> targets = new ArrayList<>();
+        for (LivingEntity le : MiscUtil.getEntitiesWithinRange(position(), targetLockRange, LivingEntity.class, level))
+            if (isValidPotionTarget(potionAbility, le))
+                targets.add(le);
+
+        Comparator<LivingEntity> byDistance = Comparator.comparingDouble(le -> le.distanceToSqr(this));
+        Comparator<LivingEntity> byHealth = Comparator.comparingDouble(le -> le.getHealth() / le.getMaxHealth());
+        if (potionAbility instanceof ThrowLingeringHarmingPotion)
+            targets.sort(byDistance);
+        else if (potionAbility instanceof ThrowHealingPotion) // enemy undead first
+            targets.sort(Comparator.comparing((LivingEntity le) -> isFriendly((Unit) le)).thenComparing(
+                    (a, b) -> isFriendly((Unit) a) ? byHealth.compare(a, b) : byDistance.compare(a, b)));
+        else
+            targets.sort(byHealth);
+
+        return targets.isEmpty() ? null : targets.get(0);
+    }
+
+    // drop the target once it's no longer valid for the potion, eg. it was healed or the autocast was changed
+    private void dropInvalidPotionTarget() {
+        LivingEntity target = getTargetGoal().getTarget();
+        if (target == null || getTargetGoal().forced)
+            return;
+        Ability potionAbility = getAutocastPotion();
+        if (potionAbility == null || !isValidPotionTarget(potionAbility, target)) {
+            getTargetGoal().setTarget(null);
+            getNavigation().stop();
+        }
+    }
+
+    public void setPotionCooldowns() {
+        for (Ability potionAbility : getAbilities().get())
+            AbilityClientboundPacket.sendSetCooldownPacket(getId(), potionAbility.action, potionAbility.cooldownMax);
+    }
+
+    // the attack goal's cooldown mirrors the autocasted potion's remaining cooldown, so manual throws also delay attacks
+    private void syncAttackCooldown() {
+        if (attackGoal != null) {
+            Ability potionAbility = getAutocastPotion();
+            attackGoal.setAttackCooldown(potionAbility != null ? (int) Math.max(0, potionAbility.getCooldown(this)) : 0);
+        }
+    }
+
+    @Override
+    public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
+        Ability potionAbility = getAutocastPotion();
+        if (level().isClientSide() || potionAbility == null)
+            return;
+        if (!potionAbility.isOffCooldown(this)) {
+            syncAttackCooldown();
+            return;
+        }
+        throwPotion(pTarget.position(), getPotion(potionAbility));
+        setPotionCooldowns();
+    }
+
     final static public float maxHealth = 40.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.25f;
     final static public double magicDamageResist = 0.6d;
+    final static public float aggroRange = 12; // potion range + 4
     public int maxResources = 100;
 
     final static public int LINGERING_POTION_DURATION = 5 * ResourceCost.TICKS_PER_SECOND;
@@ -233,6 +397,12 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
                 .add(Attributes.MAX_HEALTH, WitchUnit.maxHealth)
                 .add(Attributes.FOLLOW_RANGE, Unit.getFollowRange())
                 .add(Attributes.ARMOR, WitchUnit.armorValue)
+                .add(Attributes.ATTACK_DAMAGE, 0)
+                .add(AttributeRegistrar.ATTACK_DAMAGE.get(), 0)
+                .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), 0) // overridden by the autocasted potion's cooldown
+                .add(AttributeRegistrar.ATTACK_RANGE.get(), 0) // overridden by the autocasted potion's range
+                .add(AttributeRegistrar.AGGRO_RANGE.get(), aggroRange)
+                .add(AttributeRegistrar.SIGHT_RANGE.get(), Unit.DEFAULT_SIGHT_RANGE)
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), 0)
                 .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), magicDamageResist);
     }
@@ -241,7 +411,10 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
         this.setCanPickUpLoot(true);
         super.tick();
         Unit.tick(this);
+        AttackerUnit.tick(this);
         this.throwPotionGoal.tick();
+        if (!level().isClientSide() && tickCount % 10 == 0)
+            dropInvalidPotionTarget();
         PromoteIllager.checkAndApplyBuff(this);
 
         if (level().isClientSide() && HudClientEvents.hudSelectedEntity == this) {
@@ -284,6 +457,7 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
         this.itemGoal = new UnitItemGoal(this);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.throwPotionGoal = new ThrowPotionGoal(this);
+        this.attackGoal = new UnitRangedAttackGoal<>(this, 1);
     }
 
     @Override
@@ -299,6 +473,7 @@ public class WitchUnit extends Witch implements Unit, RangeIndicator {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.targetSelector.addGoal(2, targetGoal);
+        this.goalSelector.addGoal(2, attackGoal);
         this.goalSelector.addGoal(2, throwPotionGoal);
         this.goalSelector.addGoal(2, garrisonGoal);
         this.goalSelector.addGoal(3, moveGoal);

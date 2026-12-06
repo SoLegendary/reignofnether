@@ -65,7 +65,7 @@ public class HoglinUnit extends Hoglin implements Unit, AttackerUnit, Convertabl
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new Eject(), Keybindings.abilitySlot1);
-        ABILITIES.add(new Bloodlust(), Keybindings.abilitySlot2);
+        ABILITIES.add(new Bloodlust(Bloodlust.HEALTH_COST_HOGLIN), Keybindings.abilitySlot2);
     }
 
     //region
@@ -217,7 +217,9 @@ public class HoglinUnit extends Hoglin implements Unit, AttackerUnit, Convertabl
                 Block block;
                 do {
                     if (!var8.hasNext()) {
-                        if (!flag && this.onGround())
+                        // MoveToTargetBlockGoal already gives RTS-pathed units a 1.15 step height, so hopping as well
+                        // just launches them over their waypoint (node reach needs dy < 1) and they orbit it
+                        if (!flag && this.onGround() && this.maxUpStep() < 1.0f)
                             this.jumpFromGround();
                         break label62;
                     }

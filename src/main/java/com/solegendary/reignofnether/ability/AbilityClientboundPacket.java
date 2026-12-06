@@ -1,7 +1,7 @@
 package com.solegendary.reignofnether.ability;
 
 import com.solegendary.reignofnether.registrars.PacketHandler;
-import com.solegendary.reignofnether.time.TimeClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
@@ -119,7 +119,11 @@ public class AbilityClientboundPacket {
                         }
                     }
                     if (this.unitAction == UnitAction.BLOOD_MOON) {
-                        TimeClientEvents.setBloodMoonTicks((int) value, this.pos);
+                        WorldEffectClientEvents.setBloodMoonTicks((int) value, this.pos);
+                    } else if (this.unitAction == UnitAction.WORLD_OF_ROT_UPDATE) {
+                        // applies to everyone regardless of fog or whether the caster is loaded clientside, so unitId is
+                        // the owner's RTS player id rather than a unit's. pos.getX() is 1 for a just-cast world of rot, pos.getY() is 1 once its extension cap is reached
+                        WorldEffectClientEvents.setWorldOfRot(this.unitId, (int) value, this.pos.getX() == 1, this.pos.getY() == 1);
                     } else if (this.unitAction == UnitAction.SOUL_SIPHON_UPDATE) {
                         if (unit instanceof NecromancerUnit necromancer) {
                             necromancer.souls = (int) value;

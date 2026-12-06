@@ -364,6 +364,10 @@
         "subtitle": "sounds.reignofnether.witherborn_essence_drain_start",
         "sounds": [ { "name": "reignofnether:witherborn_essence_drain_start", "attenuation_distance": 256 } ]
     },
+    "witherborn_world_of_rot_start": {
+        "subtitle": "sounds.reignofnether.witherborn_world_of_rot_start",
+        "sounds": [ { "name": "reignofnether:witherborn_world_of_rot_start", "attenuation_distance": 256 } ]
+    },
     "witherborn_essence_drain_loop": {
         "subtitle": "sounds.reignofnether.witherborn_essence_drain_loop",
         "sounds": [{

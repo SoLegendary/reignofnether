@@ -66,6 +66,7 @@ public class UnitItemBuilder {
     boolean suppressDefaultError = false;
     boolean consumeOnUse = false;
     int cooldownTicksMax = 0;
+    boolean sharedCooldown = false;
     int channelTicks = 0;
     int manaCost = 0;
     float range = 0;
@@ -147,6 +148,12 @@ public class UnitItemBuilder {
         if (cooldownTicks < 0)
             throw new IllegalArgumentException("cooldownTicks must be >= 0, was " + cooldownTicks);
         this.cooldownTicksMax = cooldownTicks;
+        return this;
+    }
+
+    /** All copies of this item held by the same unit share one cooldown, so carrying extras gives no extra uses. */
+    public UnitItemBuilder sharedCooldown() {
+        this.sharedCooldown = true;
         return this;
     }
 

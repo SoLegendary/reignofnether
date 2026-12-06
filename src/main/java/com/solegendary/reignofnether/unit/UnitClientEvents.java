@@ -759,23 +759,29 @@ public class UnitClientEvents {
                     sendUnitCommand(UnitAction.ATTACK_MOVE);
             }
 
-            // select all nearby units of the same type when the same unit is double-clicked
+            // select all nearby units of the same type when the same unit is double-clicked, or any unit is ctrl-clicked
             // only works for owned units
-            else if (selectedUnits.size() == 1 && MC.level != null && !Keybindings.shiftMod.isDown() &&
-                    ((System.currentTimeMillis() - lastLeftClickTime) < DOUBLE_CLICK_TIME_MS || Keybindings.ctrlMod.isDown()) &&
-                     !preselectedUnits.isEmpty() && selectedUnits.contains(preselectedUnits.get(0))) {
+            else if (!preselectedUnits.isEmpty() && MC.level != null && !Keybindings.shiftMod.isDown() &&
+                    (Keybindings.ctrlMod.isDown() ||
+                    (selectedUnits.size() == 1 && selectedUnits.contains(preselectedUnits.get(0)) &&
+                    (System.currentTimeMillis() - lastLeftClickTime) < DOUBLE_CLICK_TIME_MS))) {
 
                 lastLeftClickTime = 0;
-                LivingEntity selectedUnit = selectedUnits.get(0);
+                LivingEntity selectedUnit = preselectedUnits.get(0);
                 List<? extends LivingEntity> nearbyEntities = MiscUtil.getEntitiesWithinRange(
                         new Vector3d(selectedUnit.position().x, selectedUnit.position().y, selectedUnit.position().z),
                         OrthoviewClientEvents.getZoom(),
-                        selectedUnits.get(0).getClass(),
+                        selectedUnit.getClass(),
                         MC.level
                 );
                 if (getPlayerToEntityRelationship(selectedUnit) == Relationship.OWNED ||
                         NonUnitClientEvents.canControlAllMobs() ||
                         AlliancesClient.canControlAlly(selectedUnit)) {
+
+                    if (selectedUnits.size() != 1 || !selectedUnits.contains(selectedUnit)) {
+                        clearSelectedUnits();
+                        addSelectedUnit(selectedUnit);
+                    }
 
                     for (LivingEntity entity : nearbyEntities) {
                         boolean bothVillagers = entity instanceof VillagerUnit &&
@@ -1648,14 +1654,15 @@ public class UnitClientEvents {
         if (effect == null)
             return;
 
-        for (LivingEntity entity : getAllUnits()) {
-            if (entityId == entity.getId() && entity instanceof Unit) {
-                if (duration > 0) {
-                    entity.addEffect(new MobEffectInstance(effect, duration, amplifier));
-                } else if (entity.getEffect(effect) != null) {
-                    entity.removeEffect(effect);
-                }
-            }
+        // not just units: non-RoN mobs (eg. a withering marked pig) need their effects mirrored too so they can be
+        // rendered. Players are excluded as vanilla already syncs theirs.
+        if (MC.level == null || !(MC.level.getEntity(entityId) instanceof Mob mob))
+            return;
+
+        if (duration > 0) {
+            mob.addEffect(new MobEffectInstance(effect, duration, amplifier));
+        } else if (mob.getEffect(effect) != null) {
+            mob.removeEffect(effect);
         }
     }
 }

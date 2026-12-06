@@ -25,7 +25,7 @@ import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class Bastion extends ProductionBuilding implements GarrisonableBuildingAddon {
-    public final static int MAX_OCCUPANTS = 4;
+    public final static int MAX_OCCUPANTS = 5;
 
     public final static String buildingName = "Bastion";
     public final static String structureName = "bastion";

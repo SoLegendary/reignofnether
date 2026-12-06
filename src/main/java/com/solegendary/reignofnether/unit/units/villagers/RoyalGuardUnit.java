@@ -20,6 +20,7 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.unit.*;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
@@ -335,6 +336,7 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
 
     private Set<BlockPos> highlightBps = new HashSet<>();
     private BlockPos lastOnPos = new BlockPos(0,0,0);
+    private BlockPos lastCursorPos = new BlockPos(0,0,0);
 
     @Override public Set<BlockPos> getHighlightBps() { return highlightBps; }
     @Override public void setHighlightBps(Set<BlockPos> bps) { highlightBps = bps; }
@@ -489,10 +491,14 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
         }
 
         if (level().isClientSide() && HudClientEvents.hudSelectedEntity == this) {
-            if (!lastOnPos.equals(getOnPos())) {
+            // the mace slam radius indicator follows the cursor
+            if (!lastOnPos.equals(getOnPos()) ||
+                    (CursorClientEvents.getLeftClickAction() == UnitAction.MACE_SLAM &&
+                            !lastCursorPos.equals(CursorClientEvents.getPreselectedBlockPos()))) {
                 updateHighlightBps(level());
             }
             lastOnPos = getOnPos();
+            lastCursorPos = CursorClientEvents.getPreselectedBlockPos();
         }
     }
 
@@ -572,6 +578,8 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
                 this::maceSlam,
                 null
         );
+        this.castMaceSlamGoal.castInDirection = true;
+        this.castMaceSlamGoal.instantLook = true;
         this.castTauntingCryGoal = new GenericUntargetedSpellGoal(
                 this,
                 0,
@@ -808,5 +816,10 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
     @Override
     public boolean uninterruptable() {
         return castAvatarGoal != null && castAvatarGoal.isCasting();
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(38.6f / 16f * 1.25f * getScale()); // helm crest top in model units / 16, renderer scale 1.25, avatar growth
     }
 }

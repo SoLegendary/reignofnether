@@ -37,7 +37,7 @@ import com.solegendary.reignofnether.scenario.ScenarioServerEvents;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.startpos.StartPosServerEvents;
 import com.solegendary.reignofnether.survival.SurvivalServerEvents;
-import com.solegendary.reignofnether.time.TimeServerEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.time.TimeUtils;
 import com.solegendary.reignofnether.tutorial.TutorialServerEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
@@ -1180,11 +1180,17 @@ public class PlayerServerEvents {
                 ReignOfNether.LOGGER.error("ConcurrentModificationException during beaconVictory", e);
             }
         } else {
-            for (RTSPlayer p : rtsPlayers) {
-                String n = p.name;
-                if (AlliancesServerEvents.isAllied(playerName, n) || n.equals(playerName)) continue;
-                defeat(n, Component.translatable("server.reignofnether.beacon_defeat").getString());
+            // defeat() removes from rtsPlayers, so collect the losers first rather than defeating while iterating
+            List<String> loserNames = new ArrayList<>();
+            synchronized (rtsPlayers) {
+                for (RTSPlayer p : rtsPlayers) {
+                    String n = p.name;
+                    if (AlliancesServerEvents.isAllied(playerName, n) || n.equals(playerName)) continue;
+                    loserNames.add(n);
+                }
             }
+            for (String n : loserNames)
+                defeat(n, Component.translatable("server.reignofnether.beacon_defeat").getString());
         }
     }
 
@@ -1308,7 +1314,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        TimeServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetWorldEffects();
 
         for (BuildingPlacement bpl : BuildingServerEvents.getBuildings())
             if (bpl instanceof CustomBuildingPlacement cbpl)
@@ -1369,7 +1375,7 @@ public class PlayerServerEvents {
 
         playerDefaultGameModes.replaceAll((key, oldValue) -> GameType.SPECTATOR);
         AlliancesServerEvents.playersWithAlliedControl.clear();
-        TimeServerEvents.resetBloodMoon();
+        WorldEffectServerEvents.resetWorldEffects();
 
         GameruleClientboundPacket.setScenarioMode(true);
         GameModeClientboundPacket.setAndLockAllClientGameModes(GameMode.SCENARIO);

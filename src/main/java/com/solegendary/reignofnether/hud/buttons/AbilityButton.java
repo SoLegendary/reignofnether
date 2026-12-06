@@ -38,7 +38,7 @@ public class AbilityButton extends Button {
         this.onLeftClick = () -> {
             if (this.ability != null && (this.ability.getCooldown(unit) > 0 && !this.ability.canBypassCooldown(unit)))
                 HudClientEvents.showTemporaryMessage(I18n.get("hud.buttons.reignofnether.on_cooldown", getCooldown()));
-            else if (this.ability instanceof HeroAbility heroAbility && heroAbility.manaCost > 0 && unit instanceof HeroUnit hero && hero.getMana() < heroAbility.manaCost)
+            else if (this.ability instanceof HeroAbility heroAbility && unit instanceof HeroUnit hero && heroAbility.getManaCost(hero) > 0 && hero.getMana() < heroAbility.getManaCost(hero))
                 HudClientEvents.showTemporaryMessage(I18n.get("hud.buttons.reignofnether.not_enough_mana"));
             else if (originalOnLeftClick != null)
                 originalOnLeftClick.run();

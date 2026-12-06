@@ -6,14 +6,12 @@ import com.solegendary.reignofnether.building.Buildings;
 import com.solegendary.reignofnether.building.buildings.placements.CustomBuildingPlacement;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.production.ProductionItem;
-import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.building.production.StartProductionButton;
 import com.solegendary.reignofnether.building.production.StopProductionButton;
 import com.solegendary.reignofnether.building.production.IUnitProductionItem;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
-import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import net.minecraft.network.chat.Component;
@@ -38,13 +36,12 @@ public class WindcallerProd extends ProductionItem implements IUnitProductionIte
         super(cost);
         this.onComplete = (Level level, ProductionPlacement placement) -> {
             if (!level.isClientSide()) {
-                boolean hasResearch = ResearchServerEvents.playerHasResearch(placement.ownerName, ProductionItems.RESEARCH_UPGRADED_WINDCALLERS);
                 placement.produceUnit(
                         (ServerLevel) level,
                         EntityRegistrar.WINDCALLER_UNIT.get(),
                         placement.ownerName,
-                        !hasResearch,
-                        hasResearch ? new Vec3i(0,10,0) : new Vec3i(0,0,0)
+                        false,
+                        new Vec3i(0,10,0)
                 );
             }
         };

@@ -1,7 +1,7 @@
 package com.solegendary.reignofnether.ability.heroAbilities.witherborn;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.ability.HeroAbility;
+import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -11,6 +11,8 @@ import com.solegendary.reignofnether.unit.goals.GenericUntargetedSpellGoal;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.piglins.WitherbornUnit;
+import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -24,15 +26,26 @@ import static com.solegendary.reignofnether.unit.UnitClientEvents.sendUnitComman
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
-public class WorldOfRot extends HeroAbility {
+public class WorldOfRot extends WitherbornAbility {
 
-    public static final int CAST_TICKS = 60;
-    public static final int DEBUFF_PERCENT = 20; // weakness and slow
+    public static final int CAST_TICKS = 35;
+    public static final int DEBUFF_PERCENT = 20; // enemy unit slow, building damage taken and production slowdown
+    public static final float DAMAGE_TAKEN_INCREASE = 0.2f;
     public static final int DURATION_SECONDS = 30;
-    public static final int MAX_DURATION_SECONDS = 60;
+    public static final int MAX_DURATION_SECONDS = 90; // total lifetime including the starting duration, so extensions add at most the difference
+    public static final int EXTEND_TICKS_PER_POP = 10; // when an enemy with the debuff dies
+    public static final int EXTEND_TICKS_BASE = 5;
+    public static final float BUILDING_DAMAGE_MULT = 1 + DEBUFF_PERCENT / 100f;
+    public static final float BUILDING_PRODUCTION_SPEED_MULT = 1 - DEBUFF_PERCENT / 100f;
 
-    public WorldOfRot() {
-        super(1, 150, UnitAction.WORLD_OF_ROT, 360 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+    public WorldOfRot() { // 175 mana, 420 cd
+        super(1, 175, UnitAction.WORLD_OF_ROT, 420 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+    }
+
+    // Castigation is only half as effective for World of Rot
+    @Override
+    protected float getCastigationEffectiveness() {
+        return 0.5f;
     }
 
     @Override
@@ -54,7 +67,10 @@ public class WorldOfRot extends HeroAbility {
                 () -> false,
                 () -> getRank(hero) == 0,
                 () -> true,
-                () -> sendUnitCommand(UnitAction.WORLD_OF_ROT),
+                withHealthCostCheck(unit, () -> {
+                    if (!showErrorIfWorldEffectActive(true))
+                        sendUnitCommand(UnitAction.WORLD_OF_ROT);
+                }),
                 null,
                 getTooltipLines(hero),
                 this,
@@ -75,14 +91,14 @@ public class WorldOfRot extends HeroAbility {
     }
 
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
-        return List.of(
+        return withHealthCostLine(List.of(
                 fcs(I18n.get("abilities.reignofnether.world_of_rot") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", (int) (cooldownMax / 20), manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.world_of_rot.stats", getCooldownSeconds(hero), getManaCost(hero))),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip2", DEBUFF_PERCENT, DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.world_of_rot.tooltip3", MAX_DURATION_SECONDS))
-        );
+        ), hero);
     }
 
     public List<FormattedCharSequence> getRankUpTooltipLines(HeroUnit hero) {
@@ -96,15 +112,40 @@ public class WorldOfRot extends HeroAbility {
         );
     }
 
-    @Override
-    public void use(Level level, Unit unitUsing, BlockPos targetBp) {
+    // World of Rot and Blood Moon can't be active at the same time. Clientside, tells the player why.
+    private static boolean showErrorIfWorldEffectActive(boolean isClientSide) {
+        if (!isClientSide)
+            return WorldEffectServerEvents.isWorldOfRotActive() || WorldEffectServerEvents.isBloodMoonActive();
+
+        if (WorldEffectClientEvents.isWorldOfRotActive())
+            HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.world_of_rot.already_active"));
+        else if (WorldEffectClientEvents.isBloodMoonActive())
+            HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.world_of_rot.blood_moon_active"));
+        else
+            return false;
+        return true;
+    }
+
+    // is this owner an enemy of the player who cast the active World of Rot?
+    public static boolean isEnemyOfWorldOfRot(boolean isClientSide, String ownerName) {
+        return isClientSide ? WorldEffectClientEvents.isEnemyOfWorldOfRot(ownerName) :
+                WorldEffectServerEvents.isEnemyOfWorldOfRot(ownerName);
+    }
+
+    private void startCasting(Level level, Unit unitUsing) {
+        if (showErrorIfWorldEffectActive(level.isClientSide()))
+            return;
         ((WitherbornUnit) unitUsing).getCastWorldOfRotGoal().setAbility(this);
         ((WitherbornUnit) unitUsing).getCastWorldOfRotGoal().startCasting();
     }
 
     @Override
+    public void use(Level level, Unit unitUsing, BlockPos targetBp) {
+        startCasting(level, unitUsing);
+    }
+
+    @Override
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) {
-        ((WitherbornUnit) unitUsing).getCastWorldOfRotGoal().setAbility(this);
-        ((WitherbornUnit) unitUsing).getCastWorldOfRotGoal().startCasting();
+        startCasting(level, unitUsing);
     }
 }

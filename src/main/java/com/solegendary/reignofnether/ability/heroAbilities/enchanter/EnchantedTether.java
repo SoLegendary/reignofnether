@@ -34,9 +34,9 @@ public class EnchantedTether extends HeroAbility {
     public static final int RANGE = 10;
     public static final int BREAK_RANGE = 15;
 
-    public static final int CHARGES_RANK_1 = 1;
-    public static final int CHARGES_RANK_2 = 2;
-    public static final int CHARGES_RANK_3 = 3;
+    public static final int CHARGES_RANK_1 = 2;
+    public static final int CHARGES_RANK_2 = 3;
+    public static final int CHARGES_RANK_3 = 4;
 
     public static final int CD_RANK_1 = 30;
     public static final int CD_RANK_2 = 25;
@@ -111,7 +111,7 @@ public class EnchantedTether extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip2", DURATION_SECONDS)),

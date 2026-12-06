@@ -112,7 +112,7 @@ public class ChillingScreech extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.chilling_screech") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.chilling_screech.stats", CD_MAX / 20, range, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.chilling_screech.stats", CD_MAX / 20, range, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.chilling_screech.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.chilling_screech.tooltip2", duration / 20))

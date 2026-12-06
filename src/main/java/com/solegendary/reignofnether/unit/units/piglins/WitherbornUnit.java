@@ -15,6 +15,7 @@ import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
+import com.solegendary.reignofnether.registrars.ParticleRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -22,9 +23,12 @@ import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
+import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
+import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
@@ -32,6 +36,9 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.modelling.animations.WitherbornAnimations;
 import com.solegendary.reignofnether.unit.packets.UnitAnimationClientboundPacket;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.util.MyMath;
+import com.solegendary.reignofnether.util.ParticleUtil;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.core.BlockPos;
@@ -54,10 +61,12 @@ import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import oshi.util.tuples.Pair;
 
@@ -230,11 +239,11 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         experience = amount;
         setStatsForLevel();
     }
-    final static private float baseMaxMana = 125;
+    final static private float baseMaxMana = 120;
     private float maxMana = baseMaxMana;
     private float mana = maxMana;
-    final static private float manaRegenPerSecond = 0.8f;
-    final static private float manaBonusPerLevel = 8;
+    final static private float manaRegenPerSecond = 0.7f;
+    final static private float manaBonusPerLevel = 7;
     @Override public float getMaxMana() { return maxMana; }
     @Override public void setMaxMana(float amount) {
         this.maxMana = amount;
@@ -248,11 +257,11 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             HeroClientboundPacket.setMana(getId(), this.mana);
     }
 
-    final static public float attackDamage = 8.0f;
-    final static public float attackBonusPerLevel = 0.7f;
+    final static public float attackDamage = 5.0f;
+    final static public float attackBonusPerLevel = 0.6f;
     final static public float attacksPerSecond = 0.35f;
     final static public float maxHealth = 150.0f;
-    final static public float maxHealthBonusPerLevel = 10.0f;
+    final static public float maxHealthBonusPerLevel = 14.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.28f;
     final static public float attackRange = 2; // only used by ranged units or melee building attackers
@@ -305,6 +314,10 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
 
     public void playSingleAnimation(UnitAnimationAction animAction) {
         stopActiveAnimation = false;
+        // a stopped/finished animation (eg. from a move command resetting the spell goals) leaves stale animateTicks and
+        // started anim states behind, which startAnimation() and restart() would respect and so truncate or skip this one
+        animateTicks = 0;
+        stopAllAnimations();
         switch (animAction) {
             case ATTACK_UNIT, ATTACK_BUILDING -> {
                 activeAnimDef = WitherbornAnimations.ATTACK;
@@ -333,7 +346,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             case CAST_SPELL_ALT -> {
                 activeAnimDef = WitherbornAnimations.WITHERING_MARK;
                 activeAnimState = witheringMarkAnimState;
-                animateSpeed = 1.0f;
+                animateSpeed = 0.75f;
                 startAnimation(activeAnimDef);
             }
             case ULTIMATE -> {
@@ -351,6 +364,45 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
 
     @Nullable public LivingEntity essenceDrainTarget = null;
     public int essenceDrainTicksLeft = 0;
+    public boolean renderEssenceDrainBeam = true; // temporarily turned off during portrait rendering
+    public static final int ESSENCE_DRAIN_BEAM_FADE_TICKS = 3;
+    // clientside only; the beam outlives essenceDrainTarget while it fades out
+    @Nullable public LivingEntity essenceDrainBeamTarget = null;
+    private int essenceDrainBeamFadeTicks = 0;
+    private int essenceDrainBeamFadeTicksPrev = 0;
+
+    public boolean isEssenceDrainBeamVisible() {
+        return essenceDrainBeamTarget != null && essenceDrainBeamFadeTicks > 0;
+    }
+
+    public float getEssenceDrainBeamAlpha(float partialTick) {
+        return Mth.lerp(partialTick, essenceDrainBeamFadeTicksPrev, essenceDrainBeamFadeTicks) / ESSENCE_DRAIN_BEAM_FADE_TICKS;
+    }
+
+    private void tickEssenceDrainBeamFade() {
+        essenceDrainBeamFadeTicksPrev = essenceDrainBeamFadeTicks;
+        if (essenceDrainTicksLeft > 0 && isEssenceDrainTargetValid()) {
+            essenceDrainBeamTarget = essenceDrainTarget;
+            essenceDrainBeamFadeTicks = Math.min(essenceDrainBeamFadeTicks + 1, ESSENCE_DRAIN_BEAM_FADE_TICKS);
+        } else if (essenceDrainBeamFadeTicks > 0) {
+            essenceDrainBeamFadeTicks -= 1;
+            if (essenceDrainBeamFadeTicks <= 0)
+                essenceDrainBeamTarget = null;
+        }
+    }
+    private static final int ESSENCE_DRAIN_RETARGET_TICKS = 10;
+    private static final float ESSENCE_DRAIN_MAX_TURN_DEGREES = 10f; // per tick
+    private int essenceDrainRetargetTicksLeft = 0; // server only; counts down while searching for a new target after the old one died
+    private int worldOfRotParticleTicksLeft = 0; // server only; counts down while spraying particles after casting world of rot
+
+    public boolean isEssenceDrainInProgress() {
+        return essenceDrainTicksLeft > 0;
+    }
+
+    @Override
+    public boolean isChanneling() {
+        return isEssenceDrainInProgress();
+    }
 
     public WitherbornUnit(EntityType<? extends WitherSkeleton> entityType, Level level) {
         super(entityType, level);
@@ -376,6 +428,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
                 .add(Attributes.MAX_HEALTH, WitherbornUnit.maxHealth)
                 .add(Attributes.FOLLOW_RANGE, Unit.getFollowRange())
                 .add(Attributes.ARMOR, WitherbornUnit.armorValue)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.5f)
                 .add(AttributeRegistrar.BASE_MAX_HEALTH.get(), WitherbornUnit.maxHealth)
                 .add(AttributeRegistrar.ATTACK_DAMAGE.get(), attackDamage)
                 .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), attacksPerSecond)
@@ -427,17 +480,36 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         castCastigationGoal.tick();
         castWorldOfRotGoal.tick();
 
+        this.castWorldOfRotGoal.setOnStartWindup(() -> {
+            if (!this.level().isClientSide()) {
+                SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_WORLD_OF_ROT_START, blockPosition());
+            }
+        });
+
         if (level().isClientSide() && HudClientEvents.hudSelectedEntity == this) {
             if (!lastOnPos.equals(getOnPos())) {
                 updateHighlightBps(level());
             }
             lastOnPos = getOnPos();
         }
+        if (!level().isClientSide())
+            tickWitheringMark();
+        tickWorldOfRotParticles();
         tickEssenceDrain();
+    }
+
+    // the mark belongs to the witherborn, so it disappears when the witherborn dies
+    @Override
+    public void die(@NotNull DamageSource pDamageSource) {
+        if (!level().isClientSide())
+            clearWitheringMark();
+        super.die(pDamageSource);
     }
 
     @Override
     public void remove(@NotNull RemovalReason pReason) {
+        if (!level().isClientSide())
+            clearWitheringMark();
         this.runOnDeathCommand(pReason);
         super.remove(pReason);
     }
@@ -558,29 +630,119 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         this.castWitheringMarkGoal.stop();
         this.castCastigationGoal.stop();
         this.castWorldOfRotGoal.stop();
-        setEssenceDrainDuration(0);
+        breakEssenceDrain();
     }
 
     public void tickEssenceDrain() {
-        // TODO: break on stun, freeze or other interrupt, or when the target is too far away, dead or removed
-        // boolean shouldBreak
-
         if (essenceDrainTicksLeft > 0) {
             essenceDrainTicksLeft -= 1;
-            if (!level().isClientSide() && tickCount % 20 == 0 && essenceDrainTarget != null) {
-                AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrainTarget.getId());
-                AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            if (essenceDrainTarget != null) {
+                if (level().isClientSide()) {
+                    if (isEssenceDrainTargetValid())
+                        lookAtEssenceDrainTarget();
+                } else {
+                    tickEssenceDrainServer();
+                }
             }
         }
         if (essenceDrainTicksLeft <= 0 && essenceDrainTarget != null) {
             essenceDrainTarget = null;
+            essenceDrainRetargetTicksLeft = 0;
             if (!level().isClientSide()) {
                 SoundClientboundPacket.stopSoundWithId(getId());
                 UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.END_SPELL, this);
             }
-        } else if (essenceDrainTarget != null && (!essenceDrainTarget.isAlive() || essenceDrainTarget.isRemoved())) {
-            // TODO: look for withering mark target to switch to for a few ticks, then end if not found
         }
+        if (level().isClientSide())
+            tickEssenceDrainBeamFade();
+    }
+
+    private boolean isEssenceDrainTargetValid() {
+        return essenceDrainTarget != null && essenceDrainTarget.isAlive() && !essenceDrainTarget.isRemoved();
+    }
+
+    private void lookAtEssenceDrainTarget() {
+        MiscUtil.lookAtLimited(this, essenceDrainTarget.getX(),
+                essenceDrainTarget.getY() + essenceDrainTarget.getBbHeight() / 2, essenceDrainTarget.getZ(),
+                ESSENCE_DRAIN_MAX_TURN_DEGREES);
+    }
+
+    // server side
+    private void tickEssenceDrainServer() {
+        if (!isAlive()) {
+            breakEssenceDrain();
+            return;
+        }
+        if (!isEssenceDrainTargetValid()) {
+            // target died: look for another withering mark to pass the drain onto for a few ticks, otherwise end it
+            if (essenceDrainRetargetTicksLeft <= 0)
+                essenceDrainRetargetTicksLeft = ESSENCE_DRAIN_RETARGET_TICKS;
+            LivingEntity newTarget = findWitheringMarkTarget();
+            if (newTarget != null) {
+                essenceDrainTarget = newTarget;
+                essenceDrainRetargetTicksLeft = 0;
+                AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, newTarget.getId());
+                AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            } else {
+                essenceDrainRetargetTicksLeft -= 1;
+                if (essenceDrainRetargetTicksLeft <= 0)
+                    breakEssenceDrain();
+            }
+            return;
+        }
+        if (MyMath.distance(getX(), getZ(), essenceDrainTarget.getX(), essenceDrainTarget.getZ()) > EssenceDrain.BREAK_RANGE) {
+            breakEssenceDrain();
+            return;
+        }
+        lookAtEssenceDrainTarget();
+
+        if (essenceDrainTicksLeft % 20 == 0) {
+            // draining the marked unit heals more, by the same percent as the mark's lifesteal
+            MobEffectInstance mark = essenceDrainTarget.getEffect(MobEffectRegistrar.WITHERING_MARK.get());
+            float healMultiplier = 1f + (mark != null ? WitheringMark.getLifestealPercent(mark.getAmplifier()) / 100f : 0f);
+
+            EssenceDrain essenceDrain = getHeroAbility(EssenceDrain.class);
+            float healthBefore = essenceDrainTarget.getHealth();
+            essenceDrainTarget.invulnerableTime = 0;
+            essenceDrainTarget.hurt(damageSources().indirectMagic(this, this), essenceDrain.getDamagePerSecond(this));
+            float damageDealt = healthBefore - essenceDrainTarget.getHealth();
+            if (damageDealt > 0)
+                heal(damageDealt * healMultiplier);
+        }
+        if (tickCount % 20 == 0) {
+            AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrainTarget.getId());
+            AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            revealToEssenceDrainTarget();
+        }
+    }
+
+    // server side; the beam is only visible to the target's owner if the witherborn is out of the fog for them
+    private void revealToEssenceDrainTarget() {
+        if (essenceDrainTarget instanceof Unit targetUnit)
+            FogOfWarClientboundPacket.revealRangedUnit(targetUnit.getOwnerName(), getId());
+    }
+
+    // server side; the clients follow via the duration packet, then the shared end logic in tickEssenceDrain()
+    private void breakEssenceDrain() {
+        // refund cooldown based on the remaining ticks
+        EssenceDrain essenceDrain = getHeroAbility(EssenceDrain.class);
+        float cdRefund = essenceDrainTicksLeft;
+        essenceDrain.setCooldown(Math.max(0, essenceDrain.getCooldown(this) - cdRefund), this);
+        essenceDrainTicksLeft = 0;
+        if (!level().isClientSide()) {
+            AbilityClientboundPacket.sendSetCooldownPacket(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, essenceDrain.getCooldown(this));
+            AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, 0);
+        }
+    }
+
+    // only follows this witherborn's own mark, and only if it's within range
+    @Nullable
+    private LivingEntity findWitheringMarkTarget() {
+        LivingEntity marked = getWitheringMarkTarget();
+        if (marked != null && marked != essenceDrainTarget &&
+                MyMath.distance(getX(), getZ(), marked.getX(), marked.getZ()) <= EssenceDrain.RANGE)
+            return marked;
+        return null;
     }
 
     // client side
@@ -597,22 +759,89 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
 
     // common side
     public void startEssenceDrain(LivingEntity target) {
+        if (!level().isClientSide())
+            getHeroAbility(EssenceDrain.class).applyHealthCost(this);
         if (!level().isClientSide() && target != null && target.isAlive()) {
             essenceDrainTarget = target;
+            essenceDrainRetargetTicksLeft = 0;
             essenceDrainTicksLeft = EssenceDrain.CHANNEL_SECONDS * 20;
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_TARGET, target.getId());
             AbilityClientboundPacket.doAbility(getId(), UnitAction.ESSENCE_DRAIN_SET_DURATION, essenceDrainTicksLeft);
+            revealToEssenceDrainTarget();
             SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_ESSENCE_DRAIN_START, blockPosition());
             SoundClientboundPacket.playFadeableLoopingSoundAtPos(SoundAction.WITHERBORN_ESSENCE_DRAIN_LOOP, blockPosition(), 1.0f, getId(), essenceDrainTicksLeft);
         }
     }
 
-    // currently only applies the visual effect; the attack speed and lifesteal bonuses aren't implemented yet
+    // attackers of the marked unit gain WITHERING_FRENZY scaled by the mark's amplifier, which stores this witherborn's rank
     public void witheringMark(LivingEntity target) {
-
         if (!level().isClientSide()) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistrar.WITHERING_MARK.get(), WitheringMark.DURATION_TICKS, 0, true, false));
+            // only one target can be marked at a time
+            clearWitheringMark();
+            WitheringMark mark = getHeroAbility(WitheringMark.class);
+            mark.applyHealthCost(this);
+            int amplifier = Math.max(0, mark.getRank(this) - 1);
+
+            target.addEffect(new MobEffectInstance(MobEffectRegistrar.WITHERING_MARK.get(), WitheringMark.DURATION_TICKS, amplifier, true, false));
+            witheringMarkTarget = target;
             SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_WITHERING_MARK, target.blockPosition());
+        }
+    }
+
+    // server only; the one unit this witherborn currently has marked
+    @Nullable private LivingEntity witheringMarkTarget = null;
+
+    // null if there's no mark, or it has expired or the target is gone
+    @Nullable
+    public LivingEntity getWitheringMarkTarget() {
+        if (witheringMarkTarget != null && witheringMarkTarget.isAlive() && !witheringMarkTarget.isRemoved() &&
+                witheringMarkTarget.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()))
+            return witheringMarkTarget;
+        return null;
+    }
+
+    private void clearWitheringMark() {
+        if (witheringMarkTarget != null) {
+            witheringMarkTarget.removeEffect(MobEffectRegistrar.WITHERING_MARK.get());
+            witheringMarkTarget = null;
+        }
+    }
+
+    // server side
+    private void tickWitheringMark() {
+        if (witheringMarkTarget == null)
+            return;
+        if (!witheringMarkTarget.isAlive())
+            transferWitheringMark(witheringMarkTarget);
+        else if (witheringMarkTarget.isRemoved() || !witheringMarkTarget.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()))
+            witheringMarkTarget = null; // expired or removed
+    }
+
+    // when the marked unit dies, pass the rest of its mark onto the closest unmarked ally of the dead unit
+    private void transferWitheringMark(LivingEntity dead) {
+        witheringMarkTarget = null;
+        MobEffectInstance mark = dead.getEffect(MobEffectRegistrar.WITHERING_MARK.get());
+        if (mark == null || mark.getDuration() <= 0 || !(dead instanceof Unit deadUnit))
+            return;
+
+        LivingEntity closest = null;
+        double closestDistSqr = WitheringMark.TRANSFER_RANGE * WitheringMark.TRANSFER_RANGE;
+        for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, dead.getBoundingBox().inflate(WitheringMark.TRANSFER_RANGE))) {
+            if (le == dead || le instanceof WitherbornUnit || !le.isAlive() || !(le instanceof Unit) ||
+                    le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) ||
+                    UnitServerEvents.getUnitToEntityRelationship(deadUnit, le) != Relationship.FRIENDLY)
+                continue;
+            double distSqr = le.distanceToSqr(dead);
+            if (distSqr <= closestDistSqr) {
+                closest = le;
+                closestDistSqr = distSqr;
+            }
+        }
+        if (closest != null) {
+            dead.removeEffect(MobEffectRegistrar.WITHERING_MARK.get());
+            closest.addEffect(new MobEffectInstance(MobEffectRegistrar.WITHERING_MARK.get(),
+                    mark.getDuration(), mark.getAmplifier(), mark.isAmbient(), mark.isVisible()));
+            witheringMarkTarget = closest;
         }
     }
 
@@ -624,12 +853,43 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
     }
 
     public void worldOfRot() {
-        SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_ATTACK, blockPosition());
+        if (!level().isClientSide()) {
+            // another world effect may have started during the windup
+            if (WorldEffectServerEvents.isWorldOfRotActive() || WorldEffectServerEvents.isBloodMoonActive())
+                return;
+            getHeroAbility(WorldOfRot.class).applyHealthCost(this);
+            worldOfRotParticleTicksLeft = 60;
+            WorldEffectServerEvents.startWorldOfRot(WorldOfRot.DURATION_SECONDS * ResourceCost.TICKS_PER_SECOND, this);
+        }
+    }
+
+    // server side; sprays green particles in the direction the witherborn is facing after casting world of rot
+    private void tickWorldOfRotParticles() {
+        if (worldOfRotParticleTicksLeft <= 0 || !(level() instanceof ServerLevel serverLevel))
+            return;
+        worldOfRotParticleTicksLeft -= 1;
+
+        Vec3 look = getLookAngle();
+        Vec3 origin = getEyePosition().add(0, 0.5, 0);
+        for (int i = 0; i < 6; i++) {
+            double vx = look.x * 0.25f + random.nextGaussian() * 0.05;
+            double vy = look.y * 0.25f + random.nextGaussian() * 0.05;
+            double vz = look.z * 0.25f + random.nextGaussian() * 0.05;
+            serverLevel.sendParticles(ParticleRegistrar.GREEN_WITCH.get(), origin.x, origin.y, origin.z, 0, vx, vy, vz, 1);
+        }
+        if (worldOfRotParticleTicksLeft == 50) {
+            ParticleUtil.addParticleExplosion(ParticleRegistrar.GREEN_WITCH.get(), 30, level(), getEyePosition());
+        }
     }
 
     @Override
     public AABB getInflatedSelectionBox() {
         AABB aabb = this.getBoundingBox().inflate(0.2f, 0, 0.2f);
         return aabb.setMaxY(aabb.maxY + 0.9f);
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(82.6f / 16f * 0.75f); // crown top in model units / 16, renderer scale 0.75
     }
 }

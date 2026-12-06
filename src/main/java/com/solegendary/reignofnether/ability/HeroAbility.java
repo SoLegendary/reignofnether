@@ -26,7 +26,7 @@ public abstract class HeroAbility extends Ability {
     // requires a HeroUnit to be passed
 
     public final int maxRank;
-    public int manaCost = 0;
+    protected int manaCost = 0;
 
     public HeroAbility(int maxRank, UnitAction action, int cooldownMax, float range, float radius, boolean canTargetEntities) {
         super(action, cooldownMax, range, radius, canTargetEntities);
@@ -38,6 +38,15 @@ public abstract class HeroAbility extends Ability {
         super(action, cooldownMax, range, radius, canTargetEntities);
         this.maxRank = maxRank;
         this.manaCost = manaCost;
+    }
+
+    public int getManaCost() {
+        return manaCost;
+    }
+
+    // the cost actually paid by this unit, which abilities can override if it depends on the unit's state
+    public int getManaCost(Unit unit) {
+        return getManaCost();
     }
 
     public int getLevelRequirement(HeroUnit hero) {
@@ -62,7 +71,7 @@ public abstract class HeroAbility extends Ability {
     }
     
     public void updateStatsForRank(HeroUnit heroUnit) { }
-
+    
     protected String rankString(HeroUnit hero) {
         return getRank(hero) > 0 ? I18n.get("abilities.reignofnether.rank", getRank(hero)) : I18n.get("abilities.reignofnether.unlearnt");
     }

@@ -204,6 +204,7 @@ public abstract class LivingEntityMixin extends Entity {
             boolean isMelee = pDamageSource.is(DamageTypes.MOB_ATTACK) && !pDamageSource.is(DamageTypeTags.IS_PROJECTILE);
             if (isMelee && !(pDamageSource.getEntity() instanceof WorkerUnit))
                 dmg += AttackerUnit.getWeaponDamageModifier(attackerUnit);
+            dmg *= attackerUnit.getHitDamageMultiplier();
 
             if (isHuntableAnimal) {
                 if (pDamageSource.getEntity() instanceof MilitiaUnit)
@@ -272,6 +273,20 @@ public abstract class LivingEntityMixin extends Entity {
             if (fireTicks % (80 - (amp * 2)) == 0) {
                 this.hurt(this.damageSources().onFire(), 1.0F);
             }
+        }
+    }
+
+    // units dying while rotting leave a puff of green witch particles instead of the vanilla poof
+    @Inject(
+            method = "makePoofParticles",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    public void makePoofParticles(CallbackInfo ci) {
+        if (this.level().isClientSide() && this.hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get())) {
+            ParticleUtil.addParticleExplosion(ParticleRegistrar.GREEN_WITCH.get(), 20, this.level(),
+                    this.position().add(0, this.getBbHeight() / 2, 0));
+            ci.cancel();
         }
     }
 

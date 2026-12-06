@@ -1,8 +1,10 @@
 package com.solegendary.reignofnether.registrars;
 
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.unit.MyMobEffect;
+import com.solegendary.reignofnether.unit.WitheringFrenzyEffect;
 import net.minecraft.world.effect.InstantenousMobEffect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -128,13 +130,26 @@ public class MobEffectRegistrar {
     // visual only: draws a withering eye above the marked unit (see WitheringMarkRenderer)
     public static final RegistryObject<MobEffect> WITHERING_MARK = MOB_EFFECTS.register("withering_mark", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x1A001A));
 
-    public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
-            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));
+    // gained by units attacking a withering marked unit; the real amounts are scaled by rank in WitheringFrenzyEffect
+    public static final RegistryObject<MobEffect> WITHERING_FRENZY = MOB_EFFECTS.register("withering_frenzy", () -> new WitheringFrenzyEffect()
+            .addAttributeModifier(AttributeRegistrar.ATTACKS_PER_SECOND.get(), WitheringFrenzyEffect.ATTACKS_PER_SECOND_UUID.toString(), 0, AttributeModifier.Operation.MULTIPLY_BASE)
+            .addAttributeModifier(AttributeRegistrar.LIFESTEAL.get(), WitheringFrenzyEffect.LIFESTEAL_UUID.toString(), 0, AttributeModifier.Operation.ADDITION));
 
-    public static final UUID ENCHANTED_TETHER_UUID = UUID.fromString("12fd7bff-d0a0-470c-84ea-fc6fe49ce319");
+    public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
+            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "166f078d-89e3-4529-abdc-13b09915002f", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE)
+            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get(), "998d4582-5273-4541-bc89-2e16904dc17c", UnitItems.GOLDEN_PIGLIN_ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE));
+
+    // Units with this effect apply SOULS_AFLAME to the targets of their melee and projectile attacks
+    public static final RegistryObject<MobEffect> SOULFIRE_ASPECT = MOB_EFFECTS.register("soulfire_aspect", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x4287f5));
+
+    public static final UUID ENCHANTED_TETHER_UUID =UUID.fromString("12fd7bff-d0a0-470c-84ea-fc6fe49ce319");
     public static final RegistryObject<MobEffect> ENCHANTED_TETHER = MOB_EFFECTS.register("enchanted_tether", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
             .addAttributeModifier(AttributeRegistrar.SCALE.get(), "12fd7bff-d0a0-470c-84ea-fc6fe49ce319", 0.3, AttributeModifier.Operation.ADDITION));
 
+    // given to all enemies of the player who cast an active World of Rot (see WorldEffectServerEvents)
+    // armour is clamped at 0 by the vanilla armour attribute
+    public static final RegistryObject<MobEffect> WORLD_OF_ROT = MOB_EFFECTS.register("world_of_rot", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x4B8B2A)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE));
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||
                 mobEffect == UNCONTROLLABLE.get() ||

@@ -304,6 +304,10 @@ public class ClientModEvents {
                 ManaParticle.Provider::new
         );
         evt.registerSpriteSet(
+                ParticleRegistrar.GREEN_WITCH.get(),
+                GreenWitchParticle.Provider::new
+        );
+        evt.registerSpriteSet(
                 ParticleRegistrar.BIG_VIBRATION.get(),
                 BigVibrationParticle.Provider::new
         );

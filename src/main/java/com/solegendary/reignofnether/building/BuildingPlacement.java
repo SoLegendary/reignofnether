@@ -11,6 +11,7 @@ import static com.solegendary.reignofnether.resources.ResourcesServerEvents.NEUT
 import com.google.common.collect.Sets;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.attackwarnings.AttackWarningClientboundPacket;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
@@ -623,6 +624,9 @@ public class BuildingPlacement {
     }
 
     public void damage(double amount) {
+        // only the server destroys blocks, but check the side anyway so the right World of Rot state is read
+        if (WorldOfRot.isEnemyOfWorldOfRot(getLevel().isClientSide(), ownerName))
+            amount *= WorldOfRot.BUILDING_DAMAGE_MULT;
         destroyRandomBlocks(amount / 2);
     }
 

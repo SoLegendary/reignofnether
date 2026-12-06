@@ -143,7 +143,7 @@ public class CommonModEvents {
             event.accept(ItemRegistrar.BLAZE_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.WILDFIRE_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.WITHER_SKELETON_UNIT_SPAWN_EGG);
-            //event.accept(ItemRegistrar.WITHERBORN_UNIT_SPAWN_EGG);
+            event.accept(ItemRegistrar.WITHERBORN_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.GHAST_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.MAGMA_CUBE_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.SLIME_UNIT_SPAWN_EGG);

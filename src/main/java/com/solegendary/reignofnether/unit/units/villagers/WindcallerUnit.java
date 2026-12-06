@@ -4,7 +4,6 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.ToggleFlying;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
-import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.entities.WindcallerProjectile;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hud.HudClientEvents;
@@ -12,7 +11,6 @@ import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.EnchantmentRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
-import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.sounds.SoundAction;
@@ -203,17 +201,17 @@ public class WindcallerUnit extends Pillager implements Unit, AttackerUnit, Rang
     final static public int LONGSHOT_BONUS_RANGE = 4;
 
     final static public float attackDamage = 5.0f;
-    final static public float attacksPerSecondFlying = 0.25f;
-    final static public float attacksPerSecond = 0.30f;
+    final static public float attacksPerSecondFlying = 0.30f;
+    final static public float attacksPerSecond = 0.40f;
     final static public float maxHealth = 45.0f;
     final static public float armorValue = 0.0f;
-    final static public float movementSpeed = 0.25f;
-    final static public float movementSpeedFlying = 0.30f;
-    final static public float attackRange = 12.0F;
+    final static public float movementSpeed = 0.27f;
+    final static public float movementSpeedFlying = 0.32f;
+    final static public float attackRange = 14.0F;
     final static public float attackRangeFlying = 14.0F;
     final static public float sightRange = 16.0F;
     final static public float sightRangeFlying = 24.0F;
-    final static public float aggroRange = 12;
+    final static public float aggroRange = 14;
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
     public int maxResources = 100;
@@ -553,7 +551,7 @@ public class WindcallerUnit extends Pillager implements Unit, AttackerUnit, Rang
         if (!hasLongshot())
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 
-        if (ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_UPGRADED_WINDCALLERS) && !isFlying()) {
+        if (!isFlying()) {
             setFlying(true);
             updateFlyingStates(false);
         }

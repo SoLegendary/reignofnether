@@ -313,6 +313,8 @@ public abstract class AbstractUnitItemButton extends Button {
         List<String> descs = new ArrayList<>();
         for (Map.Entry<Attribute, AttributeModifier> entry : unitItem.attributes.entrySet()) {
             Attribute attr = entry.getKey();
+            if (attr == AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get())
+                continue;
             AttributeModifier modifier = entry.getValue();
             String attrStr = MiscUtil.getAttrString(attr, modifier);
             descs.add(attrStr);

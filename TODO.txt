@@ -1,84 +1,82 @@
 
-1.20.1-1.5.1e
+1.20.1-1.5.2
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
 [❌] Not done, including unmerged PRs
 
-Witherborn
-----------
-Essence drain
-    [❌] Change target automatically to withering mark target
-    [❌] Channel animation
-    [❌] Damage and healing, including magic damage type
-    [❌] Break on max range or target death/removal
-    [❌] Auto rotation
-
-Withering mark
-    [❌] Buff on attackers
-    [❌] Move on target death/removal to nearest ally
-    [❌] Sync sound and animation
-
-Castigation
-    [❌] Green particle effect on usage
-    [❌] Damage and cooldown reduction
-    [❌] Error if can't afford health
-
-World of Rot
-    [❌] Global effect like blood moon
-    [❌] Green overlay and sky
-    [❌] Extend on enemy death
-    [❌] Mob effect
-    [❌] Music
-
-
 Balance
 -------
-[✅] Ghost cloak duration reduced from 15s to 10s, but now grants 50% evasion chance
-[✅] Ice wand duration on heroes reduced from 7.5s to 5s
-[✅] The hitbox size of all hero units have been set to 1x1x2 to avoid issues with garrisons and terrain
-    - Visual sizes are unchanged
-[✅] TNT and enderpearls no longer drop from neutral enemies
-    - TNT was too difficult to balance, and enderpearls allowed heroes to get soft-locked
+[✅] Health of all farms increased from 65 to 75
+[✅] All garrisonable buildings can now hold +1 unit
+[✅] Scout units no longer draw aggro from neutral enemies
+[✅] Broadsword damage bonus reduced to 25% but now affects total damage at higher levels, not just base damage
+[✅] Boots of Swiftness are now Rare
+[✅] Magmawalker and Frostwalker boots now grant +2 movement speed (does not stack with any other boots)
+
+Villagers
+[✅] Raised ravager artillery siege range from 32 to 40 (sight range not increased)
+[✅] The Royal's guard's mace slam now slams in the targeted direction instead of trying to move towards the targeted location
+[✅] The Enchanter's Enchanted Tether now has +1 charge at all levels
+[✅] Witches can now attack-move and auto-attack using the potion they currently have auto-casted
+  - Healing potions prioritise targeting the closest enemy undead mobs while attack-moving over healing allies
+  - Attack-moving with a beneficial potion such as regen potions will only the closest target allied units while staying out of range
+[✅] Raised the vertical hitbox of evoker fangs by 0.5 blocks to more reliably hit knocked-back units
+[✅] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
+[✅] Windcaller flying attack speed increased from 0.25 to 0.3, and while grounded from 0.3 to 0.4
+[✅] Windcaller movement speed increased by 2
+[✅] Windcaller range while grounded increased from 12 to 14 (to match flying range)
+[❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
+  - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
+  - Activating it with multiple windcallers at the same time expands the area of effect
+  - One windcaller's barrier is only large enough to protect itself
+
+Monsters
+[✅] Creeper health reduced from 20 to 15
+[✅] Creeper damage to other creepers reduced from 50% to 33%
+[✅] Lightning from all sources can now only charge a maximum of 3 creepers per strike
+[✅] Staves of Lightning now share a cooldown
+[✅] Staff of Lightning mana cost increased from 50 to 75 and cooldown from 60s to 90s
+[✅] Undead units garrisoned in a Dark watchtower now have hats to avoid burning in sunlight
+[✅] Necromancer Raise Dead zombies no longer have swords unless empowered by Soul Siphon
+[✅] Necromancer Raise Dead zombies no longer gain Thorns
+[✅] Necromancer zombies now inherit 20/35/50% of the necromancer's item attributes (except max health)
+[✅] Sonic boom can now be autocasted (targeting the closest enemy unit whenever off cooldown) (off by default)
+
+Piglins
+[✅] The Piglin Merchant's loot explosion now grants knockback tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
+    - Sweeping edge grants 25% splash damage to two enemies within melee range of the main target
+[✅] Loot explosion now prioritises items for units closer to the merchant
+[✅] The Wildfire's ultimate now grants soulfire aspect to nearby friendly piglin units during its effect
+    - This causes all attacks to ignite enemies with soulfire for 2s (4 damage total)
+[✅] Raised the value of nether wood from 17 to 18
+[✅] Golden Piglin Armour damage bonus increased from 10% to 15%
+[✅] Pocket Portals now come in sets of 2 (for the same price)
+[✅] Wither Clouds can now be autocasted (activated off cooldown on melee attack) and is on by default
 
 Quality of Life
 ---------------
-[❌] rtsmap.json expansion for scenario whitelisted units/items/research
-    - whitelist
-        - unit<list>
-            - scenarioId: list
-            - whitelist: [ unit1, unit2, unit3, ...]
-        - building
-        - research
-        - item
-
-    [❌] Commands to modify it in memory
-    [❌] Save as .dat file separately so we can retain modifications
-
-[❌] Thin highlight on targetable mobs when cursor action is a buff (like enchanter abilities)
-
-[✅] Flying units can now pathfind instead of always flying in a straight line
-[✅] Added spawn eggs for the Enchanter, Wretched Wraith and Wildfire
-[✅] Updated the link to the map pack ingame to 2.2a to a new curseforge project:
-    - https://www.curseforge.com/minecraft/worlds/reign-of-nether-official-map-pack
-
+[✅] Valid friendly targets are now highlighted when you have an enchant action on your cursor
+[✅] Ctrl + left-click now selects all units of the same type nearby (same as double click)
+[✅] Blood moon now tints blocks red in the affected area
+[✅] /rtsapi unit action commands now have an additional boolean (true/false) argument at the end for whether they should be queued
+[✅] Pressing D to return resources now has the worker go back to work afterwards
+[✅] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
+[✅] Added a new hidden gamerule `betaFeatures` (default off)
+[✅] All heroes now show the range of abilities when hovering over their buttons
 
 Bugfixes
 --------
-[✅] Fixed units getting stuck on half-slab gaps
-[✅] Fixed units getting stuck on the grand library glass panes
-[✅] Fixed Wildfires being unable to get item drops
-[✅] Fixed issues with shift-clicking to deselect units with the bottom menu
-[✅] Fixed ghasts fireballs dealing too little damage
-    - They dealt about 6-7 on direct impact, and now deal 8-9, matching the tooltip damage
-[✅] Ranged heroes are now properly affected by lifesteal
-[✅] You can now pick up items that are overlapping a building
-[✅] Iron golems and wardens no longer pick up hero items automatically
-[✅] Dying in survival mode then switching back to creative/spectator no longer locks you out of the RTS camera
-[✅] Relogging no longer causes upgraded buildings to show as unupgraded when fog of war is on
-[✅] Fixed a crash when you shift-queued a building with a worker that was also attacking
+[✅] Fixed lifesteal not working for skeletons
+[✅] Fixed brutes moving too slow with a shield up while targeting enemies
+[✅] Fixed the healthbars for many heroes appearing too low down
+[✅] Fixed beacon victories causing a server crash in games with 3+ players
+[✅] Fixed a crash when an uninterruptible unit is stunned or frozen
+[✅] Fixed iron golems sometimes attacking allied units (again)
+[✅] Fixed Staff of Lightning dealing too much damage (now capped at 4 per strike, excluding fire and fire block damage)
+[🟡] Fixed an error when using `/rtsapi building owner` with player selectors
 
-
+[❌] soul siphon allowing more than wooden swords at low level
 
 Languages
 ---------

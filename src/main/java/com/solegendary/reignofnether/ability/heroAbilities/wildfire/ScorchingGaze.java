@@ -101,7 +101,7 @@ public class ScorchingGaze extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.scorching_gaze") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.scorching_gaze.stats", cooldownMax / 20, RANGE, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.scorching_gaze.stats", cooldownMax / 20, RANGE, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.scorching_gaze.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.scorching_gaze.tooltip2")),

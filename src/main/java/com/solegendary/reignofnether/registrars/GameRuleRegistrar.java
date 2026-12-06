@@ -31,6 +31,7 @@ public class GameRuleRegistrar {
     public static GameRules.Key<GameRules.IntegerValue> ANIMAL_SPAWN_Y_DIFF;
     public static GameRules.Key<GameRules.IntegerValue> RANDOM_ITEM_DROPS;
     public static GameRules.Key<GameRules.BooleanValue> HIDE_ENEMY_PICKS;
+    public static GameRules.Key<GameRules.BooleanValue> BETA_FEATURES;
 
     public static void init() {
         // do cut trees convert their logs into falling logs?
@@ -133,6 +134,10 @@ public class GameRuleRegistrar {
         // Difference in level that animals can spawn around capitols at
         RANDOM_ITEM_DROPS = GameRules.register("randomItemDrops", GameRules.Category.DROPS,
                 boundedInt(2, 0, 3)
+        );
+        // enables experimental features
+        BETA_FEATURES = GameRules.register("betaFeatures", GameRules.Category.MISC,
+                GameRules.BooleanValue.create(false)
         );
     }
 

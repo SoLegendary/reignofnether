@@ -78,7 +78,7 @@ public class SoulsAflame extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.souls_aflame"), true),
-                fcsIcons(I18n.get("abilities.reignofnether.souls_aflame.stats", CD_MAX / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.souls_aflame.stats", CD_MAX / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.souls_aflame.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.souls_aflame.tooltip2", DURATION / 20)),

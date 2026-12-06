@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.mixin;
 
+import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.minimap.MinimapClientEvents;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
@@ -145,6 +146,16 @@ public abstract class EntityMixin {
     )
     private void isCurrentlyGlowing(CallbackInfoReturnable<Boolean> cir) {
         if (ron$isHighlightedAnimal()) {
+            cir.setReturnValue(true);
+        }
+        // clientside-only outline for withering marked units, without applying the actual glowing effect
+        if (level.isClientSide() && (Object) this instanceof LivingEntity le &&
+                le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get())) {
+            cir.setReturnValue(true);
+        }
+        // outline valid targets of the active ability, eg. enchant abilities
+        if (level.isClientSide() && (Object) this instanceof LivingEntity le &&
+                CursorClientEvents.isHighlightedByLeftClickAbility(le)) {
             cir.setReturnValue(true);
         }
         if (level.isClientSide() && OrthoviewClientEvents.isEnabled() &&

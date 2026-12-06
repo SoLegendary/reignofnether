@@ -67,6 +67,7 @@ public abstract class UnitItem implements RangeIndicator {
     public final boolean consumeOnUse;
     public int manaCost;
     public int cooldownTicksMax;
+    public boolean sharedCooldown;
     public int channelTicks;
     public float range;
     public float radius;
@@ -133,6 +134,7 @@ public abstract class UnitItem implements RangeIndicator {
         this.consumeOnUse = type == UnitItemType.CONSUMABLE || builder.consumeOnUse;
         this.manaCost = builder.manaCost;
         this.cooldownTicksMax = builder.cooldownTicksMax;
+        this.sharedCooldown = builder.sharedCooldown;
         this.channelTicks = builder.channelTicks;
         this.range = builder.range;
         this.radius = builder.radius;

@@ -114,6 +114,15 @@ public class EnchantmentIcons {
                     fcs(I18n.get("hud.enchant.reignofnether.punch.tooltip"))
             )
     );
+    public static final EnchantmentIcon SWEEPING_EDGE = new EnchantmentIcon(
+            Enchantments.SWEEPING_EDGE,
+            EquipmentSlot.MAINHAND,
+            getEnchantedItemStack(Items.NETHERITE_HOE),
+            List.of(
+                    fcs(I18n.get("hud.enchant.reignofnether.sweeping_edge"), true),
+                    fcs(I18n.get("hud.enchant.reignofnether.sweeping_edge.tooltip"))
+            )
+    );
     public static final EnchantmentIcon LONGSHOT = new EnchantmentIcon(
             EnchantmentRegistrar.LONGSHOT.get(),
             EquipmentSlot.MAINHAND,
@@ -188,6 +197,7 @@ public class EnchantmentIcons {
             ZEAL,
             GUST,
             PUNCH,
+            SWEEPING_EDGE,
             LONGSHOT,
             FORTIFYING,
             POWER,

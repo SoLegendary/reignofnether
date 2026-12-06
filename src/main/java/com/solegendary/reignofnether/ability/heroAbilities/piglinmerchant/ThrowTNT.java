@@ -106,7 +106,7 @@ public class ThrowTNT extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.throw_tnt") + " " + rankString(hero), true),
                 fcsIcons(I18n.get("abilities.reignofnether.throw_tnt.stats",
                         Math.round(8 + (explosionPower * 4)),
-                        cooldownMax / 20, RANGE, manaCost)),
+                        cooldownMax / 20, RANGE, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.throw_tnt.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.throw_tnt.tooltip2",

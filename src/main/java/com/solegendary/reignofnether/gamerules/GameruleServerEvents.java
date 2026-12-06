@@ -145,6 +145,12 @@ public class GameruleServerEvents {
                 randomItemDrops = Mth.clamp(randomItemDrops, 0, 2);
                 GameruleClientboundPacket.setRandomItemDrops((long) randomItemDrops);
             }
+        } else if (nodes.get(1).getNode().getName().equals("betaFeatures")) {
+            Map<String, ParsedArgument<CommandSourceStack, ?>> args = evt.getParseResults().getContext().getArguments();
+            if (args.containsKey("value")) {
+                boolean value = (boolean) args.get("value").getResult();
+                GameruleClientboundPacket.setBetaFeatures(value);
+            }
         }
     }
 
@@ -192,6 +198,8 @@ public class GameruleServerEvents {
             GameruleClientboundPacket.setAnimalSpawnYDiff(animalSpawnYDiff);
             int randomItemDrops = server.getGameRules().getRule(GameRuleRegistrar.RANDOM_ITEM_DROPS).get();
             GameruleClientboundPacket.setRandomItemDrops(randomItemDrops);
+            boolean betaFeatures = server.getGameRules().getRule(GameRuleRegistrar.BETA_FEATURES).get();
+            GameruleClientboundPacket.setBetaFeatures(betaFeatures);
         }
     }
 }

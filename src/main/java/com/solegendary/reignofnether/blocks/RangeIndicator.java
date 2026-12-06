@@ -47,6 +47,17 @@ public interface RangeIndicator {
                 }
             }
             if (!hasAbilityWithRange) {
+                for (Ability ability : unit.getAbilities().get()) {
+                    if (ability.isHoveredInHud()) {
+                        range = ability.range;
+                        bp = ((LivingEntity) unit).getOnPos();
+                        showRangeCircle = true;
+                        hasAbilityWithRange = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasAbilityWithRange) {
                 MobEffectInstance mei = ((LivingEntity) unit).getEffect(MobEffectRegistrar.NIGHT_WARPING.get());
                 if (mei != null) {
                     range = mei.getAmplifier() + 1;
@@ -69,6 +80,16 @@ public interface RangeIndicator {
                     showRangeLine = ability.showRangeLine;
                     showRadiusCircle = ability.showRadiusCircle;
                     showRangeCircle = ability.showRangeCircle;
+                }
+            }
+            if (bp == null) {
+                for (Ability ability : bpl.getAbilities()) {
+                    if (ability.isHoveredInHud()) {
+                        range = ability.range;
+                        bp = bpl.centrePos;
+                        showRangeCircle = true;
+                        break;
+                    }
                 }
             }
         } else if (this instanceof UnitItem unitItem) {

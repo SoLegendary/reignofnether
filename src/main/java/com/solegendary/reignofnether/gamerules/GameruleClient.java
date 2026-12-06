@@ -43,6 +43,7 @@ public class GameruleClient {
     public static boolean rtsPathfinding = false; // only for GUI
     public static int animalSpawnYDiff = 5;
     public static RandomItemDropRule randomItemDrops = RandomItemDropRule.ENABLED_SAME_RARITY;
+    public static boolean betaFeatures = false;
 
     public static boolean gamerulesMenuOpen = false;
 

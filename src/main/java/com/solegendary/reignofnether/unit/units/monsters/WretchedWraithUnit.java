@@ -196,7 +196,7 @@ public class WretchedWraithUnit extends Monster implements Unit, AttackerUnit, H
     }
 
     // combat stats
-    public boolean getWillRetaliate() {return !isBlizzardInProgress() && willRetaliate;}
+    public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
 
     @Nullable
@@ -371,7 +371,7 @@ public class WretchedWraithUnit extends Monster implements Unit, AttackerUnit, H
     }
 
     @Override
-    public boolean ignoreNonStopCommands() {
+    public boolean isChanneling() {
         return isBlizzardInProgress();
     }
 
@@ -759,7 +759,6 @@ public class WretchedWraithUnit extends Monster implements Unit, AttackerUnit, H
     @Override
     public boolean isIdle() {
         return HeroUnit.super.isIdle() &&
-                !isBlizzardInProgress() &&
                 !isFrostBlinkInProgress();
     }
 
@@ -832,5 +831,10 @@ public class WretchedWraithUnit extends Monster implements Unit, AttackerUnit, H
     @Override
     public boolean uninterruptable() {
         return isBlizzardInProgress();
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(73f / 16f); // crown tip in model units / 16
     }
 }

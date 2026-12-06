@@ -89,7 +89,10 @@ public class UnitItemInventoryButton extends AbstractUnitItemButton {
     @Override
     public void render(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
         if (MC.level != null && unitItem.cooldownTicksMax > 0) {
-            Long cooldownTicksLeft = ItemUtil.getCooldownTicksLeft(itemStack, ((Entity) unit).level());
+            Level level = ((Entity) unit).level();
+            Long cooldownTicksLeft = unit instanceof UnitInventory inv ?
+                    ItemUtil.getCooldownTicksLeft(inv, unitItem, itemStack, level) :
+                    ItemUtil.getCooldownTicksLeft(itemStack, level);
             this.greyPercent = 1 - Math.min(1f, (float) cooldownTicksLeft / unitItem.cooldownTicksMax);
         } else {
             this.greyPercent = 0;

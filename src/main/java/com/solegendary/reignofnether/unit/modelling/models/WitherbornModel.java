@@ -65,6 +65,13 @@ public class WitherbornModel<T extends Entity> extends KeyframeHierarchicalModel
 		return this.root;
 	}
 
+	// moves the pose stack to the Eye's pivot in model space using its last animated pose (Body > Head > Eye)
+	public void translateToEye(PoseStack poseStack) {
+		this.Body.translateAndRotate(poseStack);
+		this.Head.translateAndRotate(poseStack);
+		this.Eye.translateAndRotate(poseStack);
+	}
+
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
@@ -144,9 +151,8 @@ public class WitherbornModel<T extends Entity> extends KeyframeHierarchicalModel
 		if (witherborn.activeAnimDef != null && witherborn.activeAnimState != null && witherborn.animateTicks > 0) {
 			restartThenAnimate(witherborn, witherborn.activeAnimState, witherborn.activeAnimDef, ageInTicks, witherborn.animateSpeed);
 		}
-		else if (witherborn.essenceDrainTicksLeft > 0) {
-			restart(witherborn, witherborn.walkAnimState, ageInTicks);
-			animateWalk(WitherbornAnimations.WALK, limbSwing, limbSwingAmount, speed, speed);
+		else if (witherborn.essenceDrainTicksLeft > 0 && witherborn.essenceDrainTarget != null) {
+			restartThenAnimate(witherborn, witherborn.essenceDrainLoopAnimState, WitherbornAnimations.ESSENCE_DRAIN_LOOP, ageInTicks);
 		}
 		// walk animation
 		else if (isWalking(entity, limbSwingAmount)) {

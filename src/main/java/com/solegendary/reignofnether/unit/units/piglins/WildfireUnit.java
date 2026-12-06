@@ -22,6 +22,7 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.faction.Factions;
 import com.solegendary.reignofnether.unit.*;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
@@ -509,7 +510,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 this::doMoltenBomb,
                 null
         );
-        this.castMoltenBombGoal.setOnStartChanneling((BlockPos bp) -> {
+        this.castMoltenBombGoal.setOnStartWindup((BlockPos bp) -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_MOLTEN_BOMB, blockPosition());
             }
@@ -524,7 +525,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 null,
                 null
         );
-        this.castScorchingGazeGoal.setOnStartChanneling((BlockPos bp) -> {
+        this.castScorchingGazeGoal.setOnStartWindup((BlockPos bp) -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_SCORCHING_GAZE_START, blockPosition(), 1.5f);
             }
@@ -539,7 +540,7 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
                 null,
                 null
         );
-        this.castSoulsAflameGoal.setOnStartChanneling(() -> {
+        this.castSoulsAflameGoal.setOnStartWindup(() -> {
             if (!this.level().isClientSide()) {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.WILDFIRE_SOULS_AFLAME, blockPosition());
             }
@@ -662,6 +663,16 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
         if (!level().isClientSide()) {
             convertNearbyBlazes();
             convertNearbyFires();
+            grantNearbyPiglinsSoulfireAspect();
+        }
+    }
+
+    private void grantNearbyPiglinsSoulfireAspect() {
+        for (LivingEntity le : MiscUtil.getEntitiesWithinRange(position(), SoulsAflame.RANGE, LivingEntity.class, level())) {
+            if (le instanceof Unit unit && Factions.getFaction(unit).equals(Factions.PIGLINS) &&
+                    UnitServerEvents.getUnitToEntityRelationship(this, le) == Relationship.FRIENDLY) {
+                le.addEffect(new MobEffectInstance(MobEffectRegistrar.SOULFIRE_ASPECT.get(), SoulsAflame.DURATION, 0, true, true));
+            }
         }
     }
 
@@ -730,5 +741,10 @@ public class WildfireUnit extends Blaze implements Unit, AttackerUnit, RangedAtt
     @Override
     protected void customServerAiStep() {
         // disallow rising into the air (sometimes out of melee range) when attacking a nearby target)
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(68f / 16f); // head top (horn) in model units / 16
     }
 }

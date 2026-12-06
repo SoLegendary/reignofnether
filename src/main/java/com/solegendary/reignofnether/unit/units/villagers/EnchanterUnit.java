@@ -785,7 +785,7 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
             if (ability instanceof AbstractEnchantment enchantAbility &&
                     enchantAbility.isAutocasting(this) &&
                     enchantAbility.getRank(this) > 0 &&
-                    enchantAbility.manaCost < getMana() &&
+                    enchantAbility.getManaCost() < getMana() &&
                     enchantAbility.isOffCooldown(this)) {
 
                 for (Mob mob : MiscUtil.getEntitiesWithinRange(this.position(), AUTOCAST_ENCHANT_RANGE, Mob.class, level())) {
@@ -911,5 +911,10 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
     public AABB getInflatedSelectionBox() {
         AABB aabb = this.getBoundingBox().inflate(0f, 0, 0f);
         return aabb.setMaxY(aabb.maxY + 0.5f);
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return getHealthBarYOffsetAboveHead(39.05f / 16f * 1.25f * getScale()); // hat top in model units / 16, renderer scale 1.25, bonus scale
     }
 }

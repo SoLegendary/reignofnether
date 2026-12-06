@@ -62,15 +62,15 @@ public class UnitItems {
             .descId("merchant_trident")
             .type(UnitItemType.UPGRADE)
             .icon(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/trident.png"))
-            .enchant(Enchantments.FLAMING_ARROWS, 1)
+            .enchant(Enchantments.PUNCH_ARROWS, 1)
             .enchant(Enchantments.MOB_LOOTING, 1),
-            le -> le instanceof HeadhunterUnit headhunterUnit && !headhunterUnit.hasFlameTrident());
+            le -> le instanceof HeadhunterUnit headhunterUnit && !headhunterUnit.hasKnockbackTrident());
 
     public static final UnitItem MERCHANT_SWORD = new MerchantEquipmentItem(UnitItemBuilder.of(Items.NETHERITE_SWORD)
             .descId("merchant_sword")
             .type(UnitItemType.UPGRADE)
             .icon(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/netherite_sword.png"))
-            .enchant(Enchantments.FIRE_ASPECT, 1),
+            .enchant(Enchantments.SWEEPING_EDGE, 1),
             le -> le instanceof BruteUnit bruteUnit && !bruteUnit.hasEnchantedNetheriteSword());
 
     public static final UnitItem MERCHANT_CHESTPLATE = new MerchantEquipmentItem(UnitItemBuilder.of(Items.NETHERITE_CHESTPLATE)
@@ -106,8 +106,9 @@ public class UnitItems {
             .type(UnitItemType.ACTIVE)
             .rarity(Rarity.EPIC)
             .noRandomDrop()
-            .cooldownTicks(60 * 20)
-            .manaCost(50)
+            .cooldownTicks(90 * 20)
+            .sharedCooldown()
+            .manaCost(75)
             .range(10)
             .doCastAnimation()
             .onUseGround(((unit, blockPos) -> {
@@ -161,7 +162,8 @@ public class UnitItems {
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.COMMON)
             .noRandomDrop()
-            .attribute(AttributeRegistrar.ATTACK_DAMAGE.get(), 0.30, MULTIPLY_BASE)
+            .attribute(AttributeRegistrar.ATTACK_DAMAGE.get(), 0.25, MULTIPLY_BASE)
+            .attribute(AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get(), 0.25, MULTIPLY_BASE)
             .build();
 
     public static final UnitItem KATANA = UnitItemBuilder.of(ItemRegistrar.KATANA.get())
@@ -224,7 +226,7 @@ public class UnitItems {
     public static final UnitItem BOOTS_OF_SWIFTNESS = UnitItemBuilder.of(ItemRegistrar.BOOTS_OF_SWIFTNESS.get())
             .descId("boots_of_swiftness")
             .type(UnitItemType.PASSIVE)
-            .rarity(Rarity.UNCOMMON)
+            .rarity(Rarity.RARE)
             .attribute(Attributes.MOVEMENT_SPEED, 0.04, ADDITION)
             .build();
 
@@ -232,6 +234,7 @@ public class UnitItems {
             .descId("frost_walker_boots")
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.RARE)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.02, ADDITION)
             .noRandomDrop()
             .build();
 
@@ -239,6 +242,7 @@ public class UnitItems {
             .descId("magma_walker_boots")
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.RARE)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.02, ADDITION)
             .noRandomDrop()
             .build();
 
@@ -539,6 +543,7 @@ public class UnitItems {
             .buyCost(150)
             .sellValue(75)
             .noRandomDrop()
+            .defaultStackCount(2)
             .showRangeCircle()
             .range(POCKET_PORTAL_RANGE)
             .suppressDefaultError()
@@ -759,7 +764,7 @@ public class UnitItems {
             .pointDesc("item.reignofnether.hungry_horror_armour.point1", (int) (HUNGRY_HORROR_ARMOUR_LIFESTEAL * 100))
             .build();
 
-    public static final float GOLDEN_PIGLIN_ATTACK_DAMAGE = 0.10f; // tooltip only
+    public static final float GOLDEN_PIGLIN_ATTACK_DAMAGE = 0.15f;
     public static final UnitItem GOLDEN_PIGLIN_ARMOUR = UnitItemBuilder.of(ItemRegistrar.GOLDEN_PIGLIN_ARMOUR.get())
             .descId("golden_piglin_armour")
             .type(UnitItemType.PASSIVE)

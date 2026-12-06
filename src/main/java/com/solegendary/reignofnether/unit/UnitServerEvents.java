@@ -2,14 +2,16 @@ package com.solegendary.reignofnether.unit;
 
 import com.mojang.datafixers.util.Pair;
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
+import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.SoulSiphonPassive;
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.ScorchingGaze;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WitheringMark;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.BuildingUtils;
-import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.building.buildings.monsters.SculkCatalyst;
 import com.solegendary.reignofnether.building.buildings.placements.GraveyardPlacement;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
@@ -46,6 +48,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -573,6 +576,13 @@ public class UnitServerEvents {
                 evt.getEntity().spawnAtLocation(itemStack);
         }
 
+        // enemies dying while rotting prolong the world of rot by their population
+        if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Unit unit &&
+                evt.getEntity().hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get())) {
+            int extendTicks = (unit.getCost().population * WorldOfRot.EXTEND_TICKS_PER_POP) + WorldOfRot.EXTEND_TICKS_BASE;
+            WorldEffectServerEvents.extendWorldOfRot(extendTicks);
+        }
+
         // for some reason, if we discard() creepers en masse via exploding them,
         // /rts-reset fails to run
         if (evt.getEntity() instanceof CreeperUnit creeperUnit &&
@@ -664,17 +674,21 @@ public class UnitServerEvents {
                 Resources resources;
                 int food = (int) (cost.food * bountyPercent);
                 int wood = (int) (cost.wood * bountyPercent);
-                int ore =  (int) (cost.ore * bountyPercent);
+                int ore = (int) (cost.ore * bountyPercent);
                 if (ItemServerEvents.ENABLED) {
                     CompoundTag etag = evt.getEntity().getPersistentData();
                     if (etag.contains("emeraldBounty")) {
                         resources = Resources.emeralds(killerName, etag.getInt("emeraldBounty"));
+                    } else if (unitKilled instanceof HeroUnit heroUnit) { // heroes are worth 0 normally
+                        int heroValue = HeroUnit.NEUTRAL_HERO_BOUNTY_VALUE_BASE + (HeroUnit.NEUTRAL_HERO_BOUNTY_VALUE_PER_LEVEL * heroUnit.getHeroLevel());
+                        resources = Resources.emeralds(killerName, (int) (heroValue * bountyPercent));
                     } else {
                         resources = Resources.emeralds(killerName, food + wood + ore);
                     }
                 } else {
                     resources = new Resources(killerName, food, wood, ore);
                 }
+
                 if (resources.getTotalValue() > 0) {
                     ResourcesClientboundPacket.showFloatingText(resources, evt.getEntity().getOnPos());
                     ResourcesServerEvents.addSubtractResources(resources);
@@ -740,6 +754,8 @@ public class UnitServerEvents {
     // animal hunting
     @SubscribeEvent
     public static void onDropItem(LivingDropsEvent evt) {
+        evt.getDrops().removeIf(drop -> Unit.isGarrisonHat(drop.getItem()));
+
         if (ResourceSources.isHuntableAnimal(evt.getEntity()) && !evt.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO) && evt.getSource()
             .getEntity() instanceof Unit unit && evt.getSource().getEntity() instanceof WorkerUnit && evt.getSource()
             .getEntity() instanceof Mob mob && mob.canPickUpLoot()) {
@@ -883,6 +899,9 @@ public class UnitServerEvents {
             return true;
         if (sourceEntity instanceof WraithUnit)
             return true;
+        // essence drain only; the witherborn's melee attacks keep their knockback
+        if (sourceEntity instanceof WitherbornUnit && evt.getSource().is(DamageTypes.INDIRECT_MAGIC))
+            return true;
         if (sourceEntity instanceof SlimeUnit slimeUnit && slimeUnit.isTiny())
             return true;
         if (directEntity instanceof Fireball && sourceEntity instanceof BlazeUnit)
@@ -964,7 +983,17 @@ public class UnitServerEvents {
         if (evt.getEntity().hasEffect(MobEffectRegistrar.INVINCIBLE.get())) {
             evt.setCanceled(true);
         }
+
+        if (!evt.isCanceled() && evt.getSource().getEntity() instanceof LivingEntity attacker &&
+                attacker != evt.getEntity() &&
+                attacker.hasEffect(MobEffectRegistrar.SOULFIRE_ASPECT.get()) &&
+                (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
+            evt.getEntity().addEffect(new MobEffectInstance(MobEffectRegistrar.SOULS_AFLAME.get(), SOULFIRE_ASPECT_TICKS, 0, false, false));
+            evt.getEntity().setSecondsOnFire(SOULFIRE_ASPECT_TICKS / 20);
+        }
     }
+
+    private static final int SOULFIRE_ASPECT_TICKS = 2 * 20;
 
     @SubscribeEvent
     public static void onEntityDamaged(LivingDamageEvent evt) {
@@ -983,7 +1012,7 @@ public class UnitServerEvents {
             evt.setAmount(evt.getAmount() / 2);
 
             if (evt.getEntity() instanceof CreeperUnit)
-                evt.setAmount(evt.getAmount() / 2);
+                evt.setAmount(evt.getAmount() / 3);
         }
 
         if (evt.getEntity() instanceof Unit && (
@@ -1017,7 +1046,7 @@ public class UnitServerEvents {
             if (evt.getEntity() instanceof CreeperUnit) {
                 evt.setCanceled(true);
             } else {
-                evt.setAmount(evt.getAmount() / 2);
+                evt.setAmount(LIGHTNING_DAMAGE); // after armour, so every strike deals exactly this
             }
         }
 
@@ -1036,11 +1065,6 @@ public class UnitServerEvents {
         MinecraftServer server = evt.getEntity().level().getServer();
         if (evt.getEntity().getAbsorptionAmount() > 0 && server != null)
             UnitSyncClientboundPacket.sendSyncStatsPacket(server.getPlayerList().getPlayers(), evt.getEntity());
-
-        if (evt.getSource().getEntity() instanceof HeadhunterUnit headhunterUnit &&
-                headhunterUnit.hasFlameTrident() &&
-                evt.getAmount() > 0)
-            evt.getEntity().setSecondsOnFire(4);
 
         if (evt.getSource().getEntity() instanceof LivingEntity le) {
             int breachLevel = le.getMainHandItem().getEnchantmentLevel(EnchantmentRegistrar.BREACHING.get());
@@ -1093,7 +1117,12 @@ public class UnitServerEvents {
                 RANDOM.nextFloat() < aUnit.getExplosiveChance() && evt.getAmount() > 0.1f) {
                 doExplosiveHit((LivingEntity) aUnit, evt.getEntity());
             }
-            if (evt.getSource().is(DamageTypes.MOB_ATTACK) || evt.getSource().is(DamageTypes.MOB_PROJECTILE)) {
+            if (evt.getSource().is(DamageTypes.MOB_ATTACK) ||
+                    evt.getSource().is(DamageTypes.MOB_PROJECTILE) ||
+                    evt.getSource().is(DamageTypes.TRIDENT) ||
+                    evt.getSource().is(DamageTypes.ARROW)) {
+                // before lifesteal is read, so the hit that triggers it also benefits
+                WitheringMark.applyFrenzy((LivingEntity) aUnit, evt.getEntity());
                 float lifeDmgPerc = aUnit.getLifeStealPercent();
                 if (lifeDmgPerc > 0) {
                     ((LivingEntity) aUnit).heal(evt.getAmount() * lifeDmgPerc);
@@ -1168,8 +1197,36 @@ public class UnitServerEvents {
         }
     }
 
+    private static final float LIGHTNING_DAMAGE = 4;
+    private static final int LIGHTNING_STRIKE_COOLDOWN_TICKS = 20;
+    private static final String LAST_LIGHTNING_STRIKE_TAG = "ron_last_lightning_strike_tick";
+    private static final int LIGHTNING_MAX_CHARGED_CREEPERS = 3;
+    private static final String CREEPERS_CHARGED_TAG = "ron_creepers_charged";
+
     @SubscribeEvent
     public static void onLightningStrike(EntityStruckByLightningEvent evt) {
+        // a bolt strikes everything in range again on each of its flashes (and several bolts may land together),
+        // so only let one strike through per mob per LIGHTNING_STRIKE_COOLDOWN_TICKS
+        Entity struck = evt.getEntity();
+        long now = struck.level().getGameTime();
+        if (struck.getPersistentData().contains(LAST_LIGHTNING_STRIKE_TAG) &&
+                now - struck.getPersistentData().getLong(LAST_LIGHTNING_STRIKE_TAG) < LIGHTNING_STRIKE_COOLDOWN_TICKS) {
+            evt.setCanceled(true);
+            return;
+        }
+
+        // each bolt can only charge a limited number of creepers
+        if (struck instanceof Creeper creeper && !creeper.isPowered()) {
+            CompoundTag boltData = evt.getLightning().getPersistentData();
+            int numCharged = boltData.getInt(CREEPERS_CHARGED_TAG);
+            if (numCharged >= LIGHTNING_MAX_CHARGED_CREEPERS) {
+                evt.setCanceled(true);
+                return;
+            }
+            boltData.putInt(CREEPERS_CHARGED_TAG, numCharged + 1);
+        }
+        struck.getPersistentData().putLong(LAST_LIGHTNING_STRIKE_TAG, now);
+
         if (evt.getEntity() instanceof CreeperUnit creeperUnit) {
             creeperUnit.setSecondsOnFire(0);
         }
@@ -1218,9 +1275,6 @@ public class UnitServerEvents {
             evt.getOldEffectInstance() == null) {
             EnchantmentUtil.updateEnchantLevels(evt.getEntity(), false);
         }
-        if (evt.getEntity() instanceof Unit unit && MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) && unit.uninterruptable()) {
-            evt.setCanceled(true);
-        }
         if (!evt.getEntity().level().isClientSide())
             UnitSyncMobEffectsClientboundPacket.addEffectClientside(evt.getEntity(), evt.getEffectInstance());
     }
@@ -1263,6 +1317,12 @@ public class UnitServerEvents {
             (evt.getEffectInstance().getEffect() == MobEffects.POISON ||
             evt.getEffectInstance().getEffect() == MobEffects.REGENERATION)) {
             evt.setResult(Event.Result.ALLOW);
+        }
+        // uninterruptable units ignore stun, freeze, etc.
+        if (evt.getEntity() instanceof Unit unit &&
+            MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) &&
+            unit.uninterruptable()) {
+            evt.setResult(Event.Result.DENY);
         }
     }
 

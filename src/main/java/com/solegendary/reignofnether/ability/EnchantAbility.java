@@ -6,7 +6,9 @@ import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import net.minecraft.client.resources.language.I18n;
@@ -74,6 +76,12 @@ public abstract class EnchantAbility extends Ability {
 
     public boolean hasSameEnchant(LivingEntity entity) {
         return entity.getItemBySlot(equipmentSlot).getAllEnchantments().containsKey(getEnchantment());
+    }
+
+    @Override
+    public boolean isHighlightedTarget(LivingEntity target) {
+        return UnitClientEvents.getPlayerToEntityRelationship(target) == Relationship.OWNED &&
+                isCorrectUnitAndEquipment(target) && !hasSameEnchant(target);
     }
 
     protected void doEnchant(LivingEntity entity) {

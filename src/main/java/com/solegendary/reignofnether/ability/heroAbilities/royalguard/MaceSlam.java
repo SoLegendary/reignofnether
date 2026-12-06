@@ -36,7 +36,9 @@ public class MaceSlam extends HeroAbility {
     public static final float KNOCKBACK = 0.5f;
 
     public MaceSlam() {
-        super(3, 60, UnitAction.MACE_SLAM, 20 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, 60, UnitAction.MACE_SLAM, 20 * ResourceCost.TICKS_PER_SECOND, RANGE, RADIUS, true);
+        this.showRadiusCircle = true;
+        this.showRangeCircle = false;
     }
 
     @Override
@@ -104,7 +106,7 @@ public class MaceSlam extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.mace_slam") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.mace_slam.stats", damage, cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.mace_slam.stats", damage, cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.mace_slam.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.mace_slam.tooltip2", stunDuration / 20))

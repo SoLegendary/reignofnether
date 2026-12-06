@@ -17,25 +17,25 @@ public class GenericUntargetedSpellGoal extends Goal {
 
     private final LivingEntity mob;
     private Ability ability; // used for syncing cooldown with clientside
-    private int channelTicks = 0; // how long have we spent trying to cast this spell
+    private int windupTicks = 0; // how long have we spent trying to cast this spell
     public boolean isCasting() { return isCasting; }
-    public final int channelTicksMax;
+    public final int windupTicksMax;
     private boolean isCasting = false;
 
-    private Runnable onStartChanneling = null;
+    private Runnable onStartWindup = null;
     private final Runnable onCast;
     private final UnitAnimationAction startAnimation;
     private final UnitAnimationAction stopAnimation;
     private final UnitAnimationAction castAnimation;
 
     public GenericUntargetedSpellGoal(LivingEntity mob,
-                                      int channelTime,
+                                      int windupTicks,
                                       Runnable onCast,
                                       UnitAnimationAction startAnimation,
                                       UnitAnimationAction stopAnimation,
                                       UnitAnimationAction castAnimation) {
         this.mob = mob;
-        this.channelTicksMax = channelTime;
+        this.windupTicksMax = windupTicks;
         this.onCast = onCast;
         this.startAnimation = startAnimation;
         this.stopAnimation = stopAnimation;
@@ -43,29 +43,29 @@ public class GenericUntargetedSpellGoal extends Goal {
     }
 
     public GenericUntargetedSpellGoal(LivingEntity mob,
-                                      int channelTime,
+                                      int windupTicks,
                                       Runnable onCast,
                                       UnitAnimationAction startAnimation,
                                       UnitAnimationAction stopAnimation) {
-        this(mob, channelTime, onCast, startAnimation, stopAnimation, null);
+        this(mob, windupTicks, onCast, startAnimation, stopAnimation, null);
     }
 
     public void setAbility(Ability ability) {
         this.ability = ability;
     }
 
-    public void setOnStartChanneling(Runnable onStartChanneling) {
-        this.onStartChanneling = onStartChanneling;
+    public void setOnStartWindup(Runnable onStartWindup) {
+        this.onStartWindup = onStartWindup;
     }
 
     @Override
     public void tick() {
         if (isCasting) {
-            channelTicks += 1;
-            if (channelTicks == 1 && onStartChanneling != null) {
-                onStartChanneling.run();
+            windupTicks += 1;
+            if (windupTicks == 1 && onStartWindup != null) {
+                onStartWindup.run();
             }
-            if (channelTicks >= channelTicksMax) {
+            if (windupTicks >= windupTicksMax) {
                 if (!this.mob.level().isClientSide() && castAnimation != null) {
                     UnitAnimationClientboundPacket.sendBasicPacket(castAnimation, this.mob);
                 }
@@ -75,14 +75,14 @@ public class GenericUntargetedSpellGoal extends Goal {
                     if (!this.mob.level().isClientSide()) {
                         AbilityClientboundPacket.sendSetCooldownPacket(this.mob.getId(), this.ability.action, this.ability.cooldownMax);
                         if (mob instanceof HeroUnit heroUnit && this.ability instanceof HeroAbility heroAbility) {
-                            heroUnit.setMana(heroUnit.getMana() - heroAbility.manaCost);
+                            heroUnit.setMana(heroUnit.getMana() - heroAbility.getManaCost(heroUnit));
                         }
                     }
                     else if (mob instanceof Unit unit) {
                         this.ability.setToMaxCooldown(unit);
                     }
                 }
-                this.channelTicks = 0;
+                this.windupTicks = 0;
                 this.isCasting = false;
             }
         }
@@ -102,7 +102,7 @@ public class GenericUntargetedSpellGoal extends Goal {
 
     @Override
     public void stop() {
-        this.channelTicks = 0;
+        this.windupTicks = 0;
         this.isCasting = false;
         if (!this.mob.level().isClientSide() && stopAnimation != null)
             UnitAnimationClientboundPacket.sendBasicPacket(stopAnimation, this.mob);

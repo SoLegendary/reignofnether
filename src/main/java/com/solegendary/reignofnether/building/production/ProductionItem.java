@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.building.production;
 
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.*;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
@@ -189,10 +190,13 @@ public abstract class ProductionItem {
                     active.ticksLeft -= 10;
             }
             else {
+                // enemies of an active World of Rot produce slower (checked on both sides so the client's progress matches)
+                float speedMult = WorldOfRot.isEnemyOfWorldOfRot(placement.getLevel().isClientSide(), placement.ownerName) ?
+                        WorldOfRot.BUILDING_PRODUCTION_SPEED_MULT : 1f;
                 if (placement.getLevel().isClientSide())
-                    active.ticksLeft -= (RtsDebugClientEvents.getCappedTPS() / 20D);
+                    active.ticksLeft -= (RtsDebugClientEvents.getCappedTPS() / 20D) * speedMult;
                 else
-                    active.ticksLeft -= 1;
+                    active.ticksLeft -= speedMult;
             }
 
             if (active.ticksLeft < 0)

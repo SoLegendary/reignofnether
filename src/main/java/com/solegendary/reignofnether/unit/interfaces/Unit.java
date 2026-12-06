@@ -4,11 +4,13 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.heroAbilities.enchanter.ProtectiveEnchantment;
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.ScorchingGaze;
+import com.solegendary.reignofnether.ability.heroAbilities.witherborn.WorldOfRot;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.blocks.BlockServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
+import com.solegendary.reignofnether.building.buildings.monsters.DarkWatchtower;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.debug.RtsDebugClientEvents;
@@ -21,7 +23,6 @@ import com.solegendary.reignofnether.hud.effecticons.MobEffectIcon;
 import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.items.UnitInventory;
 import com.solegendary.reignofnether.items.UnitItem;
-import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.items.unititems.EdibleFoodItem;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
@@ -72,6 +73,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -86,7 +88,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.w3c.dom.Attr;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -250,6 +251,10 @@ public interface Unit {
     default double getDamageTakenIncrease() {
         MobEffectInstance mei = ((LivingEntity) this).getEffect(MobEffectRegistrar.DAMAGE_TAKEN_INCREASE.get());
         double value = mei == null ? 0 : (mei.getAmplifier() + 1) * 0.05d;
+        MobEffectInstance mei2 = ((LivingEntity) this).getEffect(MobEffectRegistrar.WORLD_OF_ROT.get());
+        if (mei2 != null && mei2.getDuration() > 0) {
+            value += WorldOfRot.DAMAGE_TAKEN_INCREASE;
+        }
         return Math.round(value / 0.05d) * 0.05d;
     }
 
@@ -421,6 +426,9 @@ public interface Unit {
                 }
             }
         }
+
+        if (!unitMob.level().isClientSide() && unitMob.tickCount % 10 == 0)
+            updateGarrisonHat(unit);
 
         if (unitMob.tickCount % 20 == 0) {
             if (unit.hasEffectWithDuration(MobEffectRegistrar.ANGRY.get())) {
@@ -707,6 +715,36 @@ public interface Unit {
         return SunlightEffect.NONE;
     }
 
+    String GARRISON_HAT_TAG = "reignofnether_garrison_hat";
+
+    static boolean isGarrisonHat(ItemStack stack) {
+        return stack.is(Items.LEATHER_HELMET) && stack.hasTag() && stack.getTag().getBoolean(GARRISON_HAT_TAG);
+    }
+
+    // units that would burn in sunlight wear a temporary hat while garrisoned in a Dark Watchtower
+    static void updateGarrisonHat(Unit unit) {
+        Mob mob = (Mob) unit;
+        ItemStack head = mob.getItemBySlot(EquipmentSlot.HEAD);
+        BuildingPlacement garrison = unit.getGarrison();
+        boolean inDarkWatchtower = garrison != null && garrison.getBuilding() instanceof DarkWatchtower;
+
+        if (inDarkWatchtower) {
+            if (head.isEmpty() && unit.getSunlightEffect() == SunlightEffect.FIRE) {
+                ItemStack hat = new ItemStack(Items.LEATHER_HELMET);
+                hat.getOrCreateTag().putBoolean(GARRISON_HAT_TAG, true);
+                hat.getOrCreateTag().putInt("HideFlags", 2); // hide attribute modifiers
+                UUID uuid = UUID.nameUUIDFromBytes(GARRISON_HAT_TAG.getBytes());
+                hat.addAttributeModifier(Attributes.ARMOR,
+                        new AttributeModifier(uuid, GARRISON_HAT_TAG, 0, AttributeModifier.Operation.ADDITION), EquipmentSlot.HEAD);
+                hat.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
+                        new AttributeModifier(uuid, GARRISON_HAT_TAG, 0, AttributeModifier.Operation.ADDITION), EquipmentSlot.HEAD);
+                mob.setItemSlot(EquipmentSlot.HEAD, hat);
+            }
+        } else if (isGarrisonHat(head)) {
+            mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        }
+    }
+
     static boolean hasAnchor(Unit unit) {
         return unit.getAnchor() != null && !unit.getAnchor().equals(new BlockPos(0,0,0));
     }
@@ -804,6 +842,13 @@ public interface Unit {
         return 1.0f;
     }
 
+    // navigation moves at roughly the square of the modifier passed to it, so slowed units pass the square root
+    // to actually move at getSpeedModifier() of their base speed
+    default float getNavSpeedModifier() {
+        float speedMod = getSpeedModifier();
+        return speedMod < 1.0f ? (float) Math.sqrt(speedMod) : speedMod;
+    }
+
     static Ability getAbility(Unit unit, UnitAction abilityAction) {
         for (Ability ability : unit.getAbilities().get())
             if (ability.action.equals(abilityAction))
@@ -812,6 +857,8 @@ public interface Unit {
     }
 
     default boolean isIdle() {
+        if (isChanneling())
+            return false;
         boolean idleAttacker = true;
         if (this instanceof AttackerUnit attackerUnit) {
             idleAttacker = attackerUnit.getAttackMoveTarget() == null &&
@@ -995,6 +1042,16 @@ public interface Unit {
         return ((Entity) this).getBoundingBox();
     }
 
+    default float getHealthBarYOffset() {
+        return 0f;
+    }
+
+    // places the health bar slightly above the top of the head, given in blocks above the feet (model units / 16 * model scale)
+    // the bar is normally drawn 0.6 above the hitbox (see HealthBarClientEvents), plus 0.4 clearance above the head
+    default float getHealthBarYOffsetAboveHead(float headTopBlocks) {
+        return headTopBlocks + 0.4f - 0.6f - ((LivingEntity) this).getBbHeight();
+    }
+
     default boolean hasEffectWithDuration(MobEffect mobEffect) {
         MobEffectInstance mei = ((LivingEntity) this).getEffect(mobEffect);
         return mei != null && mei.getDuration() > 0;
@@ -1030,10 +1087,16 @@ public interface Unit {
         return getMoveGoal() instanceof FlyingMoveToTargetGoal;
     }
 
+    // true while the unit is locked into a channeled spell (eg. Blizzard, Essence Drain) until it expires or is cancelled
+    // while channeling, a unit is never idle, doesn't retaliate or look for new targets and ignores all commands except stop
+    default boolean isChanneling() {
+        return false;
+    }
+
     // if true, will ignore all commands except for stop (S)
     // used for things like channeling blizzard on the wraith to prevent accidental cancels
     default boolean ignoreNonStopCommands() {
-        return false;
+        return isChanneling();
     }
 
     default void aggroToEnemyIfIdle(Unit aggroTarget) {

@@ -109,7 +109,7 @@ public class ProtectiveEnchantment extends AbstractEnchantment {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.protective_enchantment.stats", cooldownMax / 20, manaCost)),
+                fcsIcons(I18n.get("abilities.reignofnether.protective_enchantment.stats", cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip2", MAX_ABSORB_HP_PER_FORTIFYING_LEVEL)),
