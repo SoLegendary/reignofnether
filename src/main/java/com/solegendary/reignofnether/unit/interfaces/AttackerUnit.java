@@ -332,7 +332,6 @@ public interface AttackerUnit {
                 if (lastDSEntity instanceof Unit unitDS &&
                     (unitDS.isFlyingUnit() ||
                         GarrisonableBuildingAddon.getGarrison(unitDS) != null ||
-                        unitDS instanceof PhantomSummon ||
                         unitDS instanceof Vex) &&
                     attackerUnit.getAttackGoal() instanceof AbstractMeleeAttackUnitGoal) {
                     isMeleeAttackedByFlyingOrGarrisoned = true;
@@ -345,6 +344,7 @@ public interface AttackerUnit {
                 if (!beyondMaxRetaliateRange &&
                     !isMeleeAttackedByFlyingOrGarrisoned &&
                     lastDSEntity instanceof LivingEntity &&
+                    !(lastDSEntity instanceof PhantomSummon) && // can only be targeted directly
                     !attackerUnit.isBelowMinAttackRange(lastDSEntity) &&
                     !(lastDSEntity instanceof Player player && player.isCreative()) &&
                     (rs == Relationship.NEUTRAL || rs == Relationship.HOSTILE)) {

@@ -635,7 +635,7 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
             return;
         MaceSlam maceSlam = getMaceSlam();
         if (maceSlam != null && maceSlam.getRank(this) > 0) {
-            level().explode(this, null, null, blockPos.getCenter().x, blockPos.getCenter().y, blockPos.getCenter().z,
+            level().explode(null, null, null, blockPos.getCenter().x, blockPos.getCenter().y, blockPos.getCenter().z,
                     2.0f, false, Level.ExplosionInteraction.NONE);
 
             for (int x = (int) (blockPos.getX() - MaceSlam.RADIUS); x <= blockPos.getX() + MaceSlam.RADIUS; x++) {
@@ -661,14 +661,15 @@ public class RoyalGuardUnit extends Vindicator implements AttackerUnit, HeroUnit
                 }
             }
             for (BuildingPlacement building : buildings) {
-                building.damage(maceSlam.damage);
+                if (!MiscUtil.isAlliedOrOwned(level(), getOwnerName(), building.ownerName))
+                    building.damage(maceSlam.damage);
             }
 
             for (LivingEntity hitEntity : MiscUtil.getEntitiesWithinRange(Vec3.atCenterOf(blockPos.above()), MaceSlam.RADIUS, LivingEntity.class, level())) {
+                if (hitEntity instanceof Unit unit && MiscUtil.isAlliedOrOwned(level(), getOwnerName(), unit.getOwnerName()))
+                    continue;
+
                 if (hitEntity instanceof Unit unit && !unit.uninterruptable()) {
-                    var relationShip = UnitServerEvents.getUnitToEntityRelationship(unit, this);
-                    if (relationShip.equals(Relationship.OWNED)) continue;
-                    if (relationShip.equals(Relationship.FRIENDLY)) continue;
                     Unit.fullResetBehaviours(unit);
                     hitEntity.addEffect(new MobEffectInstance(MobEffectRegistrar.STUN.get(), maceSlam.stunDuration));
                 } else {

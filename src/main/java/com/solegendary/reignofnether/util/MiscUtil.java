@@ -372,6 +372,7 @@ public class MiscUtil {
                 preferred,
                 entity -> attackTargetPenalty(entity, isMelee),
                 entity -> entity.getId() != unitMob.getId() &&
+                        !(entity instanceof PhantomSummon) && // can only be targeted directly
                         !(entity instanceof Player player && (player.isCreative() || player.isSpectator())) &&
                         !(isMelee && entity instanceof Unit unit && unit.isFlyingUnit()) &&
                         !(isNeutral && entity instanceof Unit scout && scout.isScout()) &&
@@ -395,7 +396,7 @@ public class MiscUtil {
     }
 
     private static double attackTargetPenalty(LivingEntity entity, boolean isMelee) {
-        return entity instanceof PhantomSummon || (entity instanceof Unit unit && unit.isScout()) ||
+        return (entity instanceof Unit unit && unit.isScout()) ||
                 (isMelee && entity instanceof Unit unit1 && unit1.isFlyingUnit()) || entity instanceof BeeUnit ||
                 entity.hasEffect(MobEffectRegistrar.PARTIALLY_POSSESSED.get()) ? 100 : 0;
     }
