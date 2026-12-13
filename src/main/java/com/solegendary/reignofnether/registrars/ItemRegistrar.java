@@ -96,6 +96,22 @@ public class ItemRegistrar {
             ITEMS.register("iron_golem_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.IRON_GOLEM_UNIT,
                     0x101010, 0x757D78, new Item.Properties()));
 
+    public static final RegistryObject<ForgeSpawnEggItem> GOLEM_SMITH_UNIT_SPAWN_EGG =
+            ITEMS.register("golem_smith_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.GOLEM_SMITH_UNIT,
+                    0x795548, 0xB0B0B0, new Item.Properties()));
+
+    public static final RegistryObject<ForgeSpawnEggItem> COBBLE_GOLEM_UNIT_SPAWN_EGG =
+            ITEMS.register("cobble_golem_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.COBBLE_GOLEM_UNIT,
+                    0x7A7A7A, 0x575757, new Item.Properties()));
+
+    public static final RegistryObject<ForgeSpawnEggItem> PLANK_GOLEM_UNIT_SPAWN_EGG =
+            ITEMS.register("plank_golem_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.PLANK_GOLEM_UNIT,
+                    0xB58950, 0x6B4423, new Item.Properties()));
+
+    public static final RegistryObject<ForgeSpawnEggItem> COBBLE_COLOSSUS_UNIT_SPAWN_EGG =
+            ITEMS.register("cobble_colossus_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.COBBLE_COLOSSUS_UNIT,
+                    0x7A7A7A, 0x3D3D3D, new Item.Properties()));
+
     public static final RegistryObject<ForgeSpawnEggItem> WITCH_UNIT_SPAWN_EGG =
             ITEMS.register("witch_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.WITCH_UNIT,
                     0x330000, 0x3A732D, new Item.Properties()));

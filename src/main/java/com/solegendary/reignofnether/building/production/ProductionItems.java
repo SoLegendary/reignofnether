@@ -37,6 +37,11 @@ public class ProductionItems {
     public static final VindicatorProd VINDICATOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "vindicator"), new VindicatorProd());
     public static final PillagerProd PILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "pillager"), new PillagerProd());
     public static final IronGolemProd IRON_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem"), new IronGolemProd());
+    public static final GolemSmithProd GOLEM_SMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith"), new GolemSmithProd());
+    public static final GolemSmithReviveProd GOLEM_SMITH_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith_revive"), new GolemSmithReviveProd());
+    public static final CobbleGolemProd COBBLE_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem"), new CobbleGolemProd());
+    public static final PlankGolemProd PLANK_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem"), new PlankGolemProd());
+    public static final CobbleColossusProd COBBLE_COLOSSUS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus"), new CobbleColossusProd());
     public static final WitchProd WITCH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch"), new WitchProd());
     public static final EvokerProd EVOKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker"), new EvokerProd());
     public static final WindcallerProd WINDCALLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "windcaller"), new WindcallerProd());
@@ -159,6 +164,11 @@ public class ProductionItems {
         VINDICATOR,
         PILLAGER,
         IRON_GOLEM,
+        GOLEM_SMITH,
+        GOLEM_SMITH_REVIVE,
+        COBBLE_GOLEM,
+        PLANK_GOLEM,
+        COBBLE_COLOSSUS,
         WITCH,
         EVOKER,
         WINDCALLER,

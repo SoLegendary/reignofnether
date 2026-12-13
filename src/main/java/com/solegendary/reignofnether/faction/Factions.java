@@ -96,12 +96,16 @@ public class Factions {
 		registerEntity(VILLAGERS, EntityRegistrar.VINDICATOR_UNIT.get(), ProductionItems.VINDICATOR);
 		registerEntity(VILLAGERS, EntityRegistrar.PILLAGER_UNIT.get(), ProductionItems.PILLAGER);
 		registerEntity(VILLAGERS, EntityRegistrar.IRON_GOLEM_UNIT.get(), ProductionItems.IRON_GOLEM);
+		registerEntity(VILLAGERS, EntityRegistrar.COBBLE_GOLEM_UNIT.get(), ProductionItems.COBBLE_GOLEM);
+		registerEntity(VILLAGERS, EntityRegistrar.PLANK_GOLEM_UNIT.get(), ProductionItems.PLANK_GOLEM);
+		registerEntity(VILLAGERS, EntityRegistrar.COBBLE_COLOSSUS_UNIT.get(), ProductionItems.COBBLE_COLOSSUS);
 		registerEntity(VILLAGERS, EntityRegistrar.WITCH_UNIT.get(), ProductionItems.WITCH);
 		registerEntity(VILLAGERS, EntityRegistrar.EVOKER_UNIT.get(), ProductionItems.EVOKER);
 		registerEntity(VILLAGERS, EntityRegistrar.WINDCALLER_UNIT.get(), ProductionItems.WINDCALLER);
 		registerEntity(VILLAGERS, EntityRegistrar.RAVAGER_UNIT.get(), ProductionItems.RAVAGER);
 		registerEntity(VILLAGERS, EntityRegistrar.ROYAL_GUARD_UNIT.get(), ProductionItems.ROYAL_GUARD);
 		registerEntity(VILLAGERS, EntityRegistrar.ENCHANTER_UNIT.get(), ProductionItems.ENCHANTER);
+		registerEntity(VILLAGERS, EntityRegistrar.GOLEM_SMITH_UNIT.get(), ProductionItems.GOLEM_SMITH);
 		
 		// Monsters
 		registerWorkerEntity(MONSTERS, EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ProductionItems.ZOMBIE_VILLAGER);

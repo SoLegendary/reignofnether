@@ -87,6 +87,11 @@ public class Blacksmith extends ProductionBuilding implements RangeIndicatorAddo
         this.productions.add(ProductionItems.IRON_GOLEM, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.RESEARCH_GOLEM_SMITHING, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_SUPERIOR_BLACKSMITH, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.COBBLE_GOLEM, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.PLANK_GOLEM, Keybindings.abilitySlot7);
+        this.productions.add(ProductionItems.COBBLE_COLOSSUS, Keybindings.abilitySlot8);
+        this.productions.add(ProductionItems.GOLEM_SMITH, Keybindings.abilitySlot9);
+        this.productions.add(ProductionItems.GOLEM_SMITH_REVIVE, Keybindings.abilitySlot9);
 
         setActiveAddon(RangeIndicatorAddon.class, this, true);
     }

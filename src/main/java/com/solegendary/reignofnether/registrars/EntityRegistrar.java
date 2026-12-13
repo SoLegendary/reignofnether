@@ -181,6 +181,30 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem_unit").toString()));
 
+    public static final RegistryObject<EntityType<GolemSmithUnit>> GOLEM_SMITH_UNIT = ENTITIES.register("golem_smith_unit",
+            () -> EntityType.Builder.of(GolemSmithUnit::new, MobCategory.CREATURE)
+                    .sized(HERO_WIDTH, HERO_HEIGHT)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith_unit").toString()));
+
+    public static final RegistryObject<EntityType<CobbleGolemUnit>> COBBLE_GOLEM_UNIT = ENTITIES.register("cobble_golem_unit",
+            () -> EntityType.Builder.of(CobbleGolemUnit::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.9f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_unit").toString()));
+
+    public static final RegistryObject<EntityType<PlankGolemUnit>> PLANK_GOLEM_UNIT = ENTITIES.register("plank_golem_unit",
+            () -> EntityType.Builder.of(PlankGolemUnit::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.9f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_unit").toString()));
+
+    public static final RegistryObject<EntityType<CobbleColossusUnit>> COBBLE_COLOSSUS_UNIT = ENTITIES.register("cobble_colossus_unit",
+            () -> EntityType.Builder.of(CobbleColossusUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.IRON_GOLEM.getWidth(), EntityType.IRON_GOLEM.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_unit").toString()));
+
     public static final RegistryObject<EntityType<WitchUnit>> WITCH_UNIT = ENTITIES.register("witch_unit",
             () -> EntityType.Builder.of(WitchUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.WITCH.getWidth(), EntityType.WITCH.getHeight())
@@ -500,6 +524,10 @@ public class EntityRegistrar {
             case PillagerProd.itemName -> EntityRegistrar.PILLAGER_UNIT.get();
             case WindcallerProd.itemName -> EntityRegistrar.WINDCALLER_UNIT.get();
             case IronGolemProd.itemName -> EntityRegistrar.IRON_GOLEM_UNIT.get();
+            case GolemSmithProd.itemName -> EntityRegistrar.GOLEM_SMITH_UNIT.get();
+            case CobbleGolemProd.itemName -> EntityRegistrar.COBBLE_GOLEM_UNIT.get();
+            case PlankGolemProd.itemName -> EntityRegistrar.PLANK_GOLEM_UNIT.get();
+            case CobbleColossusProd.itemName -> EntityRegistrar.COBBLE_COLOSSUS_UNIT.get();
             case WitchProd.itemName -> EntityRegistrar.WITCH_UNIT.get();
             case EvokerProd.itemName -> EntityRegistrar.EVOKER_UNIT.get();
             case SlimeProd.itemName -> EntityRegistrar.SLIME_UNIT.get();

@@ -375,6 +375,119 @@
             "attenuation_distance": 256,
             "stream": true
         }]
+    },
+    "golemsmith_idle": {
+        "subtitle": "sounds.reignofnether.golemsmith_idle",
+        "sounds": [
+            { "name": "reignofnether:golemsmith_idle_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_idle_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_idle_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_idle_04", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_idle_05", "attenuation_distance": 256 }
+        ]
+    },
+    "golemsmith_hurt": {
+        "subtitle": "sounds.reignofnether.golemsmith_hurt",
+        "sounds": [
+            { "name": "reignofnether:golemsmith_hurt_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_hurt_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_hurt_03", "attenuation_distance": 256 }
+        ]
+    },
+    "golemsmith_death": {
+        "subtitle": "sounds.reignofnether.golemsmith_death",
+        "sounds": [
+            { "name": "reignofnether:golemsmith_death_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_death_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:golemsmith_death_03", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_colossus_idle": {
+        "subtitle": "sounds.reignofnether.cobble_colossus_idle",
+        "sounds": [
+            { "name": "reignofnether:cobble_colossus_idle_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_idle_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_idle_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_idle_04", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_colossus_hurt": {
+        "subtitle": "sounds.reignofnether.cobble_colossus_hurt",
+        "sounds": [
+            { "name": "reignofnether:cobble_colossus_hurt_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_hurt_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_hurt_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_hurt_04", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_colossus_death": {
+        "subtitle": "sounds.reignofnether.cobble_colossus_death",
+        "sounds": [
+            { "name": "reignofnether:cobble_colossus_death_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_death_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_colossus_death_03", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_colossus_attack": {
+        "subtitle": "sounds.reignofnether.cobble_colossus_attack",
+        "sounds": [
+            { "name": "reignofnether:cobble_colossus_attack_01", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_golem_idle": {
+        "subtitle": "sounds.reignofnether.cobble_golem_idle",
+        "sounds": [
+            { "name": "reignofnether:cobble_golem_idle_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_idle_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_idle_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_idle_04", "attenuation_distance": 256 }
+        ]
+    },
+    "cobble_golem_hurt": {
+        "subtitle": "sounds.reignofnether.cobble_golem_hurt",
+        "sounds": [
+            { "name": "reignofnether:cobble_golem_hurt_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_hurt_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_hurt_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_hurt_04", "attenuation_distance": 256 }
+        ]
+    },
+    "plank_golem_idle": {
+        "subtitle": "sounds.reignofnether.plank_golem_idle",
+        "sounds": [
+            { "name": "reignofnether:plank_golem_idle_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_idle_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_idle_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_idle_04", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_idle_05", "attenuation_distance": 256 }
+        ]
+    },
+    "plank_golem_hurt": {
+        "subtitle": "sounds.reignofnether.plank_golem_hurt",
+        "sounds": [
+            { "name": "reignofnether:plank_golem_hurt_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_hurt_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_hurt_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_hurt_04", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_hurt_05", "attenuation_distance": 256 }
+        ]
+    },
+    "plank_golem_death": {
+        "subtitle": "sounds.reignofnether.plank_golem_death",
+        "sounds": [
+            { "name": "reignofnether:plank_golem_death_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_death_02", "attenuation_distance": 256 }
+        ]
+    },
+    "plank_golem_attack": {
+        "subtitle": "sounds.reignofnether.plank_golem_attack",
+        "sounds": [
+            { "name": "reignofnether:plank_golem_attack_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_attack_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_attack_03", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_attack_04", "attenuation_distance": 256 },
+            { "name": "reignofnether:plank_golem_attack_05", "attenuation_distance": 256 }
+        ]
     }
 }
 

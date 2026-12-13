@@ -34,6 +34,11 @@ public class ResourceCosts {
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
     public static final ResourceCost IRON_GOLEM = new ResourceCost(ID, "IRON_GOLEM");
+    // placeholder costs, not yet baked from a config entry
+    public static final ResourceCost GOLEM_SMITH = new ResourceCost(ID, "GOLEM_SMITH");
+    public static final ResourceCost COBBLE_GOLEM = new ResourceCost(ID, "COBBLE_GOLEM");
+    public static final ResourceCost PLANK_GOLEM = new ResourceCost(ID, "PLANK_GOLEM");
+    public static final ResourceCost COBBLE_COLOSSUS = new ResourceCost(ID, "COBBLE_COLOSSUS");
     public static final ResourceCost PILLAGER = new ResourceCost(ID, "PILLAGER");
     public static final ResourceCost WINDCALLER = new ResourceCost(ID, "WINDCALLER");
     public static final ResourceCost VINDICATOR = new ResourceCost(ID, "VINDICATOR");

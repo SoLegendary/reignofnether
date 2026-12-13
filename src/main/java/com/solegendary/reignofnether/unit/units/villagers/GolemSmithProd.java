@@ -1,0 +1,73 @@
+package com.solegendary.reignofnether.unit.units.villagers;
+
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
+import com.solegendary.reignofnether.building.production.HeroProductionItem;
+import com.solegendary.reignofnether.building.production.IUnitProductionItem;
+import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
+import com.solegendary.reignofnether.keybinds.Keybinding;
+import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.resources.ResourceCost;
+import com.solegendary.reignofnether.resources.ResourceCosts;
+import com.solegendary.reignofnether.building.production.StartProductionButton;
+import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class GolemSmithProd extends HeroProductionItem implements IUnitProductionItem {
+
+    public final static String itemName = "Golem Smith";
+    public final static ResourceCost cost = ResourceCosts.GOLEM_SMITH;
+
+    public GolemSmithProd() {
+        super(cost, itemName, ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/golem_smith.png"));
+        this.onComplete = (Level level, ProductionPlacement placement) -> {
+            if (!level.isClientSide())
+                placement.produceUnit((ServerLevel) level, EntityRegistrar.GOLEM_SMITH_UNIT.get(), placement.ownerName, true);
+        };
+    }
+
+    @Override
+    protected EntityType<? extends HeroUnit> getHeroEntityType() {
+        return EntityRegistrar.GOLEM_SMITH_UNIT.get();
+    }
+
+    public UnitSpawnButton getPlaceButton() {
+        return new UnitSpawnButton(
+                itemName,
+                iconRl,
+                List.of(
+                        Component.translatable("entity.reignofnether.golem_smith_unit").append(Component.literal(" (")).append(Component.translatable("hud.units.reignofnether.hero")).append(Component.literal(")")).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
+                        FormattedCharSequence.EMPTY,
+                        Component.translatable("entity.reignofnether.golem_smith_unit.tooltip1").getVisualOrderText(),
+                        Component.translatable("entity.reignofnether.golem_smith_unit.tooltip2").getVisualOrderText()
+                )
+        );
+    }
+
+    public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
+        ArrayList<FormattedCharSequence> tooltips = new ArrayList<>(List.of(
+                Component.translatable("entity.reignofnether.golem_smith_unit").append(Component.literal(" (")).append(Component.translatable("hud.units.reignofnether.hero")).append(Component.literal(")")).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
+                ResourceCosts.getFormattedCost(cost),
+                ResourceCosts.getFormattedPopAndTime(cost),
+                FormattedCharSequence.EMPTY,
+                Component.translatable("entity.reignofnether.golem_smith_unit.tooltip1").getVisualOrderText(),
+                Component.translatable("entity.reignofnether.golem_smith_unit.tooltip2").getVisualOrderText()
+        ));
+        tooltips.addAll(getAdditionalHeroTooltips());
+
+        return super.getStartButton(
+            prodBuilding,
+            hotkey,
+            tooltips
+        );
+    }
+}

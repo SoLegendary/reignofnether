@@ -11,10 +11,7 @@ import com.solegendary.reignofnether.unit.units.monsters.NecromancerUnit;
 import com.solegendary.reignofnether.unit.units.monsters.WretchedWraithUnit;
 import com.solegendary.reignofnether.unit.units.neutral.PolarBearUnit;
 import com.solegendary.reignofnether.unit.units.piglins.*;
-import com.solegendary.reignofnether.unit.units.villagers.EnchanterUnit;
-import com.solegendary.reignofnether.unit.units.villagers.RoyalGuardUnit;
-import com.solegendary.reignofnether.unit.units.villagers.ScoutCatProd;
-import com.solegendary.reignofnether.unit.units.villagers.ScoutCatUnit;
+import com.solegendary.reignofnether.unit.units.villagers.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.*;
@@ -160,6 +157,22 @@ public class PortraitRendererModifiers {
         } else if (entity instanceof TotemOfCasting) {
             yOffset = -6;
             scale = -7;
+        }
+        else if (entity instanceof CobbleColossusUnit) {
+            yOffset = -36;
+            scale = -82;
+        }
+        else if (entity instanceof CobbleGolemUnit) {
+            yOffset = 0;
+            scale = 0;
+        }
+        else if (entity instanceof PlankGolemUnit) {
+            yOffset = 9;
+            scale = 0;
+        }
+        else if (entity instanceof GolemSmithUnit) {
+            yOffset = 0;
+            scale = -8;
         }
 
         return new Pair<>(yOffset, scale);

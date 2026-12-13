@@ -261,7 +261,6 @@ public class SoundClientEvents {
         SOUND_MAP.put(SoundAction.WINDCALLER_LIFT, SoundRegistrar.WINDCALLER_LIFT.get());
         SOUND_MAP.put(SoundAction.WINDCALLER_YELL, SoundRegistrar.WINDCALLER_YELL.get());
         SOUND_MAP.put(SoundAction.WINDCALLER_WIND_ATTACK, SoundRegistrar.WINDCALLER_WIND_ATTACK.get());
-        SOUND_MAP.put(SoundAction.WITHERBORN_IDLE, SoundRegistrar.WITHERBORN_IDLE.get());
         SOUND_MAP.put(SoundAction.WITHERBORN_ATTACK, SoundRegistrar.WITHERBORN_ATTACK.get());
         SOUND_MAP.put(SoundAction.WITHERBORN_WITHERING_MARK, SoundRegistrar.WITHERBORN_WITHERING_MARK.get());
         SOUND_MAP.put(SoundAction.WITHERBORN_SINGING, SoundRegistrar.WITHERBORN_SINGING.get());
@@ -285,5 +284,7 @@ public class SoundClientEvents {
         SOUND_MAP.put(SoundAction.TELEPORT, SoundEvents.ENDERMAN_TELEPORT);
         SOUND_MAP.put(SoundAction.THROW_PEARL, SoundEvents.ENDER_PEARL_THROW);
         SOUND_MAP.put(SoundAction.THROW_EGG, SoundEvents.EGG_THROW);
+        SOUND_MAP.put(SoundAction.COBBLE_COLOSSUS_ATTACK, SoundRegistrar.COBBLE_COLOSSUS_ATTACK.get());
+        SOUND_MAP.put(SoundAction.PLANK_GOLEM_ATTACK, SoundRegistrar.PLANK_GOLEM_ATTACK.get());
     }
 }

@@ -73,6 +73,18 @@ minecraft {
             }
         }
 
+        clientMain {
+            parent runs.client
+            property 'devauth.enabled', 'true'
+            property 'devauth.account', 'main'
+        }
+
+        clientAlt {
+            parent runs.client
+            property 'devauth.enabled', 'true'
+            property 'devauth.account', 'alt'
+        }
+
         server {
             workingDirectory project.file('run')
 

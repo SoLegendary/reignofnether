@@ -129,6 +129,10 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.IRON_GOLEM_UNIT.get(), IronGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.GOLEM_SMITH_UNIT.get(), GolemSmithRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.COBBLE_GOLEM_UNIT.get(), CobbleGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.PLANK_GOLEM_UNIT.get(), PlankGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.COBBLE_COLOSSUS_UNIT.get(), CobbleColossusRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WITCH_UNIT.get(), WitchRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.EVOKER_UNIT.get(), EvokerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ENDERMAN_UNIT.get(), EndermanRenderer::new);
@@ -261,6 +265,10 @@ public class ClientModEvents {
         event.registerLayerDefinition(WitherbornModel.LAYER_LOCATION, WitherbornModel::createBodyLayer);
         event.registerLayerDefinition(SkeletonVanguardModel.LAYER_LOCATION, SkeletonVanguardModel::createBodyLayer);
         event.registerLayerDefinition(MarauderModel.LAYER_LOCATION, MarauderModel::createBodyLayer);
+        event.registerLayerDefinition(GolemSmithModel.LAYER_LOCATION, GolemSmithModel::createBodyLayer);
+        event.registerLayerDefinition(CobbleGolemModel.LAYER_LOCATION, CobbleGolemModel::createBodyLayer);
+        event.registerLayerDefinition(PlankGolemModel.LAYER_LOCATION, PlankGolemModel::createBodyLayer);
+        event.registerLayerDefinition(CobbleColossusModel.LAYER_LOCATION, CobbleColossusModel::createBodyLayer);
         event.registerLayerDefinition(ArmouredHoglinUnitModel.LAYER_LOCATION, ArmouredHoglinUnitModel::createBodyLayer);
         event.registerLayerDefinition(MagicProjectileModel.LAYER_LOCATION, MagicProjectileModel::createBodyLayer);
         event.registerLayerDefinition(EnchanterModel.LAYER_LOCATION, EnchanterModel::createBodyLayer);

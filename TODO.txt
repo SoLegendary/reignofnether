@@ -12,11 +12,35 @@ Balance
   - Activating it with multiple windcallers at the same time expands the area of effect
   - One windcaller's barrier is only large enough to protect itself
 
+[❌] Towers and bastions now come with a free ranged basic ranged unit
+    - The unit can't be ungarrisoned, takes no population, has +50% damage and respawns on death after 1min
+    - Added a blaze tower to Piglins which comes a blaze with +1 damage instead (it cannot cast fire wall)
+
+[❌] Wildfire Molten bombs no longer ignite friendly units on impact
+    - Fire blocks and magma created still cause damage
+
+[❌] Wildfire passive reworked to Sweltering Sun
+    - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
+    - Grants bonus mana and health regen to the Wildfire based on nearby fires
+    - Can be autocast to be created upon molten bomb impact
+
+[❌] Vexes now seek out their own targets within range when their evoker has no target
+    - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
+
+[❌] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
+[❌] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
+[❌] Avatar of War damage bonus reduced from 40% to 20%
+
+Witherborn
+----------
+[❌] Fixed an issue where Essence Drain could be cast on the ground
+[❌] Base max mana increased by 20
+
 Quality of Life
 ---------------
 [❌] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
-[🟡] Phantoms are no longer auto-targeted by units, even when attacked by them
+[🟡] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
 
 Bugfixes
 --------
