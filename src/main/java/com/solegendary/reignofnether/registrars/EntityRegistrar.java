@@ -449,6 +449,14 @@ public class EntityRegistrar {
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "windcaller_projectile").toString()));
 
+    public static final RegistryObject<EntityType<HammerProjectile>> HAMMER_PROJECTILE = ENTITIES.register("hammer_projectile",
+            () -> EntityType.Builder.<HammerProjectile>of(HammerProjectile::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hammer_projectile").toString()));
+
     public static final RegistryObject<EntityType<WraithSnowball>> WRAITH_SNOWBALL = ENTITIES.register("wraith_snowball",
             () -> EntityType.Builder.of(WraithSnowball::new, MobCategory.MISC)
                     .fireImmune()

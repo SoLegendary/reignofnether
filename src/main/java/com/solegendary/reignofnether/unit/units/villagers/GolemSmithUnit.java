@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.unit.units.villagers;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.HeroAbility;
+import com.solegendary.reignofnether.entities.HammerProjectile;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hero.HeroClientboundPacket;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
@@ -33,9 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -346,20 +345,15 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.goalSelector.addGoal(3, moveGoal);
     }
 
-    // placeholder projectile (reuses vanilla ThrownTrident) until a dedicated golem smith projectile model exists
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
-        ThrownTrident trident = new ThrownTrident(this.level(), this, new ItemStack(Items.TRIDENT));
         double dx = pTarget.getX() - this.getX();
-        double dy = pTarget.getY(0.3333333333333333) - trident.getY();
+        double dy = pTarget.getY(0.3333333333333333) - this.getEyeY();
         double dz = pTarget.getZ() - this.getZ();
-        double dist = Math.sqrt(dx * dx + dz * dz);
 
-        if (pTarget.getEyeHeight() <= 1.0f)
-            dy -= (1.0f - pTarget.getEyeHeight());
-
-        trident.shoot(dx, dy + dist * 0.20000000298023224, dz, 1.6F, 0);
-        this.level().addFreshEntity(trident);
+        HammerProjectile hammer = new HammerProjectile(this.level(), this, dx, dy, dz);
+        hammer.setPos(this.getEyePosition());
+        this.level().addFreshEntity(hammer);
 
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());

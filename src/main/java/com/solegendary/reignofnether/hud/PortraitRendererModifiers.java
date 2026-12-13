@@ -157,24 +157,19 @@ public class PortraitRendererModifiers {
         } else if (entity instanceof TotemOfCasting) {
             yOffset = -6;
             scale = -7;
-        }
-        else if (entity instanceof CobbleColossusUnit) {
-            yOffset = -36;
-            scale = -82;
-        }
-        else if (entity instanceof CobbleGolemUnit) {
+        } else if (entity instanceof CobbleColossusUnit) {
+            yOffset = -82;
+            scale = -36;
+        } else if (entity instanceof CobbleGolemUnit) {
             yOffset = 0;
             scale = 0;
-        }
-        else if (entity instanceof PlankGolemUnit) {
+        } else if (entity instanceof PlankGolemUnit) {
             yOffset = 9;
             scale = 0;
-        }
-        else if (entity instanceof GolemSmithUnit) {
+        } else if (entity instanceof GolemSmithUnit) {
             yOffset = 0;
             scale = -8;
         }
-
         return new Pair<>(yOffset, scale);
     }
 }

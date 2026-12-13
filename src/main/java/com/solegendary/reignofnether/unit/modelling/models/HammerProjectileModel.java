@@ -24,7 +24,7 @@ public class HammerProjectileModel<T extends Entity> extends EntityModel<T> {
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
 		PartDefinition Hammer = partdefinition.addOrReplaceChild("Hammer", CubeListBuilder.create().texOffs(42, 46).addBox(-2.25F, -4.0F, -9.0F, 5.0F, 7.0F, 6.0F, new CubeDeformation(0.0F))
-		.texOffs(32, 23).addBox(-0.25F, -1.0F, -10.0F, 1.0F, 1.0F, 14.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, -1.5708F, 0.0F, 0.0F));
+				.texOffs(32, 23).addBox(-0.25F, -1.0F, -10.0F, 1.0F, 1.0F, 14.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 27.0F, 0.0F, -1.5708F, 0.0F, 0.0F));
 
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
