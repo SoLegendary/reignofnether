@@ -373,6 +373,7 @@ public class MiscUtil {
                 entity -> attackTargetPenalty(entity, isMelee),
                 entity -> entity.getId() != unitMob.getId() &&
                         !(entity instanceof PhantomSummon) && // can only be targeted directly
+                        !(entity instanceof Vex) && // can only be targeted directly
                         !(entity instanceof Player player && (player.isCreative() || player.isSpectator())) &&
                         !(isMelee && entity instanceof Unit unit && unit.isFlyingUnit()) &&
                         !(isNeutral && entity instanceof Unit scout && scout.isScout()) &&

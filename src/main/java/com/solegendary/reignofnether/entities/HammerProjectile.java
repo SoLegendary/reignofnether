@@ -30,9 +30,9 @@ public class HammerProjectile extends AbstractMagicProjectile {
         if (!this.level().isClientSide && this.getOwner() instanceof AttackerUnit aUnit) {
             pResult.getEntity().hurt(damageSources().mobProjectile(this, (LivingEntity) this.getOwner()), aUnit.getUnitAttackDamage());
 
-            Vec3 knockback = getDeltaMovement().multiply(1, 0, 1).normalize().scale(KNOCKBACK_STRENGTH);
-            if (knockback.lengthSqr() > 0)
-                pResult.getEntity().push(knockback.x, 0.1, knockback.z);
+            //Vec3 knockback = getDeltaMovement().multiply(1, 0, 1).normalize().scale(KNOCKBACK_STRENGTH);
+            //if (knockback.lengthSqr() > 0)
+            //    pResult.getEntity().push(knockback.x, 0.1, knockback.z);
 
             ParticleUtil.addParticleExplosion(ParticleTypes.CRIT, 10, level(), position());
             discard();

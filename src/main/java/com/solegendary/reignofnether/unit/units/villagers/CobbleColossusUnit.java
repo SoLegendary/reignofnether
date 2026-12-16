@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
+import com.solegendary.reignofnether.unit.controls.CobbleColossusMoveControl;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.sounds.SoundAction;
@@ -156,10 +157,9 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     // endregion
 
-    // placeholder stats, to be tuned - larger/stronger than CobbleGolemUnit
     final static public float attackDamage = 14.0f;
     final static public float attacksPerSecond = 0.4f;
-    final static public float attackRange = 3.5f; // only used by ranged units or melee building attackers
+    final static public float attackRange = 3.5f;
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
@@ -215,6 +215,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     public CobbleColossusUnit(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         updateAbilityButtons();
+        this.moveControl = new CobbleColossusMoveControl(this);
     }
 
     @Override
@@ -226,6 +227,11 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundRegistrar.COBBLE_COLOSSUS_IDLE.get();
+    }
+    @Override
+    public void playAmbientSound() {
+        super.playAmbientSound();
+        this.playSound(SoundRegistrar.COBBLE_COLOSSUS_BREATHE.get(), this.getSoundVolume() * 1.25f, this.getVoicePitch());
     }
     @Override
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {

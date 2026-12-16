@@ -42,6 +42,9 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.SCOUT_DOG.define(BUILDER);
         UnitCosts.SCOUT_CAT.define(BUILDER);
         UnitCosts.MILITIA.define(BUILDER);
+        UnitCosts.PLANK_GOLEM.define(BUILDER);
+        UnitCosts.COBBLE_GOLEM.define(BUILDER);
+        UnitCosts.COBBLE_COLOSSUS.define(BUILDER);
         UnitCosts.IRON_GOLEM.define(BUILDER);
         UnitCosts.PILLAGER.define(BUILDER);
         UnitCosts.WINDCALLER.define(BUILDER);
@@ -51,6 +54,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.RAVAGER.define(BUILDER);
         UnitCosts.ROYAL_GUARD.define(BUILDER);
         UnitCosts.ENCHANTER.define(BUILDER);
+        UnitCosts.GOLEM_SMITH.define(BUILDER);
         //Piglins
         BUILDER.comment("Piglins");
         UnitCosts.GRUNT.define(BUILDER);
@@ -227,6 +231,9 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
+        public static final ResourceCostConfigEntry PLANK_GOLEM = ResourceCostConfigEntry.Unit(0,100,0,25,1, ResourceCosts.PLANK_GOLEM, "Plank Golem Config");
+        public static final ResourceCostConfigEntry COBBLE_GOLEM = ResourceCostConfigEntry.Unit(0,0,100,25,1, ResourceCosts.COBBLE_GOLEM, "Cobble Golem Config");
+        public static final ResourceCostConfigEntry COBBLE_COLOSSUS = ResourceCostConfigEntry.Unit(0,0,1000,90,10, ResourceCosts.COBBLE_COLOSSUS, "Cobble Colossus Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
         public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
@@ -236,6 +243,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RAVAGER = ResourceCostConfigEntry.Unit(400,50,150,60,7, ResourceCosts.RAVAGER, "Ravager Config");
         public static final ResourceCostConfigEntry ROYAL_GUARD = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ROYAL_GUARD, "Royal Guard Config");
         public static final ResourceCostConfigEntry ENCHANTER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ENCHANTER, "Enchanter Config");
+        public static final ResourceCostConfigEntry GOLEM_SMITH = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.GOLEM_SMITH, "Golem Smith Config");
 
         // Piglins
         public static final ResourceCostConfigEntry GRUNT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.GRUNT, "Grunt Config");

@@ -26,6 +26,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
@@ -39,13 +40,13 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-// placeholder ranged golem unit built from planks, crafted by the GolemSmith
 public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit, RangedAttackerUnit, KeyframeAnimated {
     public static final Abilities ABILITIES = new Abilities();
 
@@ -165,10 +166,9 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
 
     // endregion
 
-    // placeholder stats, to be tuned
-    final static public float attackDamage = 4.0f;
-    final static public float attacksPerSecond = 0.7f;
-    final static public float attackRange = 10.0f;
+    final static public float attackDamage = 3.0f;
+    final static public float attacksPerSecond = 0.5f;
+    final static public float attackRange = 12.0f;
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
@@ -178,6 +178,8 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
     final static public float rangedDamageResist = 0.0f;
 
     final static private int ATTACK_WINDUP_TICKS = 8;
+    final static private double ARROW_SPAWN_FORWARD_OFFSET = 0.5;
+    final static private double ARROW_SPAWN_VERTICAL_OFFSET = 0.1;
 
     public int maxResources = 100;
 
@@ -267,6 +269,18 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (level().isClientSide() && animateTicks > 0) {
             animateTicks -= 1;
         }
+        updateRotation();
+    }
+
+    // snaps body/head rotation straight to face the current target instead of turning gradually
+    private void updateRotation() {
+        LivingEntity target = this.getTarget();
+        if (target != null) {
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            this.setYRot(-((float) Mth.atan2(dx, dz)) * 57.295776F);
+            this.yBodyRot = this.getYRot();
+        }
     }
 
     @Override
@@ -322,7 +336,15 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (pTarget.getEyeHeight() <= 1.0f)
             dy -= (1.0f - pTarget.getEyeHeight());
 
-        arrow.shoot(dx, dy + dist * 0.20000000298023224, dz, 1.6F, 0);
+        double shootY = dy + dist * 0.20000000298023224;
+        Vec3 fireDir = new Vec3(dx, shootY, dz).normalize();
+        arrow.setPos(arrow.getX() + fireDir.x * ARROW_SPAWN_FORWARD_OFFSET,
+                arrow.getY() + fireDir.y * ARROW_SPAWN_FORWARD_OFFSET - ARROW_SPAWN_VERTICAL_OFFSET,
+                arrow.getZ() + fireDir.z * ARROW_SPAWN_FORWARD_OFFSET);
+
+        // trajectory (shootY) is computed above from the original unshifted spawn point, so lowering the
+        // spawn position here doesn't affect the arc the arrow was aimed along
+        arrow.shoot(dx, shootY, dz, 1.6F, 0);
         this.level().addFreshEntity(arrow);
 
         if (!level().isClientSide())

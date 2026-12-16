@@ -345,6 +345,7 @@ public interface AttackerUnit {
                     !isMeleeAttackedByFlyingOrGarrisoned &&
                     lastDSEntity instanceof LivingEntity &&
                     !(lastDSEntity instanceof PhantomSummon) && // can only be targeted directly
+                    !(lastDSEntity instanceof Vex) && // can only be targeted directly
                     !attackerUnit.isBelowMinAttackRange(lastDSEntity) &&
                     !(lastDSEntity instanceof Player player && player.isCreative()) &&
                     (rs == Relationship.NEUTRAL || rs == Relationship.HOSTILE)) {

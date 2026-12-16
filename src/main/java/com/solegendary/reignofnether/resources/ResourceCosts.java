@@ -34,7 +34,6 @@ public class ResourceCosts {
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
     public static final ResourceCost IRON_GOLEM = new ResourceCost(ID, "IRON_GOLEM");
-    // placeholder costs, not yet baked from a config entry
     public static final ResourceCost GOLEM_SMITH = new ResourceCost(ID, "GOLEM_SMITH");
     public static final ResourceCost COBBLE_GOLEM = new ResourceCost(ID, "COBBLE_GOLEM");
     public static final ResourceCost PLANK_GOLEM = new ResourceCost(ID, "PLANK_GOLEM");
@@ -253,6 +252,9 @@ public class ResourceCosts {
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
+        PLANK_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PLANK_GOLEM);
+        COBBLE_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.COBBLE_GOLEM);
+        COBBLE_COLOSSUS.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.COBBLE_COLOSSUS);
         IRON_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.IRON_GOLEM);
         PILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PILLAGER);
         WINDCALLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WINDCALLER);
@@ -262,6 +264,7 @@ public class ResourceCosts {
         RAVAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.RAVAGER);
         ROYAL_GUARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ROYAL_GUARD);
         ENCHANTER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ENCHANTER);
+        GOLEM_SMITH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GOLEM_SMITH);
         // Piglins
         GRUNT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GRUNT);
         STRIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STRIDER);
