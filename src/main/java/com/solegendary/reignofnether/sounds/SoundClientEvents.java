@@ -287,5 +287,6 @@ public class SoundClientEvents {
         SOUND_MAP.put(SoundAction.COBBLE_COLOSSUS_ATTACK, SoundRegistrar.COBBLE_COLOSSUS_ATTACK.get());
         SOUND_MAP.put(SoundAction.PLANK_GOLEM_ATTACK, SoundRegistrar.PLANK_GOLEM_ATTACK.get());
         SOUND_MAP.put(SoundAction.CONSTRUCT_SIDEKICK_HAMMER, SoundRegistrar.CONSTRUCT_SIDEKICK_HAMMER.get());
+        SOUND_MAP.put(SoundAction.HANDY_HERO, SoundRegistrar.HANDY_HERO.get());
     }
 }

@@ -20,6 +20,8 @@ import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.sounds.SoundAction;
+import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
@@ -229,7 +231,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     final static public boolean aggressiveWhenIdle = true;
     public int maxResources = 100;
 
-    final static private int ATTACK_WINDUP_TICKS = 7;
+    final static private int ATTACK_WINDUP_TICKS = 6;
 
     private int fogRevealDuration = 0;
     public int getFogRevealDuration() { return fogRevealDuration; }
@@ -396,7 +398,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         );
         this.handyHeroGoal = new GenericTargetedSpellGoal(
                 this,
-                0,
+                10,
                 HandyHero.RANGE,
                 UnitAnimationAction.CAST_SPELL_ALT,
                 this::healGolem,
@@ -426,6 +428,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         target.heal(healAmount);
         if (overheal > 0)
             target.setAbsorptionAmount(target.getAbsorptionAmount() + overheal);
+
+        SoundClientboundPacket.playSoundAtPos(SoundAction.HANDY_HERO, target.blockPosition());
     }
 
     // runs server-side when the channel completes: the worked-on block breaks and a Plank Golem takes its place

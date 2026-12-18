@@ -449,6 +449,12 @@
             { "name": "reignofnether:construct_sidekick_hammer_01", "attenuation_distance": 256 }
         ]
     },
+    "handy_hero": {
+        "subtitle": "sounds.reignofnether.handy_hero",
+        "sounds": [
+            { "name": "reignofnether:handy_hero_01", "attenuation_distance": 256 }
+        ]
+    },
     "cobble_golem_idle": {
         "subtitle": "sounds.reignofnether.cobble_golem_idle",
         "sounds": [

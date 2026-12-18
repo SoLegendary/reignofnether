@@ -20,6 +20,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.SoundType;
 
 // lobbed by the Golem Smith's Pocket Golems: hurts an enemy it hits (no knockback, see UnitServerEvents)
 // and turns into a CobbleGolemUnit wherever it lands, whether that's on an entity or a block
@@ -102,6 +104,9 @@ public class RockProjectile extends ThrowableProjectile {
     private void spawnGolemAndDiscard(BlockPos pos) {
         ServerLevel serverLevel = (ServerLevel) level();
         serverLevel.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(Blocks.COBBLESTONE.defaultBlockState()));
+        SoundType cobbleSoundType = Blocks.COBBLESTONE.defaultBlockState().getSoundType();
+        serverLevel.playSound(null, pos, cobbleSoundType.getBreakSound(), SoundSource.BLOCKS,
+                cobbleSoundType.getVolume() * 2.0F, cobbleSoundType.getPitch());
 
         Entity entity = EntityRegistrar.COBBLE_GOLEM_UNIT.get().spawn(serverLevel,
                 (CompoundTag) null, null, pos, MobSpawnType.SPAWNER, true, false);
