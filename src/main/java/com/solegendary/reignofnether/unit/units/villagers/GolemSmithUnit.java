@@ -220,18 +220,19 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     // placeholder stats, to be tuned
     final static public float attackDamage = 5.0f;
     final static public float attackBonusPerLevel = 0.5f;
-    final static public float attacksPerSecond = 0.45f;
-    final static public float maxHealth = 80.0f;
-    final static public float maxHealthBonusPerLevel = 10.0f;
+    final static public float attacksPerSecond = 0.40f;
+    final static public float maxHealth = 110.0f;
+    final static public float maxHealthBonusPerLevel = 12.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.25f;
     final static public float attackRange = 10.0F; // only used by ranged units or melee building attackers
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
+    final static public double magicDamageResist = 0.3d;
     public int maxResources = 100;
 
-    final static private int ATTACK_WINDUP_TICKS = 6;
+    final static private int ATTACK_WINDUP_TICKS = 5;
 
     private int fogRevealDuration = 0;
     public int getFogRevealDuration() { return fogRevealDuration; }
@@ -333,7 +334,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
                 .add(AttributeRegistrar.MANA_REGEN_PER_SECOND.get(), manaRegenPerSecond)
                 .add(AttributeRegistrar.MAX_MANA_BONUS_PER_LEVEL.get(), manaBonusPerLevel)
                 .add(AttributeRegistrar.MAX_HEALTH_BONUS_PER_LEVEL.get(), maxHealthBonusPerLevel)
-                .add(AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get(), attackBonusPerLevel);
+                .add(AttributeRegistrar.ATTACK_DAMAGE_BONUS_PER_LEVEL.get(), attackBonusPerLevel)
+                .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), magicDamageResist);
     }
 
     public void tick() {
@@ -399,7 +401,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.handyHeroGoal = new GenericTargetedSpellGoal(
                 this,
                 10,
-                HandyHero.RANGE,
+                HandyHero.RANGE ,
                 UnitAnimationAction.CAST_SPELL_ALT,
                 this::healGolem,
                 null,
