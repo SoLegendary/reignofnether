@@ -12,6 +12,8 @@ import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
+import com.solegendary.reignofnether.unit.UnitClientEvents;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
@@ -140,6 +142,13 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
     public static final EntityDataAccessor<Integer> rankDataAccessor =
         SynchedEntityData.defineId(PlankGolemUnit.class, EntityDataSerializers.INT);
 
+    // summoned by the Golem Smith: costs no population, and counts towards the per-player cap (see ConstructSidekick)
+    // synced so the client can enforce the cap and the zero population cost too
+    public boolean isSummoned() { return this.entityData.get(isSummonedDataAccessor); }
+    public void setSummoned(boolean summoned) { this.entityData.set(isSummonedDataAccessor, summoned); }
+    public static final EntityDataAccessor<Boolean> isSummonedDataAccessor =
+        SynchedEntityData.defineId(PlankGolemUnit.class, EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -147,13 +156,39 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
         this.entityData.define(rankDataAccessor, 1);
+        this.entityData.define(isSummonedDataAccessor, false);
     }
 
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.PLANK_GOLEM;}
+    public ResourceCost getCost() {
+        return isSummoned() ? ResourceCost.Unit(0,0,0,0,0) : ResourceCosts.PLANK_GOLEM;
+    }
+
+    public static int getSummonedCount(boolean isClientSide, String ownerName) {
+        List<LivingEntity> units = isClientSide ? UnitClientEvents.getAllUnits() : UnitServerEvents.getAllUnits();
+        int count = 0;
+        for (LivingEntity entity : units) {
+            if (entity instanceof PlankGolemUnit golem && golem.isSummoned() && golem.isAlive() &&
+                golem.getOwnerName().equals(ownerName))
+                count++;
+        }
+        return count;
+    }
+
+    // sets the texture rank along with the attack damage and max health that go with it
+    public void applyRank(int rank, float rankAttackDamage, float rankMaxHealth) {
+        setRank(rank);
+        if (getAttribute(Attributes.ATTACK_DAMAGE) != null)
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(rankAttackDamage);
+        if (getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()) != null)
+            getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(rankAttackDamage);
+        if (getAttribute(Attributes.MAX_HEALTH) != null)
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(rankMaxHealth);
+        setHealth(rankMaxHealth);
+    }
     public boolean canAttackBuildings() {return false;}
     public Goal getAttackGoal() { return attackGoal; }
     public Goal getAttackBuildingGoal() { return null; }
@@ -294,6 +329,7 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         super.addAdditionalSaveData(pCompound);
         this.addUnitSaveData(pCompound);
         pCompound.putInt("rank", getRank());
+        pCompound.putBoolean("isSummoned", isSummoned());
     }
 
     @Override
@@ -302,6 +338,8 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.readUnitSaveData(pCompound);
         if (pCompound.contains("rank"))
             setRank(pCompound.getInt("rank"));
+        if (pCompound.contains("isSummoned"))
+            setSummoned(pCompound.getBoolean("isSummoned"));
     }
 
     public void initialiseGoals() {

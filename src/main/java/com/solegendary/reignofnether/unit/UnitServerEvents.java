@@ -22,6 +22,7 @@ import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.entities.AdjustablePrimedTnt;
 import com.solegendary.reignofnether.entities.BlazeUnitFireball;
 import com.solegendary.reignofnether.entities.GhastUnitFireball;
+import com.solegendary.reignofnether.entities.RockProjectile;
 import com.solegendary.reignofnether.entities.WindcallerProjectile;
 import com.solegendary.reignofnether.hero.HeroServerEvents;
 import com.solegendary.reignofnether.items.ItemClientboundPacket;
@@ -909,6 +910,8 @@ public class UnitServerEvents {
         if (directEntity instanceof AbstractArrow)
             return true;
         if (directEntity instanceof WindcallerProjectile)
+            return true;
+        if (directEntity instanceof RockProjectile)
             return true;
         if (directEntity instanceof BlazeUnitFireball)
             return true;

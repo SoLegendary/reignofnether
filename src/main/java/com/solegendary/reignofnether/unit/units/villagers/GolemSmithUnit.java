@@ -3,13 +3,23 @@ package com.solegendary.reignofnether.unit.units.villagers;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.HeroAbility;
+import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.ConstructSidekick;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.HandyHero;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.PocketGolems;
 import com.solegendary.reignofnether.entities.HammerProjectile;
+import com.solegendary.reignofnether.entities.RockProjectile;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hero.HeroClientboundPacket;
+import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
+import com.solegendary.reignofnether.resources.ResourceName;
+import com.solegendary.reignofnether.resources.Resources;
+import com.solegendary.reignofnether.resources.ResourcesServerEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
@@ -23,11 +33,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -37,14 +50,21 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import oshi.util.tuples.Pair;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-// ranged hero unit - no hero abilities added yet
+// ranged hero unit
 public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit, RangedAttackerUnit, HeroUnit, KeyframeAnimated {
-    public static final Abilities ABILITIES = new Abilities();
+    public final Abilities ABILITIES = new Abilities(
+            List.of(
+                    new Pair<>(new ConstructSidekick(), Keybindings.abilitySlot1),
+                    new Pair<>(new HandyHero(), Keybindings.abilitySlot2),
+                    new Pair<>(new PocketGolems(), Keybindings.abilitySlot3)
+            )
+    );
 
     boolean needsStatSync = false;
     @Override public boolean needsStatSync() { return needsStatSync; }
@@ -107,6 +127,10 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     private SelectedTargetGoal<? extends LivingEntity> targetGoal;
     private ReturnResourcesGoal returnResourcesGoal;
     private UnitRangedAttackGoal<? extends LivingEntity> attackGoal;
+    private SummonGolemFromBlockGoal summonPlankGolemGoal;
+    public SummonGolemFromBlockGoal getSummonPlankGolemGoal() { return summonPlankGolemGoal; }
+    private GenericTargetedSpellGoal handyHeroGoal;
+    public GenericTargetedSpellGoal getHandyHeroGoal() { return handyHeroGoal; }
 
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public LivingEntity getFollowTarget() { return followTarget; }
@@ -217,6 +241,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     public final AnimationState idleAnimState = new AnimationState();
     public final AnimationState walkAnimState = new AnimationState();
     public final AnimationState attackAnimState = new AnimationState();
+    public final AnimationState buildGolemAnimState = new AnimationState();
+    public final AnimationState golemUpgradeAnimState = new AnimationState();
 
     private float ageInTicksOffset = 0;
     public float getAgeInTicksOffset() { return ageInTicksOffset; }
@@ -230,6 +256,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         idleAnimState.stop();
         walkAnimState.stop();
         attackAnimState.stop();
+        buildGolemAnimState.stop();
+        golemUpgradeAnimState.stop();
     }
     public int animateTicks = 0;
     public boolean stopActiveAnimation = false;
@@ -244,6 +272,16 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
                 activeAnimState = attackAnimState;
                 startAnimation(activeAnimDef);
             }
+            case CAST_SPELL -> {
+                activeAnimDef = GolemSmithAnimations.BuildGolem;
+                activeAnimState = buildGolemAnimState;
+                startAnimation(activeAnimDef);
+            }
+            case CAST_SPELL_ALT -> {
+                activeAnimDef = GolemSmithAnimations.GolemUpgrade;
+                activeAnimState = golemUpgradeAnimState;
+                startAnimation(activeAnimDef);
+            }
             default -> stopActiveAnimation = true;
         }
     }
@@ -251,6 +289,9 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     public GolemSmithUnit(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         updateAbilityButtons();
+        for (Ability ability : abilities.get())
+            if (ability.isDefaultAutocast())
+                autocast = ability;
         setStatsForLevel();
     }
 
@@ -303,10 +344,19 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (level().isClientSide() && animateTicks > 0) {
             animateTicks -= 1;
         }
+        this.summonPlankGolemGoal.tick();
+        this.handyHeroGoal.tick();
+    }
+
+    @Override
+    public void resetBehaviours() {
+        this.summonPlankGolemGoal.stop();
+        this.handyHeroGoal.stop();
     }
 
     @Override
     public void remove(@NotNull RemovalReason pReason) {
+        this.summonPlankGolemGoal.breakPlacedBlock();
         this.runOnDeathCommand(pReason);
         super.remove(pReason);
     }
@@ -331,6 +381,74 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new UnitRangedAttackGoal<>(this, ATTACK_WINDUP_TICKS);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
+        this.summonPlankGolemGoal = new SummonGolemFromBlockGoal(
+                this,
+                ConstructSidekick.WINDUP_TICKS,
+                ConstructSidekick.RANGE,
+                UnitAnimationAction.CAST_SPELL,
+                this::summonPlankGolem
+        );
+        // clientside: time the crack stages against the BuildGolem animation so they line up with the hammer hits
+        this.summonPlankGolemGoal.setCrackClock(() ->
+                activeAnimDef == GolemSmithAnimations.BuildGolem && animateTicks > 0 ?
+                        (int) (GolemSmithAnimations.BuildGolem.lengthInSeconds() * 20) - animateTicks :
+                        summonPlankGolemGoal.getWindupTicks()
+        );
+        this.handyHeroGoal = new GenericTargetedSpellGoal(
+                this,
+                0,
+                HandyHero.RANGE,
+                UnitAnimationAction.CAST_SPELL_ALT,
+                this::healGolem,
+                null,
+                null
+        );
+    }
+
+    // runs on both sides when the heal completes: serverside actually heals/grants absorption and charges
+    // ore instead of mana if the ability's cost toggle (reusing the "autocast" flag, see HandyHero) is set to ore
+    private void healGolem(LivingEntity target) {
+        if (level().isClientSide())
+            return;
+        HandyHero ability = getHeroAbility(HandyHero.class);
+        if (ability == null || !ability.canHeal(target))
+            return;
+
+        if (ability.isAutocasting(this)) {
+            if (!ResourcesServerEvents.canAfford(getOwnerName(), ResourceName.ORE, HandyHero.AUTOCAST_ORE_COST))
+                return;
+            ResourcesServerEvents.addSubtractResources(new Resources(getOwnerName(), 0, 0, -HandyHero.AUTOCAST_ORE_COST, 0));
+        }
+
+        float healAmount = HandyHero.getHealForRank(ability.getRank(this));
+        float missingHealth = target.getMaxHealth() - target.getHealth();
+        float overheal = Math.max(0, healAmount - missingHealth);
+        target.heal(healAmount);
+        if (overheal > 0)
+            target.setAbsorptionAmount(target.getAbsorptionAmount() + overheal);
+    }
+
+    // runs server-side when the channel completes: the worked-on block breaks and a Plank Golem takes its place
+    private void summonPlankGolem(BlockPos castTarget) {
+        if (level().isClientSide())
+            return;
+        BlockPos pos = summonPlankGolemGoal.consumePlacedBlock();
+        ConstructSidekick ability = getHeroAbility(ConstructSidekick.class);
+        if (pos == null || ability == null)
+            return;
+        int rank = Math.max(1, ability.getRank(this));
+        // authoritative cap check in case another smith finished summoning in the meantime
+        if (PlankGolemUnit.getSummonedCount(false, getOwnerName()) >= ConstructSidekick.getMaxSummonedForRank(rank))
+            return;
+
+        Entity entity = EntityRegistrar.PLANK_GOLEM_UNIT.get().spawn((ServerLevel) level(),
+                (CompoundTag) null, null, pos, MobSpawnType.SPAWNER, true, false);
+        if (entity instanceof PlankGolemUnit golem) {
+            golem.setOwnerName(getOwnerName());
+            golem.setSummoned(true);
+            golem.applyRank(rank, ConstructSidekick.getAttackDamageForRank(rank), ConstructSidekick.getHealthForRank(rank));
+            golem.setupEquipmentAndUpgradesServer();
+        }
     }
 
     @Override
@@ -347,15 +465,39 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
 
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
-        double dx = pTarget.getX() - this.getX();
-        double dy = pTarget.getY(0.3333333333333333) - this.getEyeY();
-        double dz = pTarget.getZ() - this.getZ();
+        if (!throwPocketGolem(pTarget)) {
+            double dx = pTarget.getX() - this.getX();
+            double dy = pTarget.getY(0.3333333333333333) - this.getEyeY();
+            double dz = pTarget.getZ() - this.getZ();
 
-        HammerProjectile hammer = new HammerProjectile(this.level(), this, dx, dy, dz);
-        hammer.setPos(this.getEyePosition());
-        this.level().addFreshEntity(hammer);
+            HammerProjectile hammer = new HammerProjectile(this.level(), this, dx, dy, dz);
+            hammer.setPos(this.getEyePosition());
+            this.level().addFreshEntity(hammer);
+        }
 
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
+    }
+
+    // replaces the regular attack with a lobbed rock (which becomes a cobble golem) while autocasting with a charge and mana
+    // returns whether the rock was thrown
+    private boolean throwPocketGolem(LivingEntity target) {
+        PocketGolems ability = getHeroAbility(PocketGolems.class);
+        if (level().isClientSide() || ability == null || ability.getRank(this) < 1 || !ability.isAutocasting(this))
+            return false;
+        if (ability.getCharges(this) <= 0 || getMana() < ability.getManaCost(this))
+            return false;
+
+        RockProjectile rock = new RockProjectile(this.level(), this);
+        rock.setGolemRank(ability.getRank(this));
+        rock.setGolemOwnerName(getOwnerName());
+        rock.lobTowards(target.getBoundingBox().getCenter());
+        this.level().addFreshEntity(rock);
+
+        setMana(getMana() - ability.getManaCost(this));
+        // keep any recharge already in progress rather than restarting it; this also uses up a charge
+        float cooldown = ability.getCooldown(this) > 0 ? ability.getCooldown(this) : ability.cooldownMax;
+        AbilityClientboundPacket.sendSetCooldownPacket(getId(), ability.action, cooldown);
+        return true;
     }
 }

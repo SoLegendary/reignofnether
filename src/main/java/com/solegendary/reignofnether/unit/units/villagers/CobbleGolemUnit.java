@@ -2,7 +2,9 @@ package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.PocketGolems;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -22,6 +24,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -135,6 +138,13 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
     public static final EntityDataAccessor<Integer> rankDataAccessor =
         SynchedEntityData.defineId(CobbleGolemUnit.class, EntityDataSerializers.INT);
 
+    // thrown by the Golem Smith's Pocket Golems: costs no population
+    // synced so the client sees the zero population cost too
+    public boolean isSummoned() { return this.entityData.get(isSummonedDataAccessor); }
+    public void setSummoned(boolean summoned) { this.entityData.set(isSummonedDataAccessor, summoned); }
+    public static final EntityDataAccessor<Boolean> isSummonedDataAccessor =
+        SynchedEntityData.defineId(CobbleGolemUnit.class, EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -142,13 +152,28 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
         this.entityData.define(rankDataAccessor, 1);
+        this.entityData.define(isSummonedDataAccessor, false);
     }
 
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.COBBLE_GOLEM;}
+    public ResourceCost getCost() {
+        return isSummoned() ? ResourceCost.Unit(0,0,0,0,0) : ResourceCosts.COBBLE_GOLEM;
+    }
+
+    // sets the texture rank along with the attack damage and max health that go with it
+    public void applyRank(int rank, float rankAttackDamage, float rankMaxHealth) {
+        setRank(rank);
+        if (getAttribute(Attributes.ATTACK_DAMAGE) != null)
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(rankAttackDamage);
+        if (getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()) != null)
+            getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(rankAttackDamage);
+        if (getAttribute(Attributes.MAX_HEALTH) != null)
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(rankMaxHealth);
+        setHealth(rankMaxHealth);
+    }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public Goal getAttackGoal() { return attackGoal; }
     public Goal getAttackBuildingGoal() { return attackBuildingGoal; }
@@ -259,6 +284,11 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         if (level().isClientSide() && animateTicks > 0) {
             animateTicks -= 1;
         }
+
+        if (isSummoned() && !hasEffectWithDuration(MobEffectRegistrar.LIMITED_LIFESPAN.get()) && tickCount < PocketGolems.GOLEM_LIFETIME_TICKS)
+            this.addEffect(new MobEffectInstance(MobEffectRegistrar.LIMITED_LIFESPAN.get(), PocketGolems.GOLEM_LIFETIME_TICKS, 0, true, false));
+        if (isSummoned() && tickCount > PocketGolems.GOLEM_LIFETIME_TICKS && !isDeadOrDying() && !isRemoved())
+            kill();
     }
 
     @Override
@@ -272,6 +302,7 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         super.addAdditionalSaveData(pCompound);
         this.addUnitSaveData(pCompound);
         pCompound.putInt("rank", getRank());
+        pCompound.putBoolean("isSummoned", isSummoned());
     }
 
     @Override
@@ -280,6 +311,8 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         this.readUnitSaveData(pCompound);
         if (pCompound.contains("rank"))
             setRank(pCompound.getInt("rank"));
+        if (pCompound.contains("isSummoned"))
+            setSummoned(pCompound.getBoolean("isSummoned"));
     }
 
     public void initialiseGoals() {

@@ -443,6 +443,12 @@
             { "name": "reignofnether:cobble_colossus_breathe_04", "attenuation_distance": 256 }
         ]
     },
+    "construct_sidekick_hammer": {
+        "subtitle": "sounds.reignofnether.construct_sidekick_hammer",
+        "sounds": [
+            { "name": "reignofnether:construct_sidekick_hammer_01", "attenuation_distance": 256 }
+        ]
+    },
     "cobble_golem_idle": {
         "subtitle": "sounds.reignofnether.cobble_golem_idle",
         "sounds": [

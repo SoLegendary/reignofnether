@@ -324,6 +324,10 @@ public class SoundRegistrar {
             SOUND_EVENTS.register("cobble_colossus_breathe", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_breathe")));
 
+    public static final RegistryObject<SoundEvent> CONSTRUCT_SIDEKICK_HAMMER =
+            SOUND_EVENTS.register("construct_sidekick_hammer", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "construct_sidekick_hammer")));
+
     public static final RegistryObject<SoundEvent> COBBLE_GOLEM_IDLE =
             SOUND_EVENTS.register("cobble_golem_idle", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_idle")));
