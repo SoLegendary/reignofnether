@@ -257,6 +257,10 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {
         return SoundRegistrar.COBBLE_GOLEM_HURT.get();
     }
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundRegistrar.COBBLE_GOLEM_DEATH.get();
+    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Unit.createDefaultAttributes()

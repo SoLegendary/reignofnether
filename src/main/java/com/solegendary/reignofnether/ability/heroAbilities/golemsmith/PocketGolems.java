@@ -2,16 +2,22 @@ package com.solegendary.reignofnether.ability.heroAbilities.golemsmith;
 
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.HeroAbility;
+import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.goals.RangedAttackGroundGoal;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 
@@ -20,6 +26,10 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
 // autocast (on by default): while there are charges and mana the Golem Smith throws a rock that turns into a
 // cobble golem instead of its regular hammer attack; see GolemSmithUnit.performUnitRangedAttack
+// can also be cast manually at an enemy (forces that one attack to be a rock throw, see
+// GolemSmithUnit.forcePocketGolemAttack) or at the ground (a one-shot throw via RangedAttackGroundGoal, see
+// GolemSmithUnit.performUnitRangedAttack(double,double,double,float)); both still obey the smith's normal
+// attack speed/range and the ability's own charges/mana/cooldown
 public class PocketGolems extends HeroAbility {
 
     // indexed by rank - 1
@@ -32,7 +42,8 @@ public class PocketGolems extends HeroAbility {
     public static final int GOLEM_LIFETIME_TICKS = 30 * ResourceCost.TICKS_PER_SECOND;
 
     public PocketGolems() {
-        super(3, MANA_COST, UnitAction.POCKET_GOLEMS, RECHARGE_SECONDS_BY_RANK[0] * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+        super(3, MANA_COST, UnitAction.POCKET_GOLEMS, RECHARGE_SECONDS_BY_RANK[0] * ResourceCost.TICKS_PER_SECOND,
+                GolemSmithUnit.attackRange, 0, true);
         maxCharges = CHARGES_BY_RANK[0];
         this.autocastEnableAction = UnitAction.POCKET_GOLEMS_AUTOCAST_ENABLE;
         this.autocastDisableAction = UnitAction.POCKET_GOLEMS_AUTOCAST_DISABLE;
@@ -72,11 +83,11 @@ public class PocketGolems extends HeroAbility {
         AbilityButton button = new AbilityButton("Pocket Golems",
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_golem.png"),
                 hotkey,
-                () -> isAutocasting(hero),
+                () -> CursorClientEvents.getLeftClickAction() == UnitAction.POCKET_GOLEMS || isAutocasting(hero),
                 () -> getRank(hero) == 0,
                 () -> true,
+                () -> CursorClientEvents.setLeftClickAction(UnitAction.POCKET_GOLEMS),
                 () -> toggleAutocast(hero),
-                null,
                 getTooltipLines(hero),
                 this,
                 hero
@@ -132,5 +143,24 @@ public class PocketGolems extends HeroAbility {
         return fcs(I18n.get("abilities.reignofnether.pocket_golems.rank" + rank,
                 getAttackDamageForRank(rank), getHealthForRank(rank), getChargesForRank(rank)),
                 getRank(hero) == rank - 1);
+    }
+
+    // manual cast on an enemy: forces that one attack to be a rock throw instead of replacing autocast entirely
+    @Override
+    public void use(Level level, Unit unitUsing, LivingEntity targetEntity) {
+        if (!(unitUsing instanceof GolemSmithUnit golemSmith) || getRank(golemSmith) < 1)
+            return;
+        golemSmith.forcePocketGolemAttack(targetEntity);
+    }
+
+    // manual cast on the ground: a one-shot throw via the smith's RangedAttackGroundGoal, see
+    // GolemSmithUnit.performUnitRangedAttack(double,double,double,float)
+    @Override
+    public void use(Level level, Unit unitUsing, BlockPos targetBp) {
+        if (!(unitUsing instanceof GolemSmithUnit golemSmith) || getRank(golemSmith) < 1)
+            return;
+        RangedAttackGroundGoal<?> groundGoal = golemSmith.getRangedAttackGroundGoal();
+        if (groundGoal != null)
+            groundGoal.setGroundTarget(targetBp);
     }
 }

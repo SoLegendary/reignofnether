@@ -473,6 +473,14 @@
             { "name": "reignofnether:cobble_golem_hurt_04", "attenuation_distance": 256 }
         ]
     },
+    "cobble_golem_death": {
+        "subtitle": "sounds.reignofnether.cobble_golem_death",
+        "sounds": [
+            { "name": "reignofnether:cobble_golem_death_01", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_death_02", "attenuation_distance": 256 },
+            { "name": "reignofnether:cobble_golem_death_03", "attenuation_distance": 256 }
+        ]
+    },
     "plank_golem_idle": {
         "subtitle": "sounds.reignofnether.plank_golem_idle",
         "sounds": [

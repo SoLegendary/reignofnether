@@ -23,14 +23,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.SoundType;
 
-// lobbed by the Golem Smith's Pocket Golems: hurts an enemy it hits (no knockback, see UnitServerEvents)
-// and turns into a CobbleGolemUnit wherever it lands, whether that's on an entity or a block
+// lobbed by the Golem Smith's Pocket Golems: hurts an enemy it hits (with a standard knockback) and turns into
+// a CobbleGolemUnit wherever it lands, whether that's on an entity or a block
 public class RockProjectile extends ThrowableProjectile {
 
     private static final double DRAG = 0.99d; // ThrowableProjectile multiplies its velocity by this every tick
     private static final double TICKS_PER_BLOCK = 3.5d; // more hang time per block of distance = a higher, lazier lob
     private static final int MIN_FLIGHT_TICKS = 20;
     private static final int MAX_FLIGHT_TICKS = 70;
+    private static final float KNOCKBACK_STRENGTH = 0.5f; // matches UnitServerEvents.EXPLOSIVE_HIT_KNOCKBACK
 
     private int rank = 1;
     private String golemOwnerName = "";
@@ -91,6 +92,13 @@ public class RockProjectile extends ThrowableProjectile {
         Entity hit = pResult.getEntity();
         if (getOwner() instanceof AttackerUnit aUnit && getOwner() instanceof LivingEntity owner)
             hit.hurt(damageSources().mobProjectile(this, owner), aUnit.getUnitAttackDamage());
+        if (hit instanceof LivingEntity livingHit) {
+            // knock back along the rock's own direction of travel rather than the shooter's facing, since a
+            // high lob can be travelling a very different way to wherever the shooter was aiming from
+            Vec3 dir = getDeltaMovement().multiply(1, 0, 1);
+            if (dir.lengthSqr() > 1.0E-6)
+                livingHit.knockback(KNOCKBACK_STRENGTH, dir.x, dir.z);
+        }
         spawnGolemAndDiscard(BlockPos.containing(position()));
     }
 
@@ -106,7 +114,7 @@ public class RockProjectile extends ThrowableProjectile {
         serverLevel.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(Blocks.COBBLESTONE.defaultBlockState()));
         SoundType cobbleSoundType = Blocks.COBBLESTONE.defaultBlockState().getSoundType();
         serverLevel.playSound(null, pos, cobbleSoundType.getBreakSound(), SoundSource.BLOCKS,
-                cobbleSoundType.getVolume() * 2.0F, cobbleSoundType.getPitch());
+                cobbleSoundType.getVolume() * 3.0F, cobbleSoundType.getPitch());
 
         Entity entity = EntityRegistrar.COBBLE_GOLEM_UNIT.get().spawn(serverLevel,
                 (CompoundTag) null, null, pos, MobSpawnType.SPAWNER, true, false);

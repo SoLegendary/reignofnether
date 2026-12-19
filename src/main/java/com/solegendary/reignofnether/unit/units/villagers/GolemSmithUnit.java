@@ -51,6 +51,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import oshi.util.tuples.Pair;
 
@@ -129,6 +130,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     private SelectedTargetGoal<? extends LivingEntity> targetGoal;
     private ReturnResourcesGoal returnResourcesGoal;
     private UnitRangedAttackGoal<? extends LivingEntity> attackGoal;
+    private RangedAttackGroundGoal<GolemSmithUnit> attackGroundGoal;
+    @Override public RangedAttackGroundGoal<?> getRangedAttackGroundGoal() { return attackGroundGoal; }
     private SummonGolemFromBlockGoal summonPlankGolemGoal;
     public SummonGolemFromBlockGoal getSummonPlankGolemGoal() { return summonPlankGolemGoal; }
     private GenericTargetedSpellGoal handyHeroGoal;
@@ -384,6 +387,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.targetGoal = new SelectedTargetGoal<>(this, true, false);
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new UnitRangedAttackGoal<>(this, ATTACK_WINDUP_TICKS);
+        this.attackGroundGoal = new RangedAttackGroundGoal<>(this, false, this.attackGoal, ATTACK_WINDUP_TICKS);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.summonPlankGolemGoal = new SummonGolemFromBlockGoal(
                 this,
@@ -463,15 +467,30 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, attackGoal);
+        this.goalSelector.addGoal(2, attackGroundGoal);
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.goalSelector.addGoal(2, itemGoal);
         this.targetSelector.addGoal(2, targetGoal);
         this.goalSelector.addGoal(3, moveGoal);
     }
 
+    // force the next attack to be a pocket golem
+    private boolean forcedPocketGolemAttack = false;
+
+    // forces the smith's next basic attack on this target to be a Pocket Golems throw, bypassing only the autocast
+    // toggle (charges/mana/cooldown rules are unchanged), while still obeying the normal attack goal's own speed/range
+    public void forcePocketGolemAttack(LivingEntity target) {
+        if (level().isClientSide())
+            return;
+        setUnitAttackTargetForced(target);
+        forcedPocketGolemAttack = true;
+    }
+
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
-        if (!throwPocketGolem(pTarget)) {
+        boolean forced = forcedPocketGolemAttack;
+        forcedPocketGolemAttack = false;
+        if (!throwPocketGolem(pTarget, forced)) {
             double dx = pTarget.getX() - this.getX();
             double dy = pTarget.getY(0.3333333333333333) - this.getEyeY();
             double dz = pTarget.getZ() - this.getZ();
@@ -485,19 +504,39 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 
-    // replaces the regular attack with a lobbed rock (which becomes a cobble golem) while autocasting with a charge and mana
-    // returns whether the rock was thrown
-    private boolean throwPocketGolem(LivingEntity target) {
+    // manual ground-cast of Pocket Golems (see RangedAttackGroundGoal/PocketGolems.use(..., BlockPos)); always a
+    // one-shot forced throw, since there's no existing "regular ground attack" for it to stand in for
+    @Override
+    public void performUnitRangedAttack(double x, double y, double z, float velocity) {
         PocketGolems ability = getHeroAbility(PocketGolems.class);
-        if (level().isClientSide() || ability == null || ability.getRank(this) < 1 || !ability.isAutocasting(this))
+        if (!level().isClientSide() && ability != null && ability.getRank(this) >= 1)
+            throwPocketGolemRock(x, y, z, ability);
+        if (attackGroundGoal != null)
+            attackGroundGoal.setGroundTarget(null); // not a standing bombardment order
+    }
+
+    // replaces the regular attack with a lobbed rock (which becomes a cobble golem) while autocasting (or when
+    // forced by a manual Pocket Golems order) with a charge and mana available; returns whether the rock was thrown
+    private boolean throwPocketGolem(LivingEntity target, boolean forced) {
+        PocketGolems ability = getHeroAbility(PocketGolems.class);
+        if (level().isClientSide() || ability == null || ability.getRank(this) < 1)
             return false;
+        if (!forced && !ability.isAutocasting(this))
+            return false;
+        Vec3 center = target.getBoundingBox().getCenter();
+        return throwPocketGolemRock(center.x, center.y, center.z, ability);
+    }
+
+    // shared: attempts to throw a Pocket Golems rock at a position if there's a charge and mana available;
+    // deducts the cost and sets the ability's cooldown. returns whether it was thrown
+    private boolean throwPocketGolemRock(double x, double y, double z, PocketGolems ability) {
         if (ability.getCharges(this) <= 0 || getMana() < ability.getManaCost(this))
             return false;
 
         RockProjectile rock = new RockProjectile(this.level(), this);
         rock.setGolemRank(ability.getRank(this));
         rock.setGolemOwnerName(getOwnerName());
-        rock.lobTowards(target.getBoundingBox().getCenter());
+        rock.lobTowards(new Vec3(x, y, z));
         this.level().addFreshEntity(rock);
 
         setMana(getMana() - ability.getManaCost(this));

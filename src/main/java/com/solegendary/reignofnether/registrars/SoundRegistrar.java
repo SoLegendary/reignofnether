@@ -340,6 +340,10 @@ public class SoundRegistrar {
             SOUND_EVENTS.register("cobble_golem_hurt", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_hurt")));
 
+    public static final RegistryObject<SoundEvent> COBBLE_GOLEM_DEATH =
+            SOUND_EVENTS.register("cobble_golem_death", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_death")));
+
     public static final RegistryObject<SoundEvent> PLANK_GOLEM_IDLE =
             SOUND_EVENTS.register("plank_golem_idle", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_idle")));
