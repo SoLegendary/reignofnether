@@ -16,6 +16,7 @@ import com.solegendary.reignofnether.building.buildings.placements.ItemShopPlace
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractFarm;
+import com.solegendary.reignofnether.building.buildings.villagers.CobbleColossusBuilding;
 import com.solegendary.reignofnether.building.buildings.villagers.IronGolemBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.building.production.ActiveProduction;
@@ -564,6 +565,8 @@ public class UnitClientEvents {
                     workerUnit.getBuildRepairGoal().setIsBuildingServerside(isBuilding);
                     workerUnit.getGatherResourceGoal().setIsGatheringServerside(isGathering);
                     workerUnit.getGatherResourceGoal().syncFromServer(gatherName, gatherPos, gatherTicks, farmPos);
+                } else if (entity instanceof Unit unit && unit.getBuildRepairGoal() != null) {
+                    unit.getBuildRepairGoal().setIsBuildingServerside(isBuilding);
                 }
             }
         }
@@ -915,12 +918,9 @@ public class UnitClientEvents {
                     sendUnitCommand(UnitAction.RETURN_RESOURCES);
                     rightClickActionTaken = true;
                 }
-                // right click -> build or repair preselected building
-                else if (hudSelectedEntity instanceof WorkerUnit && preSelBuilding != null &&
-                        (getPlayerToBuildingRelationship(preSelBuilding) == Relationship.OWNED || AlliancesClient.canControlAlly(hudSelectedEntity)) ||
-                        (preSelBuilding != null && preSelBuilding.getBuilding() instanceof AbstractBridge)) {
-
-                    if (preSelBuilding.getBuilding() instanceof AbstractFarm && preSelBuilding.isBuilt)
+                // right click -> farm, build or repair preselected building
+                else if (shouldBuildRepair(preSelBuilding)) {
+                    if (!(hudSelectedEntity instanceof GolemSmithUnit) && preSelBuilding.getBuilding() instanceof AbstractFarm && preSelBuilding.isBuilt)
                         sendUnitCommand(UnitAction.FARM);
                     else if (BuildingUtils.isBuildingBuildable(true, preSelBuilding))
                         sendUnitCommand(UnitAction.BUILD_REPAIR);
@@ -935,6 +935,17 @@ public class UnitClientEvents {
         // clear all cursor actions
         CursorClientEvents.setLeftClickAction(null);
         markSelectedUnitsChanged();
+    }
+
+    private static boolean shouldBuildRepair(BuildingPlacement bpl) {
+        if (bpl == null)
+            return false;
+        boolean isWorker = hudSelectedEntity instanceof WorkerUnit;
+        boolean isGolemSmith = hudSelectedEntity instanceof GolemSmithUnit;
+        boolean isActionableBuilding = (getPlayerToBuildingRelationship(bpl) == Relationship.OWNED || AlliancesClient.canControlAlly(hudSelectedEntity)) ||
+                (bpl.getBuilding() instanceof AbstractBridge);
+        boolean isGolemBuilding = (bpl.getBuilding() instanceof IronGolemBuilding || bpl.getBuilding() instanceof CobbleColossusBuilding);
+        return isActionableBuilding && (isWorker || (isGolemSmith && isGolemBuilding));
     }
 
     @SubscribeEvent

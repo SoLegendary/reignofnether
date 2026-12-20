@@ -81,6 +81,9 @@ public class Ability {
 
     public boolean isCasting(Unit unit) { return false; }
 
+    // if true, this ability's cooldown is frozen and won't tick down (eg. while its summoned structure is alive)
+    public boolean isCooldownPaused(Unit unit) { return false; }
+
     public float getCooldown(Unit unit) { return unit.getCooldown(this); }
     public float getCooldown(BuildingPlacement placement) { return placement.getCooldown(this); }
 

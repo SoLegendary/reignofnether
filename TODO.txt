@@ -39,6 +39,12 @@ New Items
 
 Witherborn
 ----------
+[❌] Essence drain now also refunds some mana if it is cancelled or interrupted
+[❌] The Witherborn is now immune to knockback while channeling essence drain
+[❌] Essence drain damage/heal increased from 3/4.5/6 to 4/5.5/7
+[❌] Reworked Withering Gaze:
+    - Withering Frenzy buff no longer grants attack speed
+    - whenever the unit is hit, 30/40/50% of the damage is also dealt to nearby other allied units
 [❌] Fixed an issue where Essence Drain could be cast on the ground
 [❌] Base max mana increased by 20
 

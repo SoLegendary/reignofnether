@@ -695,7 +695,7 @@
     "abilities.reignofnether.cobble_colossus.stats": "\uE004  %ds   \uE008  %d",
     "abilities.reignofnether.cobble_colossus.tooltip1": "Build the Golem Smith's magnum opus, a gigantic golem",
     "abilities.reignofnether.cobble_colossus.tooltip2": "of stone with a slow but devastating slam attack.",
-    "abilities.reignofnether.cobble_colossus.tooltip3": "Cooldown does not tick down while the colossus is alive.",
+    "abilities.reignofnether.cobble_colossus.tooltip3": "Cooldown does not progress while a colossus exists.",
 
     "abilities.reignofnether.level_req": "[Requires Level %d]",
     "abilities.reignofnether.rank_up_menu": "Level up (%d)",
@@ -910,6 +910,9 @@
     "buildings.reignofnether.iron_golem_building": "Iron Golem",
     "buildings.reignofnether.iron_golem_building.tooltip1": "An Iron Golem that can be built in the field.",
     "buildings.reignofnether.iron_golem_building.tooltip2": "Requires research and an active Blacksmith",
+    "buildings.reignofnether.cobble_colossus_building": "Cobble Colossus",
+    "buildings.reignofnether.cobble_colossus_building.tooltip1": "A Cobble Colossus under construction, placed by the",
+    "buildings.reignofnether.cobble_colossus_building.tooltip2": "Golem Smith's Cobble Colossus ability.",
     "buildings.reignofnether.library.upgraded": "Grand Library",
     "buildings.reignofnether.library": "Library",
     "buildings.reignofnether.library.tooltip1": "An enchanting table surrounded by pillars of books.",

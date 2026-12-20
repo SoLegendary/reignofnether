@@ -4,9 +4,13 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.BuildCobbleColossus;
 import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.ConstructSidekick;
 import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.HandyHero;
 import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.PocketGolems;
+import com.solegendary.reignofnether.building.Building;
+import com.solegendary.reignofnether.building.buildings.villagers.CobbleColossusBuilding;
+import com.solegendary.reignofnether.building.buildings.villagers.IronGolemBuilding;
 import com.solegendary.reignofnether.entities.HammerProjectile;
 import com.solegendary.reignofnether.entities.RockProjectile;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
@@ -51,6 +55,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import oshi.util.tuples.Pair;
@@ -65,7 +70,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
             List.of(
                     new Pair<>(new ConstructSidekick(), Keybindings.abilitySlot1),
                     new Pair<>(new HandyHero(), Keybindings.abilitySlot2),
-                    new Pair<>(new PocketGolems(), Keybindings.abilitySlot3)
+                    new Pair<>(new PocketGolems(), Keybindings.abilitySlot3),
+                    new Pair<>(new BuildCobbleColossus(), Keybindings.abilitySlot4)
             )
     );
 
@@ -136,6 +142,14 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     public SummonGolemFromBlockGoal getSummonPlankGolemGoal() { return summonPlankGolemGoal; }
     private GenericTargetedSpellGoal handyHeroGoal;
     public GenericTargetedSpellGoal getHandyHeroGoal() { return handyHeroGoal; }
+    private BuildRepairGoal golemBuildGoal;
+    // the golem smith isn't a WorkerUnit (no gathering), but it can build/repair its own golem structures
+    @Override public BuildRepairGoal getBuildRepairGoal() { return golemBuildGoal; }
+
+    // the only buildings a golem smith is allowed to build/repair (see UnitActionItem.BUILD_REPAIR)
+    public static boolean isGolemBuilding(Building building) {
+        return building instanceof IronGolemBuilding || building instanceof CobbleColossusBuilding;
+    }
 
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public LivingEntity getFollowTarget() { return followTarget; }
@@ -202,11 +216,11 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         experience = amount;
         setStatsForLevel();
     }
-    final static private float baseMaxMana = 100;
+    final static private float baseMaxMana = 135;
     private float maxMana = baseMaxMana;
     private float mana = maxMana;
-    final static private float manaRegenPerSecond = 1;
-    final static private float manaBonusPerLevel = 10;
+    final static private float manaRegenPerSecond = 0.9f;
+    final static private float manaBonusPerLevel = 9;
     @Override public float getMaxMana() { return maxMana; }
     @Override public void setMaxMana(float amount) {
         this.maxMana = amount;
@@ -249,6 +263,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     public final AnimationState attackAnimState = new AnimationState();
     public final AnimationState buildGolemAnimState = new AnimationState();
     public final AnimationState golemUpgradeAnimState = new AnimationState();
+    public final AnimationState buildColossusAnimState = new AnimationState();
 
     private float ageInTicksOffset = 0;
     public float getAgeInTicksOffset() { return ageInTicksOffset; }
@@ -264,6 +279,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         attackAnimState.stop();
         buildGolemAnimState.stop();
         golemUpgradeAnimState.stop();
+        buildColossusAnimState.stop();
     }
     public int animateTicks = 0;
     public boolean stopActiveAnimation = false;
@@ -353,12 +369,14 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         }
         this.summonPlankGolemGoal.tick();
         this.handyHeroGoal.tick();
+        this.golemBuildGoal.tick();
     }
 
     @Override
     public void resetBehaviours() {
         this.summonPlankGolemGoal.stop();
         this.handyHeroGoal.stop();
+        this.golemBuildGoal.stopBuilding();
     }
 
     @Override
@@ -411,6 +429,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
                 null,
                 null
         );
+        this.golemBuildGoal = new BuildRepairGoal(this);
     }
 
     // runs on both sides when the heal completes: serverside actually heals/grants absorption and charges
@@ -544,5 +563,11 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         float cooldown = ability.getCooldown(this) > 0 ? ability.getCooldown(this) : ability.cooldownMax;
         AbilityClientboundPacket.sendSetCooldownPacket(getId(), ability.action, cooldown);
         return true;
+    }
+
+    @Override
+    public AABB getInflatedSelectionBox() {
+        AABB aabb = this.getBoundingBox().inflate(0f, 0, 0f);
+        return aabb.setMaxY(aabb.maxY + 0.5f);
     }
 }

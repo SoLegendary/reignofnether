@@ -11,6 +11,8 @@ import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
+import com.solegendary.reignofnether.unit.UnitClientEvents;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
@@ -141,6 +143,17 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
+
+    // used by the Cobble Colossus ability to pause its cooldown while one is still alive
+    public static boolean isAlive(boolean isClientSide, String ownerName) {
+        List<LivingEntity> units = isClientSide ? UnitClientEvents.getAllUnits() : UnitServerEvents.getAllUnits();
+        for (LivingEntity entity : units) {
+            if (entity instanceof CobbleColossusUnit colossus && colossus.isAlive() &&
+                colossus.getOwnerName().equals(ownerName))
+                return true;
+        }
+        return false;
+    }
 
     @Nullable
     public ResourceCost getCost() {return ResourceCosts.COBBLE_COLOSSUS;}

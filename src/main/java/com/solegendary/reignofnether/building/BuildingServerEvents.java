@@ -2,9 +2,11 @@ package com.solegendary.reignofnether.building;
 
 import com.google.common.collect.Sets;
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.EnchantAbility;
 import com.solegendary.reignofnether.ability.BuildingAbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.EquipAbility;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.BuildCobbleColossus;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.building.addon.ItemShopAddon;
@@ -39,6 +41,7 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.unit.units.monsters.CreeperUnit;
 import com.solegendary.reignofnether.unit.units.piglins.GhastUnit;
+import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
@@ -661,6 +664,21 @@ public class BuildingServerEvents {
                 Resources res = new Resources(building.ownerName, food, wood, ore);
                 ResourcesServerEvents.addSubtractResources(res);
                 ResourcesClientboundPacket.showFloatingText(res, building.centrePos);
+            }
+
+            // the Cobble Colossus building has no resource cost, so cancelling it instead refunds mana and
+            // cooldown to the golem smith that placed it, using the same (1 - buildPercent) ratio as above
+            if (!building.isBuilt && building instanceof CobbleColossusPlacement ccp && serverLevel != null) {
+                Entity casterEntity = serverLevel.getEntity(ccp.casterUnitId);
+                if (casterEntity instanceof GolemSmithUnit golemSmith) {
+                    BuildCobbleColossus ability = golemSmith.getHeroAbility(BuildCobbleColossus.class);
+                    if (ability != null) {
+                        golemSmith.setMana(golemSmith.getMana() + ability.getManaCost(golemSmith) * (1 - buildPercent));
+                        float newCooldown = Math.max(0, golemSmith.getCooldown(ability) - ability.cooldownMax * (1 - buildPercent));
+                        golemSmith.setCooldown(ability, newCooldown);
+                        AbilityClientboundPacket.sendSetCooldownPacket(golemSmith.getId(), ability.action, newCooldown);
+                    }
+                }
             }
         }
         building.destroy((ServerLevel) building.getLevel());

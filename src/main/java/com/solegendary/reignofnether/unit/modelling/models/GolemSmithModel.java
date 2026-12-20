@@ -131,6 +131,10 @@ public class GolemSmithModel<T extends Entity> extends KeyframeHierarchicalModel
 		if (smith.activeAnimDef != null && smith.activeAnimState != null && smith.animateTicks > 0) {
 			restartThenAnimate(smith, smith.activeAnimState, smith.activeAnimDef, ageInTicks, smith.getAnimationSpeed());
 		}
+		// hammering on a golem structure (iron golem or cobble colossus) it's currently building/repairing
+		else if (smith.getBuildRepairGoal() != null && smith.getBuildRepairGoal().isBuilding()) {
+			restartThenAnimate(smith, smith.buildColossusAnimState, GolemSmithAnimations.Repair_Loop, ageInTicks);
+		}
 		// walk animation
 		else if (isWalking(entity, limbSwingAmount)) {
 			restart(smith, smith.walkAnimState, ageInTicks);

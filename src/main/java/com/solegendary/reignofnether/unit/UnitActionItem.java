@@ -19,6 +19,7 @@ import com.solegendary.reignofnether.sandbox.SandboxClientEvents;
 import com.solegendary.reignofnether.sandbox.SandboxServer;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
+import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import com.solegendary.reignofnether.util.LanguageUtil;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
@@ -387,6 +388,12 @@ public class UnitActionItem {
                         BuildingPlacement building = BuildingUtils.findBuilding(level.isClientSide(), preselectedBlockPos);
                         if (building != null) {
                             workerUnit.getBuildRepairGoal().setBuildingTarget(building);
+                        }
+                    } else if (unit instanceof GolemSmithUnit golemSmith) {
+                        // golem smiths only build/repair golems
+                        BuildingPlacement building = BuildingUtils.findBuilding(level.isClientSide(), preselectedBlockPos);
+                        if (building != null && GolemSmithUnit.isGolemBuilding(building.getBuilding())) {
+                            golemSmith.getBuildRepairGoal().setBuildingTarget(building);
                         }
                     } else {
                         unit.setMoveTarget(preselectedBlockPos);

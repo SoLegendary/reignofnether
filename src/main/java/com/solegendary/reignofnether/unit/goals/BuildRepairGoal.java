@@ -66,7 +66,9 @@ public class BuildRepairGoal extends MoveToTargetBlockGoal {
             return;
 
         if (buildingTarget == null) {
-            if (!this.mob.level().isClientSide() && WorkerUnit.isIdle((WorkerUnit) this.mob) && autocastRepair) {
+            // autocastRepair is only ever enabled for WorkerUnit mobs; check it (and the type) before the cast
+            // so non-WorkerUnit builders (eg. golem smiths) with this goal don't crash here while idle
+            if (!this.mob.level().isClientSide() && autocastRepair && this.mob instanceof WorkerUnit workerUnit && WorkerUnit.isIdle(workerUnit)) {
                 BuildingPlacement building = BuildingUtils.findClosestBuilding(
                         this.mob.level().isClientSide(),
                         this.mob.getEyePosition(),

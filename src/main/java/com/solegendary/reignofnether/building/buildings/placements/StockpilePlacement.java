@@ -33,9 +33,11 @@ public class StockpilePlacement extends ProductionPlacement {
 
     public void onBuilt() {
         super.onBuilt();
-        for (WorkerUnit builder : this.getBuilders()) {
-            ((Unit) builder).getReturnResourcesGoal().depositItems();
-            builder.getGatherResourceGoal().setTargetResourceName(mostAbundantNearbyResource);
+        for (Unit builder : this.getBuilders()) {
+            if (builder instanceof WorkerUnit workerUnit) {
+                builder.getReturnResourcesGoal().depositItems();
+                workerUnit.getGatherResourceGoal().setTargetResourceName(mostAbundantNearbyResource);
+            }
         }
     }
 

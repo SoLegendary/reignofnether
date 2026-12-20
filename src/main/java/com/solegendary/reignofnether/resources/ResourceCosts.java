@@ -109,6 +109,7 @@ public class ResourceCosts {
     public static final ResourceCost WATCHTOWER = new ResourceCost(ID, "WATCHTOWER");
     public static final ResourceCost CASTLE = new ResourceCost(ID, "CASTLE");
     public static final ResourceCost IRON_GOLEM_BUILDING = new ResourceCost(ID, "IRON_GOLEM_BUILDING");
+    public static final ResourceCost COBBLE_COLOSSUS_BUILDING = new ResourceCost(ID, "COBBLE_COLOSSUS_BUILDING");
     public static final ResourceCost SHRINE_OF_PROSPERITY = new ResourceCost(ID, "SHRINE_OF_PROSPERITY");
     public static final ResourceCost VILLAGER_MARKET = new ResourceCost(ID, "VILLAGER_MARKET");
     //Piglins
@@ -327,6 +328,7 @@ public class ResourceCosts {
         WATCHTOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WATCHTOWER);
         CASTLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.CASTLE);
         IRON_GOLEM_BUILDING.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.IRON_GOLEM_BUILDING);
+        COBBLE_COLOSSUS_BUILDING.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.COBBLE_COLOSSUS_BUILDING);
         SHRINE_OF_PROSPERITY.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SHRINE_OF_PROSPERITY);
         VILLAGER_MARKET.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.VILLAGER_MARKET);
         // Piglins

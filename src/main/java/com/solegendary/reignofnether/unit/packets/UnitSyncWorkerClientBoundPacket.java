@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.fogofwar.FogOfWarServerEvents;
 import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -38,6 +39,17 @@ public class UnitSyncWorkerClientBoundPacket {
                     bp == null ? new BlockPos(0,0,0) : bp,
                     workerUnit.getGatherResourceGoal().getGatherTicksLeft(),
                     farm == null ? new BlockPos(0,0,0) : farm.originPos)
+            );
+        } else if (entity instanceof Unit unit && unit.getBuildRepairGoal() != null) {
+            // non-worker builders (eg. golem smiths) only need the isBuilding flag synced for animation purposes
+            FogOfWarServerEvents.sendToPlayersWhoCanSee(entity,
+                new UnitSyncWorkerClientBoundPacket(entity.getId(),
+                    unit.getBuildRepairGoal().isBuilding(),
+                    false,
+                    ResourceName.NONE,
+                    new BlockPos(0,0,0),
+                    0,
+                    new BlockPos(0,0,0))
             );
         }
     }

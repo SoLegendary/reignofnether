@@ -824,7 +824,7 @@ public class UnitServerEvents {
                     if (entity instanceof VillagerUnit vUnit && vUnit.isVeteran())
                         UnitSyncClientboundPacket.makeVillagerVeteran(vUnit);
                 }
-                if (entity instanceof WorkerUnit) {
+                if (entity instanceof WorkerUnit || (entity instanceof Unit u && u.getBuildRepairGoal() != null)) {
                     UnitSyncWorkerClientBoundPacket.sendSyncWorkerPacket(entity);
                 }
                 if (entity instanceof UnitInventory inv) {

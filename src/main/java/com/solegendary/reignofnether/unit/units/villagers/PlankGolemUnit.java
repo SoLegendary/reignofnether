@@ -212,7 +212,7 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
     final static public float movementSpeed = 0.25f;
     final static public float rangedDamageResist = 0.0f;
 
-    final static private int ATTACK_WINDUP_TICKS = 8;
+    final static private int ATTACK_WINDUP_TICKS = 6;
     final static private double ARROW_SPAWN_FORWARD_OFFSET = 0.5;
     final static private double ARROW_SPAWN_VERTICAL_OFFSET = 0.1;
 

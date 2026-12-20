@@ -21,6 +21,7 @@ import com.solegendary.reignofnether.building.buildings.piglins.FlameSanctuary;
 import com.solegendary.reignofnether.building.buildings.piglins.Fortress;
 import com.solegendary.reignofnether.building.buildings.piglins.PortalBasic;
 import com.solegendary.reignofnether.building.buildings.placements.BeaconPlacement;
+import com.solegendary.reignofnether.building.buildings.placements.CobbleColossusPlacement;
 import com.solegendary.reignofnether.building.buildings.placements.PortalPlacement;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractStockpile;
@@ -37,7 +38,6 @@ import com.solegendary.reignofnether.fogofwar.FrozenChunkClientboundPacket;
 import com.solegendary.reignofnether.gamerules.GameruleClient;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
-import com.solegendary.reignofnether.items.ItemServerEvents;
 import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.player.RTSPlayer;
@@ -71,6 +71,7 @@ import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.unit.units.monsters.SilverfishUnit;
+import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import com.solegendary.reignofnether.unit.units.villagers.VillagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.VillagerUnitProfession;
 import com.solegendary.reignofnether.util.MiscUtil;
@@ -362,13 +363,14 @@ public class BuildingPlacement {
             this.blockPlaceQueue.add(block);
     }
 
-    public ArrayList<WorkerUnit> getBuilders() {
-        ArrayList<WorkerUnit> builders = new ArrayList<>();
+    // includes WorkerUnit builders as well as other units (eg. golem smiths) that have their own BuildRepairGoal
+    public ArrayList<Unit> getBuilders() {
+        ArrayList<Unit> builders = new ArrayList<>();
         for (LivingEntity entity : UnitServerEvents.getAllUnits()) {
-            if (entity instanceof WorkerUnit workerUnit) {
-                BuildRepairGoal goal = workerUnit.getBuildRepairGoal();
+            if (entity instanceof Unit unit) {
+                BuildRepairGoal goal = unit.getBuildRepairGoal();
                 if (goal != null && goal.getBuildingTarget() == this && goal.isBuilding()) {
-                    builders.add(workerUnit);
+                    builders.add(unit);
                 }
             }
         }
@@ -577,7 +579,7 @@ public class BuildingPlacement {
                 }
             }
             if (getBuilding() instanceof AbstractBridge) {
-                ArrayList<WorkerUnit> builders = getBuilders();
+                ArrayList<Unit> builders = getBuilders();
                 if (!builders.isEmpty()) {
                     BlockPos builderPos = ((LivingEntity) builders.get(new Random().nextInt(builders.size()))).getOnPos();
                     validBlocks.sort(Comparator.comparing(bb -> bb.getBlockPos().distSqr(builderPos)));
@@ -991,18 +993,21 @@ public class BuildingPlacement {
     }
 
     private void handleServerTick(ServerLevel serverLevel, float blocksPlaced, float blocksTotal) {
-        ArrayList<WorkerUnit> workerUnits = getBuilders();
-        int builderCount = workerUnits.size();
+        ArrayList<Unit> builderUnits = getBuilders();
+        int builderCount = builderUnits.size();
 
-        for (WorkerUnit workerUnit : workerUnits) {
-            if (workerUnit instanceof VillagerUnit vUnit && vUnit.getUnitProfession() == VillagerUnitProfession.MASON) {
+        for (Unit builderUnit : builderUnits) {
+            if (builderUnit instanceof VillagerUnit vUnit && vUnit.getUnitProfession() == VillagerUnitProfession.MASON) {
                 if (vUnit.isVeteran())
                     builderCount += 2;
                 else
                     builderCount += 1;
             }
-            if (((Mob) workerUnit).getActiveEffectsMap().containsKey(MobEffects.DIG_SPEED) ||
-                ((Mob) workerUnit).getActiveEffectsMap().containsKey(MobEffectRegistrar.TEMPORARY_EFFICIENCY.get()))
+            if (builderUnit instanceof GolemSmithUnit && this instanceof CobbleColossusPlacement) {
+                builderCount += 3;
+            }
+            if (((Mob) builderUnit).getActiveEffectsMap().containsKey(MobEffects.DIG_SPEED) ||
+                ((Mob) builderUnit).getActiveEffectsMap().containsKey(MobEffectRegistrar.TEMPORARY_EFFICIENCY.get()))
                 builderCount += 1;
         }
 
@@ -1048,16 +1053,16 @@ public class BuildingPlacement {
 
                 if (msToNextBuild <= 0) {
                     msToNextBuild += msPerBuild;
-                    Collections.shuffle(workerUnits);
-                    if (!workerUnits.isEmpty()) {
-                        WorkerUnit wUnit = workerUnits.get(0);
-                        String ownerName = ((Unit) wUnit).getOwnerName();
+                    Collections.shuffle(builderUnits);
+                    if (!builderUnits.isEmpty()) {
+                        Unit bUnit = builderUnits.get(0);
+                        String ownerName = bUnit.getOwnerName();
                         var count = 0;
                         for (BuildingPlacement placement : BuildingServerEvents.getBuildings()) {
                             if (!placement.ownerName.equals(ownerName)) continue;
                             count++;
                             if (count <= 1) continue;
-                            if (wUnit instanceof VillagerUnit vUnit) {
+                            if (bUnit instanceof VillagerUnit vUnit) {
                                 vUnit.incrementMasonExp();
                                 break;
                             }

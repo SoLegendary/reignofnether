@@ -95,7 +95,7 @@ public class RockProjectile extends ThrowableProjectile {
         if (hit instanceof LivingEntity livingHit) {
             // knock back along the rock's own direction of travel rather than the shooter's facing, since a
             // high lob can be travelling a very different way to wherever the shooter was aiming from
-            Vec3 dir = getDeltaMovement().multiply(1, 0, 1);
+            Vec3 dir = getDeltaMovement().multiply(-1, 0, -1);
             if (dir.lengthSqr() > 1.0E-6)
                 livingHit.knockback(KNOCKBACK_STRENGTH, dir.x, dir.z);
         }
