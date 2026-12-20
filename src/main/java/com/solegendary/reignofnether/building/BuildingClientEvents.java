@@ -545,9 +545,9 @@ public class BuildingClientEvents {
 
                 ArrayList<Integer> builderIds = new ArrayList<>();
                 for (LivingEntity builderEntity : getSelectedUnits())
-                    if (builderEntity instanceof WorkerUnit workerUnit) {
+                    if (builderEntity instanceof Unit bUnit && bUnit.getBuildRepairGoal() != null) {
                         builderIds.add(builderEntity.getId());
-                        if (inFog) {
+                        if (inFog && builderEntity instanceof WorkerUnit workerUnit) {
                             if (!Keybindings.shiftMod.isDown())
                                 workerUnit.getExploreBuildLocationGoal().getFogQueuedBlocksToDraw().clear();
                             workerUnit.getExploreBuildLocationGoal().getFogQueuedBlocksToDraw().put(originPos, new ArrayList<>(blocksToDraw));

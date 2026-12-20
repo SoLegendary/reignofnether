@@ -53,6 +53,7 @@ Quality of Life
 [❌] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [🟡] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
+[❌] Default camera sensitivity increased from 10 to 15
 
 Bugfixes
 --------

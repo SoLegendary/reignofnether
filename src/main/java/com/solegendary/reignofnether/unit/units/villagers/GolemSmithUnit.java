@@ -18,6 +18,7 @@ import com.solegendary.reignofnether.hero.HeroClientboundPacket;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.registrars.ParticleRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -32,6 +33,7 @@ import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
 import com.solegendary.reignofnether.unit.modelling.animations.GolemSmithAnimations;
+import com.solegendary.reignofnether.util.ParticleUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.core.BlockPos;
@@ -449,12 +451,13 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
 
         float healAmount = HandyHero.getHealForRank(ability.getRank(this));
         float missingHealth = target.getMaxHealth() - target.getHealth();
-        float overheal = Math.max(0, healAmount - missingHealth);
+        float overheal = Math.max(0, healAmount - missingHealth) * 0.5f;
         target.heal(healAmount);
         if (overheal > 0)
             target.setAbsorptionAmount(target.getAbsorptionAmount() + overheal);
 
         SoundClientboundPacket.playSoundAtPos(SoundAction.HANDY_HERO, target.blockPosition());
+        ParticleUtil.addParticleExplosion(ParticleRegistrar.LEVEL_UP.get(), 10, target.level(), target.getEyePosition());
     }
 
     // runs server-side when the channel completes: the worked-on block breaks and a Plank Golem takes its place

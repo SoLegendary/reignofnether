@@ -1,13 +1,9 @@
 package com.solegendary.reignofnether.ability.heroAbilities.golemsmith;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.ability.AbilityClientboundPacket;
 import com.solegendary.reignofnether.ability.HeroAbility;
-import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.Buildings;
-import com.solegendary.reignofnether.building.BuildingPlacement;
-import com.solegendary.reignofnether.building.buildings.placements.CobbleColossusPlacement;
-import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -16,22 +12,21 @@ import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
-import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Rotation;
 
 import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 
-// ultimate: places a Cobble Colossus building (see CobbleColossusBuilding) at the targeted ground position for
-// the Golem Smith to build; cost and cooldown incurred on placement
+// ultimate: selects the Cobble Colossus building for the normal click-to-place flow (ghost preview, rotation,
+// standard server-side placement validation), exactly like any other building - see CobbleColossusBuilding.
+// Mana cost and cooldown are only charged once BuildingServerEvents.placeBuilding actually succeeds for a golem
+// smith with this ability ready (see its "Handle special building (Cobble Colossus)" case), not when this
+// button is pressed
 public class BuildCobbleColossus extends HeroAbility {
 
     public static final int MANA_COST = 120;
@@ -54,10 +49,10 @@ public class BuildCobbleColossus extends HeroAbility {
         AbilityButton button = new AbilityButton("Cobble Colossus",
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_colossus.png"),
                 hotkey,
-                () -> CursorClientEvents.getLeftClickAction() == UnitAction.COBBLE_COLOSSUS,
+                () -> BuildingClientEvents.getBuildingToPlace() == Buildings.COBBLE_COLOSSUS_BUILDING,
                 () -> getRank(hero) == 0,
                 () -> true,
-                () -> CursorClientEvents.setLeftClickAction(UnitAction.COBBLE_COLOSSUS),
+                () -> BuildingClientEvents.setBuildingToPlace(Buildings.COBBLE_COLOSSUS_BUILDING),
                 null,
                 getTooltipLines(hero),
                 this,
@@ -101,32 +96,5 @@ public class BuildCobbleColossus extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip3"))
         );
-    }
-
-    @Override
-    public void use(Level level, Unit unitUsing, BlockPos targetBp) {
-        if (level.isClientSide() || !(unitUsing instanceof GolemSmithUnit golemSmith) || getRank(golemSmith) < 1)
-            return;
-
-        BuildingPlacement placed = BuildingServerEvents.placeBuilding(
-                Buildings.COBBLE_COLOSSUS_BUILDING,
-                targetBp,
-                Rotation.NONE,
-                golemSmith.getOwnerName(),
-                new int[0],
-                false,
-                false,
-                false,
-                false
-        );
-        if (!(placed instanceof CobbleColossusPlacement colossusPlacement))
-            return;
-
-        colossusPlacement.casterUnitId = golemSmith.getId();
-        golemSmith.getBuildRepairGoal().setBuildingTarget(colossusPlacement);
-
-        golemSmith.setMana(golemSmith.getMana() - getManaCost(golemSmith));
-        this.setToMaxCooldown(golemSmith);
-        AbilityClientboundPacket.sendSetCooldownPacket(golemSmith.getId(), this.action, this.cooldownMax);
     }
 }

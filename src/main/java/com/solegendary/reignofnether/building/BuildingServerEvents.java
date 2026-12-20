@@ -18,6 +18,7 @@ import com.solegendary.reignofnether.building.buildings.piglins.FlameSanctuary;
 import com.solegendary.reignofnether.building.buildings.placements.*;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.buildings.villagers.Blacksmith;
+import com.solegendary.reignofnether.building.buildings.villagers.CobbleColossusBuilding;
 import com.solegendary.reignofnether.building.buildings.villagers.IronGolemBuilding;
 import com.solegendary.reignofnether.building.buildings.villagers.Library;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingServerEvents;
@@ -36,6 +37,7 @@ import com.solegendary.reignofnether.survival.SurvivalServerEvents;
 import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
+import com.solegendary.reignofnether.unit.goals.BuildRepairGoal;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
@@ -392,7 +394,29 @@ public class BuildingServerEvents {
                 break;
             }
         }
+        GolemSmithUnit colossusCaster = null; // set below if this is a Cobble Colossus placement; charged on success
         if (newBuilding != null && !buildingExists && serverLevel != null) {
+
+            // Handle special building (Cobble Colossus): require one of the builders to be a golem smith who has
+            // the ability ready (rank, cooldown, mana) - it pays the ability's cost once placement succeeds below
+            if (newBuilding.getBuilding() instanceof CobbleColossusBuilding) {
+                for (int id : builderUnitIds) {
+                    Entity entity = serverLevel.getEntity(id);
+                    if (entity instanceof GolemSmithUnit golemSmith && golemSmith.getOwnerName().equals(ownerName)) {
+                        BuildCobbleColossus ability = golemSmith.getHeroAbility(BuildCobbleColossus.class);
+                        if (ability != null && ability.getRank(golemSmith) >= 1 &&
+                            (ability.isOffCooldown(golemSmith) || ability.canBypassCooldown(golemSmith)) &&
+                            golemSmith.getMana() >= ability.getManaCost(golemSmith)) {
+                            colossusCaster = golemSmith;
+                            break;
+                        }
+                    }
+                }
+                if (colossusCaster == null && !fromCommand) {
+                    FogBuildingClientboundPacket.removeFogQueuedBuilding(originPos);
+                    return null;
+                }
+            }
 
             // Handle special building (Iron Golem)
             if (newBuilding.getBuilding() instanceof IronGolemBuilding) {
@@ -501,6 +525,18 @@ public class BuildingServerEvents {
 
             assignBuilderUnits(builderUnitIds, queue, newBuilding);
 
+            // charge the golem smith that cast the ability only once the colossus is actually placed, and
+            // remember it so cancelling the building can refund mana/cooldown proportionally (see cancelBuilding)
+            if (colossusCaster != null && newBuilding instanceof CobbleColossusPlacement ccp) {
+                BuildCobbleColossus ability = colossusCaster.getHeroAbility(BuildCobbleColossus.class);
+                if (ability != null) {
+                    ccp.casterUnitId = colossusCaster.getId();
+                    colossusCaster.setMana(colossusCaster.getMana() - ability.getManaCost(colossusCaster));
+                    ability.setToMaxCooldown(colossusCaster);
+                    AbilityClientboundPacket.sendSetCooldownPacket(colossusCaster.getId(), ability.action, ability.cooldownMax);
+                }
+            }
+
             for (LivingEntity entity : UnitServerEvents.getAllUnits()) {
                 if (entity instanceof Unit unit && unit.getOwnerName().equals(ownerName) &&
                         newBuilding.isPosInsideBuilding(entity.getOnPos().above().above()) &&
@@ -556,20 +592,23 @@ public class BuildingServerEvents {
 
         for (int id : builderUnitIds) {
             Entity entity = serverLevel.getEntity(id);
-            if (entity instanceof WorkerUnit workerUnit) {
+            if (entity instanceof Unit unit && unit.getBuildRepairGoal() != null) {
+                BuildRepairGoal goal = unit.getBuildRepairGoal();
                 if (queue) {
-                    if (workerUnit.getBuildRepairGoal().queuedBuildings.isEmpty()) {
-                        ((Unit) entity).resetBehaviours();
-                        WorkerUnit.resetBehavioursExceptExploreBuild(workerUnit);
+                    if (goal.queuedBuildings.isEmpty()) {
+                        unit.resetBehaviours();
+                        if (entity instanceof WorkerUnit workerUnit)
+                            WorkerUnit.resetBehavioursExceptExploreBuild(workerUnit);
                     }
-                    workerUnit.getBuildRepairGoal().queuedBuildings.add(newBuilding);
-                    if (workerUnit.getBuildRepairGoal().getBuildingTarget() == null) {
-                        workerUnit.getBuildRepairGoal().startNextQueuedBuilding();
+                    goal.queuedBuildings.add(newBuilding);
+                    if (goal.getBuildingTarget() == null) {
+                        goal.startNextQueuedBuilding();
                     }
                 } else {
-                    ((Unit) entity).resetBehaviours();
-                    WorkerUnit.resetBehavioursExceptExploreBuild(workerUnit);
-                    workerUnit.getBuildRepairGoal().setBuildingTarget(newBuilding);
+                    unit.resetBehaviours();
+                    if (entity instanceof WorkerUnit workerUnit)
+                        WorkerUnit.resetBehavioursExceptExploreBuild(workerUnit);
+                    goal.setBuildingTarget(newBuilding);
                 }
             }
         }
