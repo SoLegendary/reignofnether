@@ -570,4 +570,9 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         AABB aabb = this.getBoundingBox().inflate(0f, 0, 0f);
         return aabb.setMaxY(aabb.maxY + 0.5f);
     }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return 0.5f;
+    }
 }

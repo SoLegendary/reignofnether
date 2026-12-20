@@ -40,7 +40,7 @@ public class CobbleColossusBuilding extends ProductionBuilding {
 
         this.buildTimeModifier = 3.4f;
 
-        this.startingBlockTypes.add(Blocks.JUNGLE_FENCE);
+        this.startingBlockTypes.add(Blocks.COBBLESTONE);
     }
 
     @Override
