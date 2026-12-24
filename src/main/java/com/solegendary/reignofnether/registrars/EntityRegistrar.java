@@ -201,7 +201,7 @@ public class EntityRegistrar {
 
     public static final RegistryObject<EntityType<CobbleColossusUnit>> COBBLE_COLOSSUS_UNIT = ENTITIES.register("cobble_colossus_unit",
             () -> EntityType.Builder.of(CobbleColossusUnit::new, MobCategory.CREATURE)
-                    .sized(EntityType.IRON_GOLEM.getWidth(), EntityType.IRON_GOLEM.getHeight())
+                    .sized(EntityType.RAVAGER.getWidth(), EntityType.RAVAGER.getHeight())
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_unit").toString()));
 

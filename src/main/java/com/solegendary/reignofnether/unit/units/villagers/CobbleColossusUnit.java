@@ -2,8 +2,18 @@ package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.abilities.AttackGround;
+import com.solegendary.reignofnether.blocks.RangeIndicator;
+import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.BuildingUtils;
+import com.solegendary.reignofnether.cursor.CursorClientEvents;
+import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
+import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.unit.Relationship;
+import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.controls.CobbleColossusMoveControl;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -18,35 +28,46 @@ import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.modelling.animations.CobbleColossusAnimations;
+import com.solegendary.reignofnether.unit.packets.UnitAnimationClientboundPacket;
+import com.solegendary.reignofnether.util.MiscUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // placeholder melee golem unit, a larger/stronger upgrade of CobbleGolemUnit, crafted by the GolemSmith
-public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerUnit, KeyframeAnimated {
+public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerUnit, KeyframeAnimated, RangeIndicator {
     public static final Abilities ABILITIES = new Abilities();
+    static {
+        ABILITIES.add(new AttackGround(CobbleColossusUnit.attackRange), Keybindings.abilitySlot1);
+    }
 
     //region
     @Override
@@ -96,8 +117,8 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     private MoveToTargetBlockGoal moveGoal;
     private SelectedTargetGoal<? extends LivingEntity> targetGoal;
     private ReturnResourcesGoal returnResourcesGoal;
-    private AbstractMeleeAttackUnitGoal attackGoal;
-    private MeleeAttackBuildingGoal attackBuildingGoal;
+    private CobbleColossusAttackGoal attackGoal;
+    private CobbleColossusAttackBuildingGoal attackBuildingGoal;
 
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public LivingEntity getFollowTarget() { return followTarget; }
@@ -158,8 +179,8 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     @Nullable
     public ResourceCost getCost() {return ResourceCosts.COBBLE_COLOSSUS;}
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
-    public Goal getAttackGoal() { return attackGoal; }
-    public Goal getAttackBuildingGoal() { return attackBuildingGoal; }
+    public CobbleColossusAttackGoal getAttackGoal() { return attackGoal; }
+    public CobbleColossusAttackBuildingGoal getAttackBuildingGoal() { return attackBuildingGoal; }
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
     public void setFollowTarget(@Nullable LivingEntity target) { this.followTarget = target; }
 
@@ -170,16 +191,27 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     // endregion
 
-    final static public float attackDamage = 14.0f;
-    final static public float attacksPerSecond = 0.4f;
-    final static public float attackRange = 3.5f;
+    final static public float attackDamage = 10.0f;
+    final static public float attacksPerSecond = 0.2f;
+    final static public float attackRange = 4f;
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
-    final static public float maxHealth = 150.0f;
-    final static public float armorValue = 4.0f;
+    final static public float maxHealth = 500.0f;
+    final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.2f;
     final static public float rangedDamageResist = 0.3f;
+
+    // the slam hits every enemy in a rectangle in front of the colossus' centre
+    final static public float SLAM_START_OFFSET = 0.0f; // blocks between the colossus' centre and the near edge of the area
+    final static public float SLAM_LENGTH = 8.0f; // from the near edge to the far edge
+    final static public float SLAM_WIDTH = 5.0f;
+    // attack-ground walks until the target spot is this close, so that it ends up inside the slam area
+    final static public float GROUND_ATTACK_REACH = SLAM_START_OFFSET + SLAM_LENGTH - 1.5f;
+
+    final static private float ATTACK_ANIM_SPEED = 0.8f; // the Attack animation plays 20% slower than it was authored
+    final static private int ATTACK_TOTAL_TICKS = 87; // 3.5s Attack animation length / ATTACK_ANIM_SPEED
+    final static private int ATTACK_HIT_TICKS = 49; // the slam lands 1.9583s into the Attack animation / ATTACK_ANIM_SPEED
 
     public int maxResources = 100;
 
@@ -196,7 +228,215 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     @Override
     public int getAttackWindupTicks() {
-        return 39;
+        return ATTACK_HIT_TICKS;
+    }
+
+    @Override
+    public float getAnimationSpeed() {
+        return ATTACK_ANIM_SPEED;
+    }
+
+    // the slam (see startAttack) is only ever driven from here so nothing can cancel it once it starts
+    private int attackTicksLeft = 0; // serverside only
+    private float attackYRot = 0;
+    private BuildingPlacement attackBuilding = null;
+
+    // true while a slam is in progress: the colossus can't turn, move or be given new commands
+    public boolean isAttackLocked() {
+        if (level().isClientSide())
+            return activeAnimDef == CobbleColossusAnimations.Attack && animateTicks > 0 && !stopActiveAnimation;
+        return attackTicksLeft > 0;
+    }
+
+    // not idle (so no auto-aggro or retaliating) while slamming or attack-grounding
+    @Override
+    public boolean isChanneling() {
+        return isAttackLocked() || (attackGoal != null && attackGoal.getGroundTarget() != null);
+    }
+
+    // attack-grounding can still be interrupted by any command
+    @Override
+    public boolean ignoreNonStopCommands() {
+        return isAttackLocked();
+    }
+
+    @Override
+    public void resetBehaviours() {
+        attackGoal.setGroundTarget(null); // a slam that's already in progress still finishes
+    }
+
+    public float turnTowards(double x, double z) {
+        return ((CobbleColossusMoveControl) getMoveControl()).turnTowards(x, z);
+    }
+
+    // serverside only: begin a slam in the direction we're facing, optionally damaging a building as well
+    public void startAttack(@Nullable BuildingPlacement building) {
+        if (level().isClientSide() || isAttackLocked())
+            return;
+        attackTicksLeft = ATTACK_TOTAL_TICKS;
+        attackYRot = getYRot();
+        attackBuilding = building;
+        UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.ATTACK_UNIT, this);
+        SoundClientboundPacket.playSoundAtPos(getAttackSound(), blockPosition());
+    }
+
+    private void tickAttack() {
+        if (attackTicksLeft <= 0)
+            return;
+        // stuns and freezes are the only thing that can interrupt a slam
+        if (hasEffect(MobEffectRegistrar.STUN.get()) || hasEffect(MobEffectRegistrar.FREEZE.get())) {
+            attackTicksLeft = 0;
+            attackBuilding = null;
+            UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.STOP, this);
+            return;
+        }
+        // lock rotation (including the previous values the renderer interpolates from)
+        setYRot(attackYRot);
+        yRotO = attackYRot;
+        yBodyRot = attackYRot;
+        yBodyRotO = attackYRot;
+        yHeadRot = attackYRot;
+        yHeadRotO = attackYRot;
+        getNavigation().stop();
+
+        attackTicksLeft -= 1;
+        if (attackTicksLeft == ATTACK_TOTAL_TICKS - ATTACK_HIT_TICKS)
+            onAttackHit();
+    }
+
+    private void onAttackHit() {
+        this.swing(InteractionHand.MAIN_HAND);
+        doSlamParticles();
+        for (LivingEntity target : getSlamTargets())
+            this.doHurtTarget(target);
+        Set<BuildingPlacement> buildings = getSlamBuildings();
+        if (attackBuilding != null)
+            buildings.add(attackBuilding);
+        for (BuildingPlacement building : buildings)
+            attackBuildingGoal.damageBuilding(building);
+        attackBuilding = null;
+        attackGoal.onSlamHit();
+    }
+
+    // non-allied buildings with a block in any column of the slam area, from just below to just above our feet
+    private Set<BuildingPlacement> getSlamBuildings() {
+        Set<BuildingPlacement> buildings = new HashSet<>();
+        for (BlockPos columnBp : getSlamAreaBps(level(), getX(), getZ(), attackYRot)) {
+            for (int y = getBlockY() - 1; y <= getBlockY() + 2; y++) {
+                BuildingPlacement building = BuildingUtils.findBuilding(false, new BlockPos(columnBp.getX(), y, columnBp.getZ()));
+                if (building != null && building.isAttackable() && !MiscUtil.isAlliedOrOwned(level(), getOwnerName(), building.ownerName))
+                    buildings.add(building);
+            }
+        }
+        return buildings;
+    }
+
+    // debris from the solid block under every column of the slam area (particles only, as the break-block level event
+    // would play a break sound for each block)
+    private void doSlamParticles() {
+        if (!(level() instanceof ServerLevel serverLevel))
+            return;
+        for (BlockPos topBp : getSlamAreaBps(serverLevel, getX(), getZ(), attackYRot)) {
+            BlockPos groundBp = topBp;
+            for (int i = 0; i < 4 && !MiscUtil.isSolidBlocking(serverLevel, groundBp); i++)
+                groundBp = groundBp.below();
+            if (!MiscUtil.isSolidBlocking(serverLevel, groundBp))
+                continue;
+            serverLevel.sendParticles(
+                    new BlockParticleOption(ParticleTypes.BLOCK, serverLevel.getBlockState(groundBp)),
+                    groundBp.getX() + 0.5, groundBp.getY() + 1.05, groundBp.getZ() + 0.5,
+                    6, 0.3, 0.1, 0.3, 0.1
+            );
+        }
+    }
+
+    private List<LivingEntity> getSlamTargets() {
+        List<LivingEntity> targets = new ArrayList<>();
+        AABB searchArea = getBoundingBox().inflate(SLAM_START_OFFSET + SLAM_LENGTH + 1, 2, SLAM_START_OFFSET + SLAM_LENGTH + 1);
+        for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, searchArea)) {
+            if (entity == this || !entity.isAlive() || entity.isSpectator() ||
+                (entity instanceof Player player && player.isCreative()) ||
+                (entity instanceof Unit unit && unit.isGarrisoned()))
+                continue;
+            // neutral units are only hit if we're deliberately attacking them
+            Relationship rs = UnitServerEvents.getUnitToEntityRelationship(this, entity);
+            if (rs == Relationship.FRIENDLY)
+                continue;
+            if (entity.getY() >= getY() + 2 || entity.getBoundingBox().maxY <= getY() - 1)
+                continue;
+            if (isInSlamArea(getX(), getZ(), attackYRot, entity.getX(), entity.getZ(), entity.getBbWidth() / 2))
+                targets.add(entity);
+        }
+        return targets;
+    }
+
+    // whether a point is inside the slam rectangle of a colossus at the given origin and facing, grown by margin on all sides
+    public static boolean isInSlamArea(double originX, double originZ, float yRot, double x, double z, double margin) {
+        double yawRad = Math.toRadians(yRot);
+        double forwardX = -Math.sin(yawRad);
+        double forwardZ = Math.cos(yawRad);
+        double dx = x - originX;
+        double dz = z - originZ;
+        double forward = dx * forwardX + dz * forwardZ;
+        double sideways = dx * forwardZ - dz * forwardX;
+        return forward >= SLAM_START_OFFSET - margin && forward <= SLAM_START_OFFSET + SLAM_LENGTH + margin &&
+                Math.abs(sideways) <= SLAM_WIDTH / 2 + margin;
+    }
+
+    private static Set<BlockPos> getSlamAreaBps(Level level, double originX, double originZ, float yRot) {
+        Set<BlockPos> bps = new HashSet<>();
+        int extent = (int) Math.ceil(Math.hypot(SLAM_START_OFFSET + SLAM_LENGTH, SLAM_WIDTH / 2));
+        for (int x = Mth.floor(originX) - extent; x <= Mth.floor(originX) + extent; x++) {
+            for (int z = Mth.floor(originZ) - extent; z <= Mth.floor(originZ) + extent; z++) {
+                if (isInSlamArea(originX, originZ, yRot, x + 0.5, z + 0.5, 0))
+                    bps.add(new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z));
+            }
+        }
+        return bps;
+    }
+
+    // RangeIndicator: while choosing an attack-ground target, highlight the slam area as it would land once the colossus
+    // has walked up to the cursor and turned to face it
+    private Set<BlockPos> highlightBps = new HashSet<>();
+    private BlockPos lastOnPos = new BlockPos(0,0,0);
+    private BlockPos lastCursorPos = new BlockPos(0,0,0);
+
+    @Override public float[] getHighlightRgb() { return new float[]{0.8f, 0f, 0f}; }
+    @Override public Set<BlockPos> getHighlightBps() { return highlightBps; }
+    @Override public void setHighlightBps(Set<BlockPos> bps) { highlightBps = bps; }
+
+    private boolean isPreviewingAttackGround() {
+        return CursorClientEvents.getLeftClickAction() == UnitAction.ATTACK_GROUND &&
+                CursorClientEvents.getPreselectedBlockPos() != null &&
+                UnitClientEvents.getSelectedUnits().contains(this);
+    }
+
+    // while slamming the area is shown to everyone who can see the colossus, not just whoever has it selected
+    @Override
+    public boolean showOnlyWhenSelected() {
+        return !isAttackLocked();
+    }
+
+    @Override
+    public void updateHighlightBps(Level level) {
+        if (level == null || !level.isClientSide())
+            return;
+        Set<BlockPos> bps = new HashSet<>();
+        if (isAttackLocked()) {
+            // rotation is locked so our own facing is where the slam will land
+            bps = getSlamAreaBps(level, getX(), getZ(), getYRot());
+        } else if (isPreviewingAttackGround()) {
+            BlockPos cursor = CursorClientEvents.getPreselectedBlockPos();
+            double dx = cursor.getX() + 0.5 - getX();
+            double dz = cursor.getZ() + 0.5 - getZ();
+            double dist = Math.hypot(dx, dz);
+            if (dist > 0.01) {
+                float yRot = (float) (Mth.atan2(dz, dx) * (180F / (float) Math.PI)) - 90.0F;
+                double standDist = Math.max(0, dist - GROUND_ATTACK_REACH);
+                bps = getSlamAreaBps(level, getX() + dx / dist * standDist, getZ() + dz / dist * standDist, yRot);
+            }
+        }
+        setHighlightBps(bps);
     }
 
     // non-looping animations
@@ -263,23 +503,43 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
                 .add(Attributes.FOLLOW_RANGE, Unit.getFollowRange())
                 .add(Attributes.ARMOR, CobbleColossusUnit.armorValue)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0f)
+                .add(Attributes.ATTACK_KNOCKBACK, 0.8f) // adds half of this on top of the 0.4 every hit already has, doubling it
                 .add(AttributeRegistrar.ATTACK_DAMAGE.get(), attackDamage)
                 .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), attacksPerSecond)
                 .add(AttributeRegistrar.ATTACK_RANGE.get(), attackRange)
                 .add(AttributeRegistrar.AGGRO_RANGE.get(), aggroRange)
                 .add(AttributeRegistrar.SIGHT_RANGE.get(), Unit.DEFAULT_SIGHT_RANGE)
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), rangedDamageResist)
-                .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0);
+                .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0)
+                .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 2.0);
     }
+
+    // can't be pushed, but still retains collision and can push others
+    @Override
+    public void push(double x, double y, double z) { }
 
     public void tick() {
         this.setCanPickUpLoot(true);
         super.tick();
+        tickAttack();
         Unit.tick(this);
         AttackerUnit.tick(this);
 
-        if (level().isClientSide() && animateTicks > 0) {
-            animateTicks -= 1;
+        if (level().isClientSide()) {
+            if (animateTicks > 0)
+                animateTicks -= 1;
+
+            // the slam area stays shown for as long as the slam is in progress (refreshed every tick as our client-side
+            // facing can still be settling at the start), otherwise the attack-ground indicator follows the cursor
+            boolean previewing = isPreviewingAttackGround();
+            if (isAttackLocked() ? true :
+                    previewing ? (!lastOnPos.equals(getOnPos()) || !lastCursorPos.equals(CursorClientEvents.getPreselectedBlockPos()))
+                               : !highlightBps.isEmpty()) {
+                updateHighlightBps(level());
+            }
+            lastOnPos = getOnPos();
+            if (previewing)
+                lastCursorPos = CursorClientEvents.getPreselectedBlockPos();
         }
     }
 
@@ -306,8 +566,8 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         this.moveGoal = new MoveToTargetBlockGoal(this, false, 0);
         this.targetGoal = new SelectedTargetGoal<>(this, true, true);
         this.itemGoal = new UnitItemGoal(this);
-        this.attackGoal = new MeleeWindupAttackUnitGoal(this, false);
-        this.attackBuildingGoal = new MeleeWindupAttackBuildingGoal(this);
+        this.attackGoal = new CobbleColossusAttackGoal(this);
+        this.attackBuildingGoal = new CobbleColossusAttackBuildingGoal(this);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
     }
 
@@ -321,5 +581,17 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.targetSelector.addGoal(2, targetGoal);
         this.goalSelector.addGoal(3, moveGoal);
+    }
+
+    @Override
+    public AABB getInflatedSelectionBox() {
+        float inflate = (EntityType.IRON_GOLEM.getWidth() + 3.0f - getBbWidth()) / 2;
+        AABB aabb = this.getBoundingBox().inflate(inflate, 0, inflate);
+        return aabb.setMaxY(aabb.minY + EntityType.IRON_GOLEM.getHeight() + 2.0f);
+    }
+
+    @Override
+    public float getHealthBarYOffset() {
+        return 2.0f + EntityType.IRON_GOLEM.getHeight() - getBbHeight();
     }
 }

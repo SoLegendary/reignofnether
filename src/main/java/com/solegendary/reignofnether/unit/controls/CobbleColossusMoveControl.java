@@ -17,12 +17,37 @@ public class CobbleColossusMoveControl extends MoveControl {
     private static final float MAX_TURN_DEGREES_PER_TICK = 15.0F;
     private static final float MOVE_START_ANGLE_THRESHOLD = 30.0F;
 
+    private final CobbleColossusUnit colossus;
+
     public CobbleColossusMoveControl(CobbleColossusUnit pColossus) {
         super(pColossus);
+        this.colossus = pColossus;
+    }
+
+    // turns in place towards a position at the same capped rate as when moving, and returns how many degrees
+    // (always >= 0) it still has left to turn afterwards
+    public float turnTowards(double x, double z) {
+        float desiredYaw = (float) (Mth.atan2(z - this.mob.getZ(), x - this.mob.getX()) * (180F / (float) Math.PI)) - 90.0F;
+        this.mob.setYRot(this.rotlerp(this.mob.getYRot(), desiredYaw, MAX_TURN_DEGREES_PER_TICK));
+
+        // vanilla only turns yBodyRot (the actually-rendered facing) to follow real XZ displacement each tick,
+        // so while we're deliberately holding speed at 0 to turn in place it would otherwise stay frozen and
+        // then snap hard once movement starts; force it to track our own capped yRot instead, every tick
+        this.mob.yBodyRot = this.mob.getYRot();
+        this.mob.yHeadRot = this.mob.getYRot();
+
+        return Math.abs(Mth.wrapDegrees(desiredYaw - this.mob.getYRot()));
     }
 
     @Override
     public void tick() {
+        // mid-attack: stand still, any wanted movement is discarded
+        if (colossus.isAttackLocked()) {
+            this.operation = Operation.WAIT;
+            this.mob.setSpeed(0.0F);
+            this.mob.setZza(0.0F);
+            return;
+        }
         if (this.operation == Operation.MOVE_TO) {
             this.operation = Operation.WAIT;
             double dx = this.wantedX - this.mob.getX();
@@ -34,16 +59,7 @@ public class CobbleColossusMoveControl extends MoveControl {
                 return;
             }
 
-            float desiredYaw = (float) (Mth.atan2(dz, dx) * (180F / (float) Math.PI)) - 90.0F;
-            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), desiredYaw, MAX_TURN_DEGREES_PER_TICK));
-
-            // vanilla only turns yBodyRot (the actually-rendered facing) to follow real XZ displacement each tick,
-            // so while we're deliberately holding speed at 0 to turn in place it would otherwise stay frozen and
-            // then snap hard once movement starts; force it to track our own capped yRot instead, every tick
-            this.mob.yBodyRot = this.mob.getYRot();
-            this.mob.yHeadRot = this.mob.getYRot();
-
-            float angleDiff = Math.abs(Mth.wrapDegrees(desiredYaw - this.mob.getYRot()));
+            float angleDiff = turnTowards(this.wantedX, this.wantedZ);
             if (angleDiff > MOVE_START_ANGLE_THRESHOLD) {
                 this.mob.setSpeed(0.0F);
                 return;

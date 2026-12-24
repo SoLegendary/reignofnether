@@ -158,7 +158,7 @@ public class PortraitRendererModifiers {
             yOffset = -6;
             scale = -7;
         } else if (entity instanceof CobbleColossusUnit) {
-            yOffset = -82;
+            yOffset = -62;
             scale = -36;
         } else if (entity instanceof CobbleGolemUnit) {
             yOffset = 0;

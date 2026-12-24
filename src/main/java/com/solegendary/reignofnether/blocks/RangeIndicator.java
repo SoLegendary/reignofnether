@@ -126,6 +126,10 @@ public interface RangeIndicator {
     }
     public default void setHighlightBps(Set<BlockPos> bps) { }
     public Set<BlockPos> getHighlightBps();
+    // rgb of the highlighted blocks, green by default
+    public default float[] getHighlightRgb() {
+        return new float[]{0f, 0.8f, 0f};
+    }
     public default boolean showOnlyWhenSelected() {
         return true;
     }

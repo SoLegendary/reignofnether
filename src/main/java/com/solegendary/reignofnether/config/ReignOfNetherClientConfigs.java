@@ -30,7 +30,7 @@ public class ReignOfNetherClientConfigs {
         PLAYER_COLOR_NEUTRAL = BUILDER.define("player_color_neutral", PlayerColors.COLOR_NEUTRAL.id);
         PLAYER_COLOR_ENEMY = BUILDER.define("player_color_enemy", PlayerColors.COLOR_HOSTILE.id);
         USE_PLAYER_COLORS = BUILDER.define("use_player_colors", false);
-        CAMERA_SENSITIVITY = BUILDER.define("camera_sensitivity", 10);
+        CAMERA_SENSITIVITY = BUILDER.define("camera_sensitivity", 15);
         SQUARE_MINIMAP = BUILDER.define("square_minimap", false);
         SPEC = BUILDER.build();
     }

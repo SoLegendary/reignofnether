@@ -31,6 +31,8 @@ Balance
 [❌] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
 [❌] Avatar of War damage bonus reduced from 40% to 20%
 
+[❌] Enchanted tether duration and cooldown increased by 10s at all ranks
+
 New Items
 ---------
 [❌] Eye of Ender - Creates an untargetable entity granting vision across a 12-block radius for 3mins
@@ -54,6 +56,8 @@ Quality of Life
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [🟡] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
 [❌] Default camera sensitivity increased from 10 to 15
+[❌] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
+    - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
 
 Bugfixes
 --------
