@@ -31,11 +31,11 @@ public class TauntingCry extends HeroAbility {
 
     public static final int RANGE = 6;
     private static final int CD_MAX_SECONDS = 40 * ResourceCost.TICKS_PER_SECOND;
-    public int duration = 4 * ResourceCost.TICKS_PER_SECOND;
+    public int duration = 5 * ResourceCost.TICKS_PER_SECOND;
     public static final float DAMAGE_MULT = 0.5f;
 
     public TauntingCry() {
-        super(3, 75, UnitAction.TAUNTING_CRY, CD_MAX_SECONDS, RANGE, 0, false);
+        super(3, 60, UnitAction.TAUNTING_CRY, CD_MAX_SECONDS, RANGE, 0, false);
     }
 
     @Override
@@ -50,11 +50,11 @@ public class TauntingCry extends HeroAbility {
     @Override
     public void updateStatsForRank(HeroUnit hero) {
         if (getRank(hero) == 1) {
-            duration = 4 * ResourceCost.TICKS_PER_SECOND;
+            duration = 5 * ResourceCost.TICKS_PER_SECOND;
         } else if (getRank(hero) == 2) {
-            duration = 6 * ResourceCost.TICKS_PER_SECOND;
+            duration = 7 * ResourceCost.TICKS_PER_SECOND;
         } else if (getRank(hero) == 3) {
-            duration= 8 * ResourceCost.TICKS_PER_SECOND;
+            duration= 9 * ResourceCost.TICKS_PER_SECOND;
         }
     }
 

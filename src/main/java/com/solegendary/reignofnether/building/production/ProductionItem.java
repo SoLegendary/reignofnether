@@ -63,6 +63,11 @@ public abstract class ProductionItem {
 
     public abstract String getItemName();
 
+    // other items that are started via this item's button, so any building which offers this item must also accept them
+    public List<ProductionItem> getLinkedItems() {
+        return List.of();
+    }
+
     public boolean canAfford(ProductionPlacement pp) {
         for (Resources resources : ResourcesServerEvents.resourcesList)
             if (resources.ownerName.equals(pp.ownerName))

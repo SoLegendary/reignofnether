@@ -7,6 +7,8 @@
 
 Balance
 -------
+[✅] Default max population raised from 150 to 200
+
 [❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
   - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
   - Activating it with multiple windcallers at the same time expands the area of effect
@@ -27,35 +29,37 @@ Balance
 [❌] Vexes now seek out their own targets within range when their evoker has no target
     - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
 
-[❌] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
-[❌] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
-[❌] Avatar of War damage bonus reduced from 40% to 20%
+[✅] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
+[✅] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
+[✅] Avatar of War damage bonus reduced from 40% to 20%
 
-[❌] Enchanted tether duration and cooldown increased by 10s at all ranks
+[✅] Enchanted Tether duration and cooldown increased by 10s at all ranks
 
-New Items
+Items
 ---------
-[❌] Eye of Ender - Creates an untargetable entity granting vision across a 12-block radius for 3mins
+[❌] NEW: Eye of Ender - Creates an untargetable entity granting vision across a 12-block radius for 3mins
     - Uncommon rarity, comes in sets of 2
     - Opponents can see all eyes of ender
 
+[✅] Mana potion restoration amount increased from 50 to 60
+
 Witherborn
 ----------
-[❌] Essence drain now also refunds some mana if it is cancelled or interrupted
-[❌] The Witherborn is now immune to knockback while channeling essence drain
-[❌] Essence drain damage/heal increased from 3/4.5/6 to 4/5.5/7
-[❌] Reworked Withering Gaze:
+[✅] Essence drain now drains mana over time instead of requiring an up front cost
+    - Castigation still reduces the mana cost
+[🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
+[✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
+[🟡] Reworked Withering Gaze:
     - Withering Frenzy buff no longer grants attack speed
-    - whenever the unit is hit, 30/40/50% of the damage is also dealt to nearby other allied units
-[❌] Fixed an issue where Essence Drain could be cast on the ground
-[❌] Base max mana increased by 20
+    - Whenever the unit is hit, 30/40/50% of the damage is also dealt to nearby other allied units
+[✅] World of Rot mana cost decreased from 175 to 150
 
 Quality of Life
 ---------------
 [❌] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [🟡] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
-[❌] Default camera sensitivity increased from 10 to 15
+[✅] Default camera sensitivity increased from 10 to 15
 [❌] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
 
@@ -65,6 +69,7 @@ Bugfixes
 [✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
 [❌] Iron golems no longer move backwards after killing an enemy on an attack-move command
 [❌] Fixed workers sometimes being unable to gather beenests directly
+[❌] Fixed an issue where Essence Drain could be cast on the ground
 
 Languages
 ---------

@@ -314,7 +314,7 @@ public class UnitItems {
             })
             .build();
 
-    public static final float MANA_POTION_RESTORE_AMOUNT = 50f;
+    public static final float MANA_POTION_RESTORE_AMOUNT = 60f;
     public static final UnitItem MANA_POTION = UnitItemBuilder.of(ItemRegistrar.MANA_POTION.get())
             .descId("mana_potion")
             .type(UnitItemType.CONSUMABLE)

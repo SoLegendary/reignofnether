@@ -1138,6 +1138,8 @@ public class UnitServerEvents {
             }
         }
 
+        WitheringMark.doFrenzySplash(evt.getEntity(), Math.min(evt.getAmount(), evt.getEntity().getHealth()));
+
         if (evt.getEntity() instanceof UnitInventory inv && evt.getEntity() instanceof Unit unit && inv.isHolding(UnitItems.BEENEST_ARMOUR)) {
             // Overkill damage shouldn't count: cap at the wearer's current health
             float effectiveDamage = Math.min(evt.getAmount(), evt.getEntity().getHealth());

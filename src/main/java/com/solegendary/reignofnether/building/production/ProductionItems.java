@@ -45,7 +45,12 @@ public class ProductionItems {
     public static final WitchProd WITCH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch"), new WitchProd());
     public static final EvokerProd EVOKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker"), new EvokerProd());
     public static final WindcallerProd WINDCALLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "windcaller"), new WindcallerProd());
-    public static final SlimeProd SLIME = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime"), new SlimeProd());
+    public static final SlimeProd SLIME = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime"), new SlimeProd(2));
+    public static final SlimeProd SLIME_SIZE_3 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_3"), new SlimeProd(3));
+    public static final SlimeProd SLIME_SIZE_4 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_4"), new SlimeProd(4));
+    public static final SlimeProd SLIME_SIZE_5 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_5"), new SlimeProd(5));
+    public static final SlimeProd SLIME_SIZE_6 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_6"), new SlimeProd(6));
+    public static final List<SlimeProd> SLIMES = List.of(SLIME, SLIME_SIZE_3, SLIME_SIZE_4, SLIME_SIZE_5, SLIME_SIZE_6);
     public static final WardenProd WARDEN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "warden"), new WardenProd());
     public static final RavagerProd RAVAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ravager"), new RavagerProd());
 
@@ -60,7 +65,12 @@ public class ProductionItems {
     public static final WitherSkeletonProd WITHER_SKELETON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wither_skeleton"), new WitherSkeletonProd());
     public static final WitherbornProd WITHERBORN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn"), new WitherbornProd());
     public static final WitherbornReviveProd WITHERBORN_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn_revive"), new WitherbornReviveProd());
-    public static final MagmaCubeProd MAGMA_CUBE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube"), new MagmaCubeProd());
+    public static final MagmaCubeProd MAGMA_CUBE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube"), new MagmaCubeProd(2));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_3 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_3"), new MagmaCubeProd(3));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_4 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_4"), new MagmaCubeProd(4));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_5 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_5"), new MagmaCubeProd(5));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_6 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_6"), new MagmaCubeProd(6));
+    public static final List<MagmaCubeProd> MAGMA_CUBES = List.of(MAGMA_CUBE, MAGMA_CUBE_SIZE_3, MAGMA_CUBE_SIZE_4, MAGMA_CUBE_SIZE_5, MAGMA_CUBE_SIZE_6);
     public static final GhastProd GHAST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ghast"), new GhastProd());
     public static final RoyalGuardProd ROYAL_GUARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard"), new RoyalGuardProd());
     public static final RoyalGuardReviveProd ROYAL_GUARD_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard_revive"), new RoyalGuardReviveProd());

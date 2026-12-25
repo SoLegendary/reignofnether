@@ -320,6 +320,10 @@ public class ClientModEvents {
                 GreenWitchParticle.Provider::new
         );
         evt.registerSpriteSet(
+                ParticleRegistrar.BLACK_WITCH.get(),
+                BlackWitchParticle.Provider::new
+        );
+        evt.registerSpriteSet(
                 ParticleRegistrar.BIG_VIBRATION.get(),
                 BigVibrationParticle.Provider::new
         );

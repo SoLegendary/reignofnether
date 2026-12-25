@@ -185,8 +185,8 @@ public class SlimeUnit extends Slime implements Unit, AttackerUnit {
 
     // endregion
 
-    final public int STARTING_SIZE = 2;
-    final public int MAX_SIZE = 6;
+    final static public int STARTING_SIZE = 2;
+    final static public int MAX_SIZE = 6;
     final static public int MAX_POP_COST = 5;
 
     final static public float attackDamagePerSize = 2.0f;

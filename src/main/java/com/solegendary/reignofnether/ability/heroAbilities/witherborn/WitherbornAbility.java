@@ -34,8 +34,13 @@ public abstract class WitherbornAbility extends HeroAbility {
     }
 
     // fraction of the mana cost converted into health for this unit
-    private float getCastigationConversion(Unit unit) {
-        if (unit instanceof WitherbornUnit witherborn && witherborn.isCastigationEnabled()) {
+    protected float getCastigationConversion(Unit unit) {
+        return getCastigationConversion(unit, unit instanceof WitherbornUnit witherborn && witherborn.isCastigationEnabled());
+    }
+
+    // for abilities that need to remember whether Castigation was active when they started
+    protected float getCastigationConversion(Unit unit, boolean castigationActive) {
+        if (castigationActive && unit instanceof WitherbornUnit witherborn) {
             Castigation castigation = witherborn.getHeroAbility(Castigation.class);
             if (castigation != null)
                 return castigation.getHealthCostPercent(witherborn) * getCastigationEffectiveness();
