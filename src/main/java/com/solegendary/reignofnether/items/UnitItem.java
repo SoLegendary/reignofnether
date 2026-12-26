@@ -80,6 +80,7 @@ public abstract class UnitItem implements RangeIndicator {
     public boolean resetBehaviours;
     public boolean forceAutocast;
     public boolean canRandomDrop;
+    public boolean randomDropRequiresFogOfWar;
     public boolean nonHeroUseable;
     public int maxStackSize; // only affects units; players can stack any items
 
@@ -147,6 +148,7 @@ public abstract class UnitItem implements RangeIndicator {
         this.resetBehaviours = builder.resetBehaviours;
         this.forceAutocast = builder.forceAutocast;
         this.canRandomDrop = builder.canRandomDrop;
+        this.randomDropRequiresFogOfWar = builder.randomDropRequiresFogOfWar;
         this.maxStackSize = builder.maxStackSize;
         this.nonHeroUseable = builder.nonHeroUseable;
     }

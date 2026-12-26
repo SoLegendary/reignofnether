@@ -180,6 +180,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.MOLTEN_BOMB_PROJECTILE.get(), (ctx) -> new ThrownItemRenderer<>(ctx, 3.0F, true));
         evt.registerEntityRenderer(EntityRegistrar.HAMMER_PROJECTILE.get(), HammerProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCK_PROJECTILE.get(), RockProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.HOVERING_ENDER_EYE.get(), (ctx) -> new VisionEnderEyeRenderer(ctx, 1.5F));
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_REGENERATION.get(), TotemOfRegenerationRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_CASTING.get(), TotemOfCastingRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_PROTECTION.get(), TotemOfProtectionRenderer::new);

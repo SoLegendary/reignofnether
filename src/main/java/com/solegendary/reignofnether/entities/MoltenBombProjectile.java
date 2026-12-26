@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.entities;
 
 import com.solegendary.reignofnether.ability.heroAbilities.wildfire.MoltenBomb;
+import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.blocks.BlockServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
@@ -123,6 +124,8 @@ public class MoltenBombProjectile extends Fireball {
         }
         List<Mob> mobs = MiscUtil.getEntitiesWithinRange(position(), explosionRadius, Mob.class, level());
         for (Mob mob : mobs) {
+            if (isAllied(mob))
+                continue;
             mob.hurt(damageSources().mobProjectile(this, (LivingEntity) this.getOwner()), 0.5f);
             if (random.nextBoolean())
                 mob.setSecondsOnFire(5);
@@ -139,6 +142,11 @@ public class MoltenBombProjectile extends Fireball {
 
         ParticleUtil.addParticleExplosion(ParticleTypes.LAVA, explosionRadius * 3, level(), position());
         discard();
+    }
+
+    private boolean isAllied(Mob mob) {
+        String ownerName = getOwner() instanceof Unit unit ? unit.getOwnerName() : "";
+        return (mob instanceof Unit unit && !level().isClientSide() && AlliancesServerEvents.isAlliedOrOwned(unit.getOwnerName(), ownerName));
     }
 
     @Override

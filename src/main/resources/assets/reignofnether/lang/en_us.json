@@ -199,6 +199,10 @@
     "item.reignofnether.ender_pearl": "Ender Pearl",
     "item.reignofnether.ender_pearl.desc": "Holds unstable teleportation energies",
     "item.reignofnether.ender_pearl.point1": "Throws an enderpearl at the target, teleporting to it on impact",
+    "item.reignofnether.ender_eye": "Eye of Ender",
+    "item.reignofnether.ender_eye.desc": "An ominous unrelenting gaze",
+    "item.reignofnether.ender_eye.point1": "Hangs in the air at the target for %ss, granting vision in a %s block radius",
+    "item.reignofnether.ender_eye.time_left": "%s remaining",
     "item.reignofnether.evocation_robes": "Evocation Robes",
     "item.reignofnether.evocation_robes.desc": "Cloth weaved of potent magical runes",
     "item.reignofnether.heros_armour": "Hero's Armour",
@@ -1969,6 +1973,7 @@
     "entity.reignofnether.silverfish_unit": "Silverfish",
     "entity.reignofnether.silverfish_unit.tooltip1": "A tiny arthropod that swarms and overwhelms enemies",
 
+    "entity.reignofnether.hovering_ender_eye": "Eye of Ender",
     "entity.reignofnether.totem_of_regeneration": "Totem of Regeneration",
     "entity.reignofnether.totem_of_shielding": "Totem of Shielding",
     "entity.reignofnether.totem_of_protection": "Totem of Protection",

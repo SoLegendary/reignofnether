@@ -481,6 +481,14 @@ public class EntityRegistrar {
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "molten_bomb_projectile").toString()));
 
+    public static final RegistryObject<EntityType<VisionEnderEye>> HOVERING_ENDER_EYE = ENTITIES.register("hovering_ender_eye",
+            () -> EntityType.Builder.<VisionEnderEye>of(VisionEnderEye::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(1)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hovering_ender_eye").toString()));
+
     public static final RegistryObject<EntityType<TotemOfRegeneration>> TOTEM_OF_REGENERATION = ENTITIES.register("totem_of_regeneration",
             () -> EntityType.Builder.of(TotemOfRegeneration::new, MobCategory.MISC)
                     .fireImmune()

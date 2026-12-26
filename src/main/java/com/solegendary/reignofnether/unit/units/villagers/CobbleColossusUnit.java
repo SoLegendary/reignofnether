@@ -360,7 +360,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
                 continue;
             // neutral units are only hit if we're deliberately attacking them
             Relationship rs = UnitServerEvents.getUnitToEntityRelationship(this, entity);
-            if (rs == Relationship.FRIENDLY)
+            if (rs == Relationship.FRIENDLY && getTarget() != entity)
                 continue;
             if (entity.getY() >= getY() + 2 || entity.getBoundingBox().maxY <= getY() - 1)
                 continue;

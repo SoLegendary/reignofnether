@@ -331,6 +331,7 @@ public class PlayerClientEvents {
         ItemClientEvents.resetActions();
         ItemClientEvents.hoveredInvItem = null;
         ItemClientEvents.openItemShop = null;
+        ItemClientEvents.setPreselectedEnderEye(null);
         AlliancesClient.inboundPendingAlliances.clear();
         AlliancesClient.outboundPendingAlliances.clear();
         MinimapClientEvents.mapMarkers.clear();

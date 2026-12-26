@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.blocks.BlockServerEvents;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.BuildingValidators;
 import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.entities.VisionEnderEye;
 import com.solegendary.reignofnether.entities.ThrowableTntProjectile;
 import com.solegendary.reignofnether.entities.ThrownHeroExperienceBottle;
 import com.solegendary.reignofnether.hud.HudClientboundPacket;
@@ -221,6 +222,7 @@ public class UnitItems {
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.COMMON)
             .attribute(AttributeRegistrar.SIGHT_RANGE.get(), 8, ADDITION)
+            .randomDropRequiresFogOfWar()
             .build();
 
     public static final UnitItem BOOTS_OF_SWIFTNESS = UnitItemBuilder.of(ItemRegistrar.BOOTS_OF_SWIFTNESS.get())
@@ -730,7 +732,7 @@ public class UnitItems {
             })
             .build();
 
-    public static final float EVOCATION_ROBES_FASTER_COOLDOWN = 0.33f; // tooltip only
+    public static final float EVOCATION_ROBES_FASTER_COOLDOWN = 0.25f; // tooltip only
     public static final float EVOCATION_ROBES_MANA_REGEN = 0.25f;
     public static final UnitItem EVOCATION_ROBES = UnitItemBuilder.of(ItemRegistrar.EVOCATION_ROBES.get())
             .descId("evocation_robes")
@@ -774,6 +776,37 @@ public class UnitItems {
             .pointDesc("item.reignofnether.golden_piglin_armour.point1", (int) (GOLDEN_PIGLIN_ATTACK_DAMAGE * 100))
             .build();
 
+    public static final int ENDER_EYE_RANGE = 16;
+    public static final int ENDER_EYE_VISION_RADIUS = 16;
+    public static final int ENDER_EYE_TICK_LIFETIME = 240 * 20;
+    public static final UnitItem ENDER_EYE = UnitItemBuilder.of(Items.ENDER_EYE)
+            .descId("ender_eye")
+            .icon(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/ender_eye.png"))
+            .type(UnitItemType.CONSUMABLE)
+            .rarity(Rarity.UNCOMMON)
+            .defaultStackCount(2)
+            .maxStackSize(9)
+            .range(ENDER_EYE_RANGE)
+            .radius(ENDER_EYE_VISION_RADIUS)
+            .showRadiusAtCursor()
+            .showRadiusCircle()
+            .pointDesc("item.reignofnether.ender_eye.point1", ENDER_EYE_TICK_LIFETIME / 20, ENDER_EYE_VISION_RADIUS)
+            .nonHeroUseable()
+            .randomDropRequiresFogOfWar()
+            .onUseGround((unit, pos) -> {
+                LivingEntity le = (LivingEntity) unit;
+                if (!le.level().isClientSide()) {
+                    VisionEnderEye eye = new VisionEnderEye(EntityRegistrar.HOVERING_ENDER_EYE.get(), le.level());
+                    eye.launch(unit.getOwnerName(), le.getEyePosition(),
+                            Vec3.atBottomCenterOf(pos).add(0, 10, 0));
+                    le.level().addFreshEntity(eye);
+                    SoundClientboundPacket.playSoundAtPos(SoundAction.THROW_EGG, le.blockPosition());
+                }
+                return true;
+            })
+            .build();
+
+
     public static final List<UnitItem> ITEMS = List.of(
             EMPTY,
             MERCHANT_TRIDENT,
@@ -816,6 +849,7 @@ public class UnitItems {
             TOTEM_OF_PROTECTION,
             TOTEM_OF_CASTING,
             ENDER_PEARL,
+            ENDER_EYE,
             THROWABLE_TNT,
             EVOCATION_ROBES,
             HEROS_ARMOUR,

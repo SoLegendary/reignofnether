@@ -16,18 +16,21 @@ Balance
 
 [❌] Towers and bastions now come with a free ranged basic ranged unit
     - The unit can't be ungarrisoned, takes no population, has +50% damage and respawns on death after 1min
-    - Added a blaze tower to Piglins which comes a blaze with +1 damage instead (it cannot cast fire wall)
-
-[❌] Wildfire Molten bombs no longer ignite friendly units on impact
-    - Fire blocks and magma created still cause damage
+    - Added a blaze tower to Piglins which comes a blaze with +1 damage instead
 
 [❌] Wildfire passive reworked to Sweltering Sun
     - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
     - Grants bonus mana and health regen to the Wildfire based on nearby fires
     - Can be autocast to be created upon molten bomb impact
 
-[❌] Vexes now seek out their own targets within range when their evoker has no target
+[✅] Wildfire Molten bombs no longer ignite friendly units on impact
+    - Fire blocks and magma created still cause damage
+
+[✅] Vexes now seek out their own targets within range when their evoker has no target
     - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
+
+[✅] Vexing Summons cost changed from (500 food, 300 ore, 120s) to (400 food, 200 ore, 140s)
+[✅] Water potions cost reduced from (250 wood, 250 ore) to (200 wood, 200 ore)
 
 [✅] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
 [✅] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
@@ -37,11 +40,13 @@ Balance
 
 Items
 ---------
-[❌] NEW: Eye of Ender - Creates an untargetable entity granting vision across a 12-block radius for 3mins
+[🟡] NEW: Eye of Ender - Creates an eye granting vision across a 12-block radius for 3mins
     - Uncommon rarity, comes in sets of 2
-    - Opponents can see all eyes of ender
+    - Opponents can see a floating eye but cannot target it
 
 [✅] Mana potion restoration amount increased from 50 to 60
+
+[✅] Evocation Robes faster cooldowns reduced from 33% to 25%
 
 Witherborn
 ----------
@@ -56,9 +61,9 @@ Witherborn
 
 Quality of Life
 ---------------
-[❌] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
+[🟡] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
-[🟡] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
+[✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
 [✅] Default camera sensitivity increased from 10 to 15
 [❌] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
@@ -67,9 +72,10 @@ Bugfixes
 --------
 [✅] Mace slam no longer friendly-fires units or buildings
 [✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
+[✅] Fixed an issue where Essence Drain could be cast on the ground
 [❌] Iron golems no longer move backwards after killing an enemy on an attack-move command
 [❌] Fixed workers sometimes being unable to gather beenests directly
-[❌] Fixed an issue where Essence Drain could be cast on the ground
+
 
 Languages
 ---------

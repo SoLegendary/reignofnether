@@ -114,11 +114,11 @@
     "wraith_ambient": {
         "subtitle": "sounds.reignofnether.wraith_ambient",
         "sounds": [
-            { "name": "reignofnether:wraith_ambient_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:wraith_ambient_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:wraith_ambient_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:wraith_ambient_04", "attenuation_distance": 256 },
-            { "name": "reignofnether:wraith_ambient_05", "attenuation_distance": 256 }
+            { "name": "reignofnether:wraith_ambient_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:wraith_ambient_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:wraith_ambient_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:wraith_ambient_04", "attenuation_distance": 64 },
+            { "name": "reignofnether:wraith_ambient_05", "attenuation_distance": 64 }
         ]
     },
     "wraith_fear": {
@@ -159,12 +159,12 @@
     "wretchedwraith_ambient": {
         "subtitle": "sounds.reignofnether.wretchedwraith_ambient",
         "sounds": [
-            { "name": "reignofnether:wretchedwraith_ambient_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:wretchedwraith_ambient_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:wretchedwraith_ambient_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:wretchedwraith_ambient_04", "attenuation_distance": 256 },
-            { "name": "reignofnether:wretchedwraith_ambient_05", "attenuation_distance": 256 },
-            { "name": "reignofnether:wretchedwraith_ambient_06", "attenuation_distance": 256 }
+            { "name": "reignofnether:wretchedwraith_ambient_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:wretchedwraith_ambient_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:wretchedwraith_ambient_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:wretchedwraith_ambient_04", "attenuation_distance": 64 },
+            { "name": "reignofnether:wretchedwraith_ambient_05", "attenuation_distance": 64 },
+            { "name": "reignofnether:wretchedwraith_ambient_06", "attenuation_distance": 64 }
         ]
     },
     "wildfire_death": {
@@ -198,10 +198,10 @@
     "wildfire_ambient": {
         "subtitle": "sounds.reignofnether.wildfire_ambient",
         "sounds": [
-            { "name": "reignofnether:wildfire_ambient_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:wildfire_ambient_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:wildfire_ambient_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:wildfire_ambient_04", "attenuation_distance": 256 }
+            { "name": "reignofnether:wildfire_ambient_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:wildfire_ambient_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:wildfire_ambient_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:wildfire_ambient_04", "attenuation_distance": 64 }
         ]
     },
     "piglin_merchant_loot_explosion": {
@@ -229,10 +229,10 @@
     "windcaller_ambient": {
         "subtitle": "sounds.reignofnether.windcaller_ambient",
         "sounds": [
-            { "name": "reignofnether:windcaller_ambient_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:windcaller_ambient_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:windcaller_ambient_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:windcaller_ambient_04", "attenuation_distance": 256 }
+            { "name": "reignofnether:windcaller_ambient_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:windcaller_ambient_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:windcaller_ambient_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:windcaller_ambient_04", "attenuation_distance": 64 }
         ]
     },
     "windcaller_wind_attack": {
@@ -342,10 +342,10 @@
     "witherborn_idle": {
         "subtitle": "sounds.reignofnether.witherborn_idle",
         "sounds": [
-            { "name": "reignofnether:witherborn_idle_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:witherborn_idle_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:witherborn_idle_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:witherborn_idle_04", "attenuation_distance": 256 }
+            { "name": "reignofnether:witherborn_idle_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:witherborn_idle_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:witherborn_idle_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:witherborn_idle_04", "attenuation_distance": 64 }
         ]
     },
     "witherborn_attack": {
@@ -379,11 +379,11 @@
     "golemsmith_idle": {
         "subtitle": "sounds.reignofnether.golemsmith_idle",
         "sounds": [
-            { "name": "reignofnether:golemsmith_idle_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:golemsmith_idle_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:golemsmith_idle_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:golemsmith_idle_04", "attenuation_distance": 256 },
-            { "name": "reignofnether:golemsmith_idle_05", "attenuation_distance": 256 }
+            { "name": "reignofnether:golemsmith_idle_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:golemsmith_idle_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:golemsmith_idle_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:golemsmith_idle_04", "attenuation_distance": 64 },
+            { "name": "reignofnether:golemsmith_idle_05", "attenuation_distance": 64 }
         ]
     },
     "golemsmith_hurt": {
@@ -405,10 +405,10 @@
     "cobble_colossus_idle": {
         "subtitle": "sounds.reignofnether.cobble_colossus_idle",
         "sounds": [
-            { "name": "reignofnether:cobble_colossus_idle_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_colossus_idle_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_colossus_idle_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_colossus_idle_04", "attenuation_distance": 256 }
+            { "name": "reignofnether:cobble_colossus_idle_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_colossus_idle_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_colossus_idle_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_colossus_idle_04", "attenuation_distance": 64 }
         ]
     },
     "cobble_colossus_hurt": {
@@ -458,10 +458,10 @@
     "cobble_golem_idle": {
         "subtitle": "sounds.reignofnether.cobble_golem_idle",
         "sounds": [
-            { "name": "reignofnether:cobble_golem_idle_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_golem_idle_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_golem_idle_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:cobble_golem_idle_04", "attenuation_distance": 256 }
+            { "name": "reignofnether:cobble_golem_idle_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_golem_idle_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_golem_idle_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:cobble_golem_idle_04", "attenuation_distance": 64 }
         ]
     },
     "cobble_golem_hurt": {
@@ -484,11 +484,11 @@
     "plank_golem_idle": {
         "subtitle": "sounds.reignofnether.plank_golem_idle",
         "sounds": [
-            { "name": "reignofnether:plank_golem_idle_01", "attenuation_distance": 256 },
-            { "name": "reignofnether:plank_golem_idle_02", "attenuation_distance": 256 },
-            { "name": "reignofnether:plank_golem_idle_03", "attenuation_distance": 256 },
-            { "name": "reignofnether:plank_golem_idle_04", "attenuation_distance": 256 },
-            { "name": "reignofnether:plank_golem_idle_05", "attenuation_distance": 256 }
+            { "name": "reignofnether:plank_golem_idle_01", "attenuation_distance": 64 },
+            { "name": "reignofnether:plank_golem_idle_02", "attenuation_distance": 64 },
+            { "name": "reignofnether:plank_golem_idle_03", "attenuation_distance": 64 },
+            { "name": "reignofnether:plank_golem_idle_04", "attenuation_distance": 64 },
+            { "name": "reignofnether:plank_golem_idle_05", "attenuation_distance": 64 }
         ]
     },
     "plank_golem_hurt": {
