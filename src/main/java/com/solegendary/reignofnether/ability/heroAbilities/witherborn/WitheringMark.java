@@ -61,9 +61,9 @@ public class WitheringMark extends WitherbornAbility {
                     FRENZY_DURATION_TICKS, mark.getAmplifier(), false, true));
     }
 
-    public static final int FRENZY_SPLASH_PERCENT_RANK_1 = 30;
-    public static final int FRENZY_SPLASH_PERCENT_RANK_2 = 40;
-    public static final int FRENZY_SPLASH_PERCENT_RANK_3 = 50;
+    public static final int FRENZY_SPLASH_PERCENT_RANK_1 = 20;
+    public static final int FRENZY_SPLASH_PERCENT_RANK_2 = 30;
+    public static final int FRENZY_SPLASH_PERCENT_RANK_3 = 40;
     public static final float FRENZY_SPLASH_RANGE = 4;
     public static final int FRENZY_SPLASH_PARTICLES_MAX = 40;
 

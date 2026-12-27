@@ -137,6 +137,21 @@ public class MyRenderer {
         drawLineBox(matrixStack, aabb, vertexConsumer, r, g, b, a);
     }
 
+    public static void drawVerticalLine(PoseStack matrixStack, VertexConsumer vertexConsumer, double x, double yTop, double yBottom, double z, float r, float g, float b, float a) {
+        Entity camEntity = MC.getCameraEntity();
+        if (camEntity == null)
+            return;
+
+        matrixStack.pushPose();
+        matrixStack.translate(-camEntity.getX(), -(camEntity.getY() + camEntity.getEyeHeight()), -camEntity.getZ()); // because we start at 0,0,0 relative to camera
+        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix3f matrix3f = matrixStack.last().normal();
+
+        vertexConsumer.vertex(matrix4f, (float) x, (float) yTop, (float) z).color(r, g, b, a).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.vertex(matrix4f, (float) x, (float) yBottom, (float) z).color(r, g, b, a).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        matrixStack.popPose();
+    }
+
     public static void drawLineBox(PoseStack matrixStack, AABB aabb, VertexConsumer vertexConsumer, float r, float g, float b, float a) {
         Entity camEntity = MC.getCameraEntity();
         double d0 = camEntity.getX();

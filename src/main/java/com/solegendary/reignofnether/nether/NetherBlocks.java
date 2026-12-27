@@ -1,6 +1,8 @@
 package com.solegendary.reignofnether.nether;
 
 import com.solegendary.reignofnether.registrars.BlockRegistrar;
+import com.solegendary.reignofnether.rtsmap.RTSMapInfo;
+import com.solegendary.reignofnether.rtsmap.RTSMapInfoServerEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.Level;
@@ -22,9 +24,18 @@ public class NetherBlocks {
 
     private final static Random random = new Random();
 
+    // blocks listed in rtsmap.json "ignoreNetherConversion" are never converted
+    private static boolean isIgnored(Block block) {
+        RTSMapInfo info = RTSMapInfoServerEvents.rtsMapInfo;
+        return info != null && info.isNetherConversionIgnored(block);
+    }
+
     public static BlockState getNetherBlock(Level level, BlockPos overworldBp) {
         BlockState overworldBs = level.getBlockState(overworldBp);
         if (!overworldBs.isAir()) {
+            if (isIgnored(overworldBs.getBlock()))
+                return null;
+
             for (Map.Entry<Block, List<Block>> entrySet : MAPPINGS.entrySet())
                 for (Block block : entrySet.getValue())
                     if (overworldBs.getBlock().equals(block))
@@ -45,7 +56,7 @@ public class NetherBlocks {
 
     public static BlockState getNetherPlantBlock(Level level, BlockPos overworldBp) {
         BlockState overworldBs = level.getBlockState(overworldBp);
-        if (!overworldBs.isAir())
+        if (!overworldBs.isAir() && !isIgnored(overworldBs.getBlock()))
             for (Map.Entry<Block, List<Block>> entrySet : PLANT_MAPPINGS.entrySet())
                 for (Block block : entrySet.getValue())
                     if (overworldBs.getBlock().equals(block)) {

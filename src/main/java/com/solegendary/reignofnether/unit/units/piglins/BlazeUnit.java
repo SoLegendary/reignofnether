@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.FirewallShot;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
+import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.entities.BlazeUnitFireball;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
@@ -11,6 +12,7 @@ import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.hud.TooltipColours;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.unit.Checkpoint;
@@ -305,9 +307,10 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
             double z = target.getZ() - this.getZ();
             double distSqr = this.distanceToSqr(target);
             double dist = Math.sqrt(Math.sqrt(distSqr)) * 0.5;
+            double spread = hasSearingSkies() && target instanceof Unit unit && unit.isFlyingUnit() ? 0 : 2.297 * dist;
             BlazeUnitFireball fireball = new BlazeUnitFireball(this.level(), this,
-                    this.getRandom().triangle(x, 2.297 * dist), y,
-                    this.getRandom().triangle(z, 2.297 * dist), false);
+                    this.getRandom().triangle(x, spread), y,
+                    this.getRandom().triangle(z, spread), false);
             fireball.setPos(fireball.getX(), this.getY(0.5) + 0.5, fireball.getZ());
             this.playSound(SoundEvents.BLAZE_SHOOT, 3.0F, 1.0F);
             this.level().addFreshEntity(fireball);
@@ -315,6 +318,10 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
             if (!level().isClientSide() && target instanceof Unit unit)
                 FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
         }
+    }
+
+    public boolean hasSearingSkies() {
+        return ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_SEARING_SKIES);
     }
 
     public void shootFirewallShot(BlockPos bp) {

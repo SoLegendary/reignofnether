@@ -47,6 +47,7 @@ public class FlameSanctuary extends ProductionBuilding {
         this.maxHealth = 150d;
 
         this.productions.add(ProductionItems.RESEARCH_BLAZE_FIREWALL, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_SEARING_SKIES, Keybindings.abilitySlot2);
     }
 
 

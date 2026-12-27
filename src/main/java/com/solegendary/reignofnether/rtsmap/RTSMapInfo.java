@@ -1,9 +1,13 @@
 package com.solegendary.reignofnether.rtsmap;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class RTSMapInfo {
@@ -15,6 +19,8 @@ public class RTSMapInfo {
     private List<MapInfoStartPos> startPositions;
     private String defaultMode; // this is also the actual selected mode, but is the same as the default for the Gson to work
     private Map<String, List<List<Integer>>> modes;
+    private List<String> ignoreNetherConversion; // resource IDs of blocks that will never be converted by nether zones
+    private transient Set<String> ignoreNetherConversionSet = null; // transient == don't attempt to read from the json file
 
     /**
      * Intermediate deserialization class — Gson can't construct BlockPos directly.
@@ -37,6 +43,15 @@ public class RTSMapInfo {
     public String getDefaultMode() { return defaultMode; }
     public void setDefaultMode(String defaultMode) { this.defaultMode = defaultMode; }
     public Map<String, List<List<Integer>>> getModes() { return modes; }
+
+    public boolean isNetherConversionIgnored(Block block) {
+        if (ignoreNetherConversion == null || ignoreNetherConversion.isEmpty())
+            return false;
+        if (ignoreNetherConversionSet == null)
+            ignoreNetherConversionSet = new HashSet<>(ignoreNetherConversion);
+        var key = ForgeRegistries.BLOCKS.getKey(block);
+        return key != null && ignoreNetherConversionSet.contains(key.toString());
+    }
 
     private MapInfoStartPos getEntryById(int id) {
         return startPositions.stream()

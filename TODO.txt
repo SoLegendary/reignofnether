@@ -15,8 +15,12 @@ Balance
   - One windcaller's barrier is only large enough to protect itself
 
 [❌] Towers and bastions now come with a free ranged basic ranged unit
-    - The unit can't be ungarrisoned, takes no population, has +50% damage and respawns on death after 1min
+    - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
     - Added a blaze tower to Piglins which comes a blaze with +1 damage instead
+
+[❌] Added a new research to Blaze Sanctuary: Searing Skies
+    - Costs 150 wood, 150 ore, 150s
+    - Blazes become much more accurate against flying units and deal +1 damage to them
 
 [❌] Wildfire passive reworked to Sweltering Sun
     - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
@@ -38,15 +42,34 @@ Balance
 
 [✅] Enchanted Tether duration and cooldown increased by 10s at all ranks
 
+[✅] Iron Golem ranged armour increased from 40% to 50%
+
+[✅] Pillager health increased from 45 to 55
+[✅] Vindicator health increased from 65 to 75
+[✅] Evoker health increased from 40 to 45
+[✅] Brute health increased from 55 to 60
+[✅] Headhunter health increased from 40 to 45
+
 Items
 ---------
-[🟡] NEW: Eye of Ender - Creates an eye granting vision across a 12-block radius for 3mins
-    - Uncommon rarity, comes in sets of 2
-    - Opponents can see a floating eye but cannot target it
+[🟡] NEW: Eye of Ender (Uncommon)
+    - Creates an eye granting vision across a 16-block radius for 4mins
+    - Opponents can see a floating eye and how much time is left
+    - Cannot be killed or removed once launched
+
+[❌] NEW: Portable Spawner (Epic)
+    - Places a spawner entity that continuously spawns random friendly units of your faction for 3mins
+    - The spawner itself can be killed, but it has 200hp and 50% ranged/magic resist
+    - Villager spawners creates a vindicator or pillager every 32s (6 total)
+    - Piglin spawners create a brute or headhunter every 25s (8 total)
+    - Monster spawners create a zombie or skeleton every 18s (10 total)
+    - All types immediately spawn a unit shortly after placement
+    - All units have a 3min lifespan
 
 [✅] Mana potion restoration amount increased from 50 to 60
 
 [✅] Evocation Robes faster cooldowns reduced from 33% to 25%
+
 
 Witherborn
 ----------
@@ -54,9 +77,9 @@ Witherborn
     - Castigation still reduces the mana cost
 [🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
 [✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
-[🟡] Reworked Withering Gaze:
+[🟡] Reworked Withering Mark:
     - Withering Frenzy buff no longer grants attack speed
-    - Whenever the unit is hit, 30/40/50% of the damage is also dealt to nearby other allied units
+    - Whenever the unit is hit, 20/30/40% of the damage is also dealt to nearby other allied units
 [✅] World of Rot mana cost decreased from 175 to 150
 
 Quality of Life
@@ -65,6 +88,8 @@ Quality of Life
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
 [✅] Default camera sensitivity increased from 10 to 15
+[✅] Selected flying units now show a line down to the ground (toggleable in the bottom right menu)
+[❌] When a match begins all neutral units are now fully healed
 [❌] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
 

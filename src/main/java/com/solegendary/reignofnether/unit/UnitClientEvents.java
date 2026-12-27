@@ -81,7 +81,9 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -107,6 +109,7 @@ import static com.solegendary.reignofnether.hud.HudClientEvents.hudSelectedEntit
 import static com.solegendary.reignofnether.unit.Checkpoint.CHECKPOINT_TICKS_FADE;
 import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
 import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES;
+import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
 
 
 public class UnitClientEvents {
@@ -1062,6 +1065,46 @@ public class UnitClientEvents {
         WitheringMarkRenderer.render(evt.getPartialTick(), evt.getPoseStack(), MC.gameRenderer.getMainCamera());
     }
 
+    private static Color getUnderlineColor(LivingEntity entity) {
+        if (entity instanceof Unit unit) {
+            if (PlayerClientEvents.isRTSPlayer(unit.getOwnerName()))
+                return new Color(PlayerColors.getPlayerDisplayColorHex(unit.getOwnerName()));
+            return new Color(PlayerColors.COLOR_GRAY.hexCode, false);
+        }
+        return new Color(0xFFFFFF, false);
+    }
+
+    // selected flying units get a line down to the ground to show where they are above it
+    // drawn after translucent blocks, otherwise water is rendered on top of the line and washes it out
+    @SubscribeEvent
+    public static void onRenderFlyingUnitLines(RenderLevelStageEvent evt) {
+        if (MC.level == null || evt.getStage() != AFTER_TRANSLUCENT_BLOCKS ||
+            !MinimapClientEvents.shouldUnderlineFlyingUnits())
+            return;
+
+        var vc = MC.renderBuffers().bufferSource().getBuffer(MyRenderer.LINES_NO_DEPTH_TEST);
+        for (LivingEntity entity : getSelectedUnits()) {
+            if (!(entity instanceof Unit unit) || !unit.isFlyingUnit() || entity.isPassenger() || entity.isRemoved() ||
+                !FogOfWarClientEvents.isInBrightChunk(entity))
+                continue;
+
+            AABB entityAABB = unit.getInflatedSelectionBox();
+            Vec3 top = new Vec3(entityAABB.getCenter().x, entityAABB.minY, entityAABB.getCenter().z);
+            Vec3 bottom = new Vec3(top.x, entity.level().getMinBuildHeight(), top.z);
+            BlockHitResult groundHit = entity.level().clip(new ClipContext(top, bottom,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, entity));
+            if (top.y - groundHit.getLocation().y <= 0.1)
+                continue;
+
+            Color colorHex = getUnderlineColor(entity);
+            MyRenderer.drawVerticalLine(evt.getPoseStack(), vc, top.x, top.y, groundHit.getLocation().y, top.z,
+                    colorHex.getRed() / 255.0f, colorHex.getGreen() / 255.0f, colorHex.getBlue() / 255.0f, 0.3f);
+        }
+        RenderSystem.disableDepthTest();
+        MC.renderBuffers().bufferSource().endBatch(MyRenderer.LINES_NO_DEPTH_TEST);
+        RenderSystem.enableDepthTest();
+    }
+
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent evt) {
         if (MC.level == null)
@@ -1137,16 +1180,7 @@ public class UnitClientEvents {
                         entityAABB = entityAABB.setMaxY(entityAABB.minY);
                         boolean excludeMaxY = OrthoviewClientEvents.isEnabled();
 
-                        Color colorHex;
-                        if (entity instanceof Unit unit) {
-                            if (PlayerClientEvents.isRTSPlayer(unit.getOwnerName())) {
-                                colorHex = new Color(PlayerColors.getPlayerDisplayColorHex(unit.getOwnerName()));
-                            } else {
-                                colorHex = new Color(PlayerColors.COLOR_GRAY.hexCode, false);
-                            }
-                        } else {
-                            colorHex = new Color(0xFFFFFF, false);
-                        }
+                        Color colorHex = getUnderlineColor(entity);
 
                         float r = colorHex.getRed() / 255.0f;
                         float g = colorHex.getGreen() / 255.0f;
