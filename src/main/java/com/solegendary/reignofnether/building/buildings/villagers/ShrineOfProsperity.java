@@ -44,6 +44,8 @@ public class ShrineOfProsperity extends ProductionBuilding {
         this.productions.add(ProductionItems.ROYAL_GUARD_REVIVE, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.ENCHANTER, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.ENCHANTER_REVIVE, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.GOLEM_SMITH, Keybindings.abilitySlot3); // gated behind the betaFeatures gamerule
+        this.productions.add(ProductionItems.GOLEM_SMITH_REVIVE, Keybindings.abilitySlot3);
 
         this.maxHealth = 240d;
     }

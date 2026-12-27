@@ -4,9 +4,11 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.production.HeroProductionItem;
 import com.solegendary.reignofnether.building.production.IUnitProductionItem;
+import com.solegendary.reignofnether.gamerules.GameruleClient;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.registrars.GameRuleRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.building.production.StartProductionButton;
@@ -19,8 +21,10 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class GolemSmithProd extends HeroProductionItem implements IUnitProductionItem {
 
@@ -38,6 +42,15 @@ public class GolemSmithProd extends HeroProductionItem implements IUnitProductio
     @Override
     protected EntityType<? extends HeroUnit> getHeroEntityType() {
         return EntityRegistrar.GOLEM_SMITH_UNIT.get();
+    }
+
+    // serverside check; the clientside equivalent is hiding the button
+    @Override
+    @Nullable
+    public String getProduceErrorMsg(ProductionPlacement pp) {
+        if (!pp.level.isClientSide() && !pp.level.getGameRules().getBoolean(GameRuleRegistrar.BETA_FEATURES))
+            return "hud.reignofnether.error.beta_features";
+        return super.getProduceErrorMsg(pp);
     }
 
     public UnitSpawnButton getPlaceButton() {
@@ -64,10 +77,9 @@ public class GolemSmithProd extends HeroProductionItem implements IUnitProductio
         ));
         tooltips.addAll(getAdditionalHeroTooltips());
 
-        return super.getStartButton(
-            prodBuilding,
-            hotkey,
-            tooltips
-        );
+        StartProductionButton button = super.getStartButton(prodBuilding, hotkey, tooltips);
+        Supplier<Boolean> heroHidden = button.isHidden;
+        button.isHidden = () -> !GameruleClient.betaFeatures || heroHidden.get();
+        return button;
     }
 }
