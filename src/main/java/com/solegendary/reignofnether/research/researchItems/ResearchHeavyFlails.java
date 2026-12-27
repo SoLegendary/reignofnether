@@ -15,45 +15,45 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-public class ResearchCleavingFlails extends ProductionItem {
+public class ResearchHeavyFlails extends ProductionItem {
 
-    public final static String itemName = "Cleaving Flails";
-    public final static ResourceCost cost = ResourceCosts.RESEARCH_CLEAVING_FLAILS;
+    public final static String itemName = "Heavy Flails";
+    public final static ResourceCost cost = ResourceCosts.RESEARCH_HEAVY_FLAILS;
 
-    public ResearchCleavingFlails() {
+    public ResearchHeavyFlails() {
         super(cost, ProdDupeRule.DISALLOW);
         this.onComplete = (Level level, ProductionPlacement placement) -> {
             if (!level.isClientSide()) {
-                ResearchServerEvents.addResearch(placement.ownerName, ProductionItems.RESEARCH_CLEAVING_FLAILS);
+                ResearchServerEvents.addResearch(placement.ownerName, ProductionItems.RESEARCH_HEAVY_FLAILS);
             }
         };
     }
 
     public String getItemName() {
-        return ResearchCleavingFlails.itemName;
+        return ResearchHeavyFlails.itemName;
     }
 
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
-        return new StartProductionButton(ResearchCleavingFlails.itemName,
+        return new StartProductionButton(ResearchHeavyFlails.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/cleaving_flails.png"),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             hotkey,
-            () -> ProductionItems.RESEARCH_CLEAVING_FLAILS.itemIsBeingProduced(prodBuilding.ownerName)
-                || ResearchClient.hasResearch(ProductionItems.RESEARCH_CLEAVING_FLAILS),
+            () -> ProductionItems.RESEARCH_HEAVY_FLAILS.itemIsBeingProduced(prodBuilding.ownerName)
+                || ResearchClient.hasResearch(ProductionItems.RESEARCH_HEAVY_FLAILS),
             () -> true,
-            List.of(fcs(I18n.get("research.reignofnether.cleaving_flails"), true),
+            List.of(fcs(I18n.get("research.reignofnether.heavy_flails"), true),
                 ResourceCosts.getFormattedCost(cost),
                 ResourceCosts.getFormattedTime(cost),
                 fcs(""),
-                fcs(I18n.get("research.reignofnether.cleaving_flails.tooltip1")),
-                fcs(I18n.get("research.reignofnether.cleaving_flails.tooltip2"))
+                fcs(I18n.get("research.reignofnether.heavy_flails.tooltip1")),
+                fcs(I18n.get("research.reignofnether.heavy_flails.tooltip2"))
             ),
             this
         );
     }
 
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
-        return new StopProductionButton(ResearchCleavingFlails.itemName,
+        return new StopProductionButton(ResearchHeavyFlails.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/cleaving_flails.png"),
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             prodBuilding,

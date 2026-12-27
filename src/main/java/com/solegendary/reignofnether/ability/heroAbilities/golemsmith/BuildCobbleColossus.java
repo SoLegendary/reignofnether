@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.HeroAbility;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.building.buildings.villagers.CobbleColossusBuilding;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -37,17 +38,19 @@ public class BuildCobbleColossus extends HeroAbility {
         this.showRangeCircle = false;
     }
 
-    // cooldown is frozen while this owner's colossus is still alive
+    // cooldown is frozen while this owner's colossus is still alive or being built
     @Override
     public boolean isCooldownPaused(Unit unit) {
-        return CobbleColossusUnit.isAlive(((Entity) unit).level().isClientSide(), unit.getOwnerName());
+        boolean isClientSide = ((Entity) unit).level().isClientSide();
+        return CobbleColossusUnit.isAlive(isClientSide, unit.getOwnerName()) ||
+                CobbleColossusBuilding.isOwned(isClientSide, unit.getOwnerName());
     }
 
     @Override
     public AbilityButton getButton(Keybinding hotkey, Unit unit) {
         if (!(unit instanceof HeroUnit hero)) return null;
         AbilityButton button = new AbilityButton("Cobble Colossus",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_colossus.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/cobble_colossus.png"),
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.COBBLE_COLOSSUS_BUILDING,
                 () -> getRank(hero) == 0,
@@ -67,7 +70,7 @@ public class BuildCobbleColossus extends HeroAbility {
         return super.getRankUpButtonProtected(
                 hotkey,
                 "Cobble Colossus",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_colossus.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/cobble_colossus.png"),
                 hero
         );
     }

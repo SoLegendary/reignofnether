@@ -1003,8 +1003,9 @@ public class BuildingPlacement {
                 else
                     builderCount += 1;
             }
-            if (builderUnit instanceof GolemSmithUnit && this instanceof CobbleColossusPlacement) {
-                builderCount += 3;
+            if (builderUnit instanceof GolemSmithUnit &&
+                    (this instanceof CobbleColossusPlacement || getBuilding() == Buildings.IRON_GOLEM_BUILDING)) {
+                builderCount += 2;
             }
             if (((Mob) builderUnit).getActiveEffectsMap().containsKey(MobEffects.DIG_SPEED) ||
                 ((Mob) builderUnit).getActiveEffectsMap().containsKey(MobEffectRegistrar.TEMPORARY_EFFICIENCY.get()))

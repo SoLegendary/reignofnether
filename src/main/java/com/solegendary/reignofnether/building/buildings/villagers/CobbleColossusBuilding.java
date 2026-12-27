@@ -1,8 +1,10 @@
 package com.solegendary.reignofnether.building.buildings.villagers;
 
 import com.solegendary.reignofnether.building.Building;
+import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlaceButton;
 import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.buildings.placements.CobbleColossusPlacement;
 import com.solegendary.reignofnether.building.production.ProductionBuilding;
@@ -41,6 +43,16 @@ public class CobbleColossusBuilding extends ProductionBuilding {
         this.buildTimeModifier = 3.4f;
 
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
+    }
+
+    // used by the Cobble Colossus ability to pause its cooldown while one is still being built
+    public static boolean isOwned(boolean isClientSide, String ownerName) {
+        List<BuildingPlacement> buildings = isClientSide ? BuildingClientEvents.getBuildings() : BuildingServerEvents.getBuildings();
+        for (BuildingPlacement placement : buildings) {
+            if (placement.getBuilding() instanceof CobbleColossusBuilding && placement.ownerName.equals(ownerName))
+                return true;
+        }
+        return false;
     }
 
     @Override

@@ -125,7 +125,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     public List<ItemStack> getItems() {return items;};
     public MoveToTargetBlockGoal getMoveGoal() {return moveGoal;}
     public SelectedTargetGoal<? extends LivingEntity> getTargetGoal() {return targetGoal;}
-    public Goal getAttackBuildingGoal() {return null;}
+    public Goal getAttackBuildingGoal() {return attackBuildingGoal;}
     public Goal getAttackGoal() {return attackGoal;}
     public ReturnResourcesGoal getReturnResourcesGoal() {return returnResourcesGoal;}
     public int getMaxResources() {return maxResources;}
@@ -138,6 +138,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     private SelectedTargetGoal<? extends LivingEntity> targetGoal;
     private ReturnResourcesGoal returnResourcesGoal;
     private UnitRangedAttackGoal<? extends LivingEntity> attackGoal;
+    private RangedAttackBuildingGoal<?> attackBuildingGoal;
     private RangedAttackGroundGoal<GolemSmithUnit> attackGroundGoal;
     @Override public RangedAttackGroundGoal<?> getRangedAttackGroundGoal() { return attackGroundGoal; }
     private SummonGolemFromBlockGoal summonPlankGolemGoal;
@@ -200,7 +201,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
 
     @Nullable
     public ResourceCost getCost() {return ResourceCosts.GOLEM_SMITH;}
-    public boolean canAttackBuildings() {return false;}
+    public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
     public void setFollowTarget(@Nullable LivingEntity target) { this.followTarget = target; }
 
@@ -372,6 +373,25 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.summonPlankGolemGoal.tick();
         this.handyHeroGoal.tick();
         this.golemBuildGoal.tick();
+
+        // never build and attack at the same time, regardless of which order was given last
+        if (!level().isClientSide() && isBuildingGolem() &&
+            (getTarget() != null || attackBuildingGoal.getBuildingTarget() != null ||
+             attackGroundGoal.getGroundTarget() != null || getAttackMoveTarget() != null)) {
+            AttackerUnit.resetBehaviours(this);
+            attackGroundGoal.setGroundTarget(null);
+        }
+    }
+
+    // true from being ordered to build/repair a golem structure until it's done (including while walking to it)
+    public boolean isBuildingGolem() {
+        return golemBuildGoal != null && golemBuildGoal.getBuildingTarget() != null;
+    }
+
+    // building is never idle, which also stops all idle auto-aggro and retaliation (see AttackerUnit.tick)
+    @Override
+    public boolean isIdle() {
+        return !isBuildingGolem() && HeroUnit.super.isIdle();
     }
 
     @Override
@@ -407,6 +427,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.targetGoal = new SelectedTargetGoal<>(this, true, false);
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new UnitRangedAttackGoal<>(this, ATTACK_WINDUP_TICKS);
+        this.attackBuildingGoal = new RangedAttackBuildingGoal<>(this, this.attackGoal, ATTACK_WINDUP_TICKS);
         this.attackGroundGoal = new RangedAttackGroundGoal<>(this, false, this.attackGoal, ATTACK_WINDUP_TICKS);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.summonPlankGolemGoal = new SummonGolemFromBlockGoal(
@@ -424,7 +445,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         );
         this.handyHeroGoal = new GenericTargetedSpellGoal(
                 this,
-                10,
+                12,
                 HandyHero.RANGE ,
                 UnitAnimationAction.CAST_SPELL_ALT,
                 this::healGolem,
@@ -489,6 +510,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, attackGoal);
+        this.goalSelector.addGoal(2, attackBuildingGoal);
         this.goalSelector.addGoal(2, attackGroundGoal);
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.goalSelector.addGoal(2, itemGoal);
@@ -513,23 +535,32 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         boolean forced = forcedPocketGolemAttack;
         forcedPocketGolemAttack = false;
         if (!throwPocketGolem(pTarget, forced)) {
-            double dx = pTarget.getX() - this.getX();
-            double dy = pTarget.getY(0.3333333333333333) - this.getEyeY();
-            double dz = pTarget.getZ() - this.getZ();
-
-            HammerProjectile hammer = new HammerProjectile(this.level(), this, dx, dy, dz);
-            hammer.setPos(this.getEyePosition());
-            this.level().addFreshEntity(hammer);
+            throwHammer(pTarget.getX() - this.getX(),
+                    pTarget.getY(0.3333333333333333) - this.getEyeY(),
+                    pTarget.getZ() - this.getZ());
         }
 
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 
-    // manual ground-cast of Pocket Golems (see RangedAttackGroundGoal/PocketGolems.use(..., BlockPos)); always a
-    // one-shot forced throw, since there's no existing "regular ground attack" for it to stand in for
+    private void throwHammer(double dx, double dy, double dz) {
+        HammerProjectile hammer = new HammerProjectile(this.level(), this, dx, dy, dz);
+        hammer.setPos(this.getEyePosition());
+        this.level().addFreshEntity(hammer);
+    }
+
+    // shared by the ground goal (manual Pocket Golems cast) and the building goal (regular attack on a building);
+    // only the latter has no ground target set, in which case throw the regular hammer instead
     @Override
     public void performUnitRangedAttack(double x, double y, double z, float velocity) {
+        if (attackGroundGoal.getGroundTarget() == null && attackBuildingGoal.getBuildingTarget() != null) {
+            if (!level().isClientSide())
+                throwHammer(x - this.getX(), y - this.getEyeY(), z - this.getZ());
+            return;
+        }
+        // manual ground-cast of Pocket Golems (see RangedAttackGroundGoal/PocketGolems.use(..., BlockPos)); always a
+        // one-shot forced throw, since there's no existing "regular ground attack" for it to stand in for
         PocketGolems ability = getHeroAbility(PocketGolems.class);
         if (!level().isClientSide() && ability != null && ability.getRank(this) >= 1)
             throwPocketGolemRock(x, y, z, ability);

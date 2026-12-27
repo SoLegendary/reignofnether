@@ -476,6 +476,7 @@ public class PlayerServerEvents {
             }
             if (rtsPlayers.isEmpty()) {
                 FogOfWarServerEvents.captureNeutralFogUnits();
+                UnitServerEvents.healAllNeutralUnits();
             }
             RandomItemDropRule randomItemDropRule = RandomItemDropRule.fromValue(
                     serverPlayer.level().getGameRules().getRule(GameRuleRegistrar.RANDOM_ITEM_DROPS).get()

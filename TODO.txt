@@ -7,8 +7,6 @@
 
 Balance
 -------
-[✅] Default max population raised from 150 to 200
-
 [❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
   - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
   - Activating it with multiple windcallers at the same time expands the area of effect
@@ -18,18 +16,14 @@ Balance
     - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
     - Added a blaze tower to Piglins which comes a blaze with +1 damage instead
 
-[❌] Added a new research to Blaze Sanctuary: Searing Skies
-    - Costs 150 wood, 150 ore, 150s
-    - Blazes become much more accurate against flying units and deal +1 damage to them
-
 [❌] Wildfire passive reworked to Sweltering Sun
     - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
     - Grants bonus mana and health regen to the Wildfire based on nearby fires
     - Can be autocast to be created upon molten bomb impact
 
-[✅] Wildfire Molten bombs no longer ignite friendly units on impact
-    - Fire blocks and magma created still cause damage
+[✅] Default max population raised from 150 to 200
 
+Villagers
 [✅] Vexes now seek out their own targets within range when their evoker has no target
     - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
 
@@ -47,8 +41,22 @@ Balance
 [✅] Pillager health increased from 45 to 55
 [✅] Vindicator health increased from 65 to 75
 [✅] Evoker health increased from 40 to 45
+
+Piglins
 [✅] Brute health increased from 55 to 60
 [✅] Headhunter health increased from 40 to 45
+
+[✅] The Marauder upgrade Cleaving Flails is now Heavy Flails
+    - Grants stun and knockback to marauder flail attacks
+    - Marauders now always hit 3 targets on their heavy attacks
+
+[✅] Wildfire Molten bombs no longer ignite friendly units on impact
+    - Fire blocks and magma created still cause damage
+
+[✅] Added a new research to Blaze Sanctuary: Searing Skies
+    - Costs 150 wood, 150 ore, 150s
+    - Blazes become much more accurate against flying units and deal +1 damage to them
+
 
 Items
 ---------
@@ -77,20 +85,20 @@ Witherborn
     - Castigation still reduces the mana cost
 [🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
 [✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
-[🟡] Reworked Withering Mark:
+[✅] Reworked Withering Mark:
     - Withering Frenzy buff no longer grants attack speed
     - Whenever the unit is hit, 20/30/40% of the damage is also dealt to nearby other allied units
 [✅] World of Rot mana cost decreased from 175 to 150
 
 Quality of Life
 ---------------
-[🟡] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
+[✅] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
 [✅] Default camera sensitivity increased from 10 to 15
 [✅] Selected flying units now show a line down to the ground (toggleable in the bottom right menu)
-[❌] When a match begins all neutral units are now fully healed
-[❌] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
+[✅] When a match begins all neutral units are now fully healed
+[✅] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
 
 Bugfixes

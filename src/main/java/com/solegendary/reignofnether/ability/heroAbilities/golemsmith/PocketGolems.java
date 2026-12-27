@@ -34,9 +34,9 @@ public class PocketGolems extends HeroAbility {
 
     // indexed by rank - 1
     private static final int[] CHARGES_BY_RANK = { 3, 4, 5 };
-    private static final int[] RECHARGE_SECONDS_BY_RANK = { 25, 20, 15 };
+    private static final int[] RECHARGE_SECONDS_BY_RANK = { 25, 25, 25 };
     private static final int[] ATTACK_DAMAGE_BY_RANK = { 2, 3, 4 }; // of the cobble golem
-    private static final int[] HEALTH_BY_RANK = { 30, 40, 50 }; // of the cobble golem
+    private static final int[] HEALTH_BY_RANK = { 25, 35, 45 }; // of the cobble golem
 
     public static final int MANA_COST = 10;
     public static final int GOLEM_LIFETIME_TICKS = 30 * ResourceCost.TICKS_PER_SECOND;
@@ -81,7 +81,7 @@ public class PocketGolems extends HeroAbility {
     public AbilityButton getButton(Keybinding hotkey, Unit unit) {
         if (!(unit instanceof HeroUnit hero)) return null;
         AbilityButton button = new AbilityButton("Pocket Golems",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_golem.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/pocket_golems.png"),
                 hotkey,
                 () -> CursorClientEvents.getLeftClickAction() == UnitAction.POCKET_GOLEMS || isAutocasting(hero),
                 () -> getRank(hero) == 0,
@@ -101,7 +101,7 @@ public class PocketGolems extends HeroAbility {
         return super.getRankUpButtonProtected(
                 hotkey,
                 "Pocket Golems",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/cobble_golem.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/pocket_golems.png"),
                 hero
         );
     }

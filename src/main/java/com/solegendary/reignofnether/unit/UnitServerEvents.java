@@ -147,6 +147,13 @@ public class UnitServerEvents {
         return allUnits;
     }
 
+    public static void healAllNeutralUnits() {
+        for (LivingEntity le : allUnits) {
+            if (le instanceof Unit unit && unit.getOwnerName().isEmpty() && le.isAlive())
+                le.setHealth(le.getMaxHealth());
+        }
+    }
+
     public static final ArrayList<TargetResourcesSave> savedTargetResources = new ArrayList<>();
 
     private static boolean isServerStopping = false;

@@ -65,6 +65,7 @@ public class WitheringMark extends WitherbornAbility {
     public static final int FRENZY_SPLASH_PERCENT_RANK_2 = 30;
     public static final int FRENZY_SPLASH_PERCENT_RANK_3 = 40;
     public static final float FRENZY_SPLASH_RANGE = 4;
+    public static final float FRENZY_SPLASH_MAX_DAMAGE = 15;
     public static final int FRENZY_SPLASH_PARTICLES_MAX = 40;
 
     public static int getSplashPercent(int amplifier) {
@@ -87,23 +88,25 @@ public class WitheringMark extends WitherbornAbility {
         // black particles flying outwards from the unit along a flat plane; with a count of 0 the offset is the direction
         // and speed is a multiplier on it. The witch particle has no gravity and slows by 4% per tick, so it travels roughly 12x its speed
         if (damaged.level() instanceof ServerLevel serverLevel) {
-            int particles = Math.min(FRENZY_SPLASH_PARTICLES_MAX, (int) damage + 1);
+            int particles = Math.min(FRENZY_SPLASH_PARTICLES_MAX, (int) damage + 3);
             for (int i = 0; i < particles; i++) {
                 double angle = damaged.getRandom().nextDouble() * Math.PI * 2;
                 double speed = FRENZY_SPLASH_RANGE / 15 * (0.5 + damaged.getRandom().nextDouble() * 0.5);
-                serverLevel.sendParticles(ParticleRegistrar.BLACK_WITCH.get(), damaged.getX(), damaged.getY() + 0.1, damaged.getZ(),
+                serverLevel.sendParticles(ParticleRegistrar.BLACK_WITCH.get(), damaged.getX(), damaged.getY() + 0.25f, damaged.getZ(),
                         0, Math.cos(angle), 0, Math.sin(angle), speed);
             }
         }
 
-        float splashDamage = damage * getSplashPercent(frenzy.getAmplifier()) / 100f;
+        int splashPercent = getSplashPercent(frenzy.getAmplifier());
+        float splashDamage = damage * splashPercent / 100f;
         for (LivingEntity le : MiscUtil.getEntitiesWithinRange(damaged.position(), FRENZY_SPLASH_RANGE, LivingEntity.class, damaged.level())) {
             // units with frenzy (including the damaged one) are immune, which also stops the splash chaining
             if (le.hasEffect(MobEffectRegistrar.WITHERING_MARK.get()) || !le.isAlive() || !(le instanceof Unit) ||
                     UnitServerEvents.getUnitToEntityRelationship(damagedUnit, le) != Relationship.FRIENDLY)
                 continue;
+            float maxSplashDamage = Math.min(le.getMaxHealth() * splashPercent / 100f, FRENZY_SPLASH_MAX_DAMAGE);
             le.invulnerableTime = 0;
-            le.hurt(damaged.damageSources().magic(), splashDamage);
+            le.hurt(damaged.damageSources().magic(), Math.min(splashDamage, maxSplashDamage));
         }
     }
 

@@ -60,7 +60,7 @@ public class ConstructSidekick extends HeroAbility {
     public AbilityButton getButton(Keybinding hotkey, Unit unit) {
         if (!(unit instanceof HeroUnit hero)) return null;
         AbilityButton button = new AbilityButton("Construct Sidekick",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/plank_golem.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/construct_sidekick.png"),
                 hotkey,
                 () -> CursorClientEvents.getLeftClickAction() == UnitAction.CONSTRUCT_SIDEKICK,
                 () -> getRank(hero) == 0,
@@ -80,7 +80,7 @@ public class ConstructSidekick extends HeroAbility {
         return super.getRankUpButtonProtected(
                 hotkey,
                 "Construct Sidekick",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/plank_golem.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/construct_sidekick.png"),
                 hero
         );
     }

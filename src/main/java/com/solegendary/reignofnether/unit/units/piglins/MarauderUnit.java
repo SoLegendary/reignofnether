@@ -318,15 +318,18 @@ public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, Key
     public boolean doHurtTarget(@NotNull Entity pEntity) {
         boolean result;
         if (isNextHitBig()) {
-            this.getAttribute(Attributes.ATTACK_KNOCKBACK).addTransientModifier(new AttributeModifier("knockback", 1.5f, AttributeModifier.Operation.ADDITION));
+            boolean heavyFlails = !level().isClientSide() &&
+                    ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_HEAVY_FLAILS);
+            if (heavyFlails)
+                this.getAttribute(Attributes.ATTACK_KNOCKBACK).addTransientModifier(new AttributeModifier("knockback", 1.5f, AttributeModifier.Operation.ADDITION));
             result = super.doHurtTarget(pEntity);
-            if (result && pEntity instanceof LivingEntity le && (!(pEntity instanceof Unit unit) || !unit.uninterruptable())) {
+            if (heavyFlails && result && pEntity instanceof LivingEntity le && (!(pEntity instanceof Unit unit) || !unit.uninterruptable())) {
                 le.addEffect(new MobEffectInstance(MobEffectRegistrar.STUN.get(), 40));
             }
             this.getAttribute(Attributes.ATTACK_KNOCKBACK).removeModifiers();
             decrementAttacks();
 
-            if (!level().isClientSide() && ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_CLEAVING_FLAILS)) {
+            if (!level().isClientSide()) {
                 this.useCleavingHitDamage = true;
                 List<Mob> nearbyMobs = MiscUtil.getEntitiesWithinRange(new Vector3d(
                             pEntity.position().x,
@@ -338,7 +341,7 @@ public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, Key
                 int extraHitsLeft = 2;
                 for (Mob mob : closestMobs) {
                     if (UnitServerEvents.getUnitToEntityRelationship(this, mob) != Relationship.FRIENDLY && mob.getId() != pEntity.getId()) {
-                        if (super.doHurtTarget(mob)) {
+                        if (super.doHurtTarget(mob) && heavyFlails) {
                             mob.addEffect(new MobEffectInstance(MobEffectRegistrar.STUN.get(), 20));
                         }
                         extraHitsLeft -= 1;

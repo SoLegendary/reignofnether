@@ -94,7 +94,7 @@ public class HandyHero extends HeroAbility {
     public AbilityButton getButton(Keybinding hotkey, Unit unit) {
         if (!(unit instanceof HeroUnit hero)) return null;
         AbilityButton button = new AbilityButton("Handy Hero",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/golem_smith.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/handy_hero.png"),
                 hotkey,
                 () -> CursorClientEvents.getLeftClickAction() == UnitAction.HANDY_HERO || isAutocasting(hero),
                 () -> getRank(hero) == 0,
@@ -114,16 +114,17 @@ public class HandyHero extends HeroAbility {
         return super.getRankUpButtonProtected(
                 hotkey,
                 "Handy Hero",
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/golem_smith.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/handy_hero.png"),
                 hero
         );
     }
 
     // mana cost line, or ore cost line if toggled to ore mode
     private FormattedCharSequence statsLine(HeroUnit hero) {
+        int heal = getHealForRank(getRank(hero));
         return fcsIcons(isAutocasting(hero) ?
-                I18n.get("abilities.reignofnether.handy_hero.stats_ore", cooldownMax / 20, AUTOCAST_ORE_COST) :
-                I18n.get("abilities.reignofnether.handy_hero.stats", cooldownMax / 20, getManaCost(hero)));
+                I18n.get("abilities.reignofnether.handy_hero.stats_ore", heal, (int) (cooldownMax / 20), AUTOCAST_ORE_COST) :
+                I18n.get("abilities.reignofnether.handy_hero.stats", heal, (int) (cooldownMax / 20), getManaCost(hero)));
     }
 
     @Override
