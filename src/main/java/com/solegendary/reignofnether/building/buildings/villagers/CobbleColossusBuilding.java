@@ -40,7 +40,7 @@ public class CobbleColossusBuilding extends ProductionBuilding {
         this.portraitBlock = Blocks.COBBLESTONE;
         this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobblestone.png");
 
-        this.buildTimeModifier = 3.4f;
+        this.buildTimeModifier = 4.0f;
 
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
     }

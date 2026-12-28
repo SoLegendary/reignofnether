@@ -1,5 +1,5 @@
 
-1.20.1-1.5.3
+1.20.1-1.5.3-beta-2
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
@@ -106,8 +106,20 @@ Bugfixes
 [✅] Mace slam no longer friendly-fires units or buildings
 [✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
 [✅] Fixed an issue where Essence Drain could be cast on the ground
-[❌] Iron golems no longer move backwards after killing an enemy on an attack-move command
+[❌] Fixed any left over weird movement and attack behaviour from iron golems
+    - TODO: reimplement as original entity class
 [❌] Fixed workers sometimes being unable to gather beenests directly
+
+
+
+[❌] Cobble Colossus damage increased from 10 to 25
+[❌] Cobble Colossus building damage bonus reduced from 3x to 2x
+[❌] Cobble Colossus now has 30% magic resist
+[❌] Cobble Colossus build time reduced from 35s to 30s
+[❌] Units in danger of a cobble colossus hit are now highlighted in red
+[❌] Fixed Golem Smith not being able to use ctrl+qwer to level abilities
+[❌] Golem Smith range against buildings is now calculated from building edge rather than centre
+[❌] Golem Smith now properly queues actions when building a golem
 
 
 Languages

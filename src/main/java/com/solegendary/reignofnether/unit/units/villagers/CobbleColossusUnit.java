@@ -511,7 +511,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
                 .add(AttributeRegistrar.SIGHT_RANGE.get(), Unit.DEFAULT_SIGHT_RANGE)
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), rangedDamageResist)
                 .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0)
-                .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 2.0);
+                .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 1.0);
     }
 
     // can't be pushed, but still retains collision and can push others

@@ -689,7 +689,7 @@
     "abilities.reignofnether.handy_hero.rank3": "Rank 3: Restores %d health, %ds cooldown",
     "abilities.reignofnether.pocket_golems": "Pocket Golems",
     "abilities.reignofnether.pocket_golems.stats": "\uE004  %ds   \uE008  %d",
-    "abilities.reignofnether.pocket_golems.tooltip1": "Reach into your pocket and throw a cobble block ",
+    "abilities.reignofnether.pocket_golems.tooltip1": "Throw a cobble block out of the smith's pocket",
     "abilities.reignofnether.pocket_golems.tooltip2": "that transforms into a cobble golem on impact",
     "abilities.reignofnether.pocket_golems.tooltip3": "Cobble golems last 30 seconds.",
     "abilities.reignofnether.pocket_golems.rank1": "Rank 1: %d damage, %d health, max %d charges",
