@@ -6,8 +6,10 @@ import com.solegendary.reignofnether.building.buildings.placements.PortalPlaceme
 import com.solegendary.reignofnether.building.custombuilding.CustomBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.fogofwar.FogOfWarServerEvents;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.registrars.PacketHandler;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.replay.ReplayServerEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -38,7 +40,6 @@ public class BuildingClientboundPacket {
     public String itemName;
     public Rotation rotation;
     public String ownerName;
-    public int scenarioRoleIndex;
     public int blocksPlaced; // for syncing out-of-view clientside buildings
     public int numQueuedBlocks; // used for delaying destroy checks clientside
     public boolean isDiagonalBridge;
@@ -54,10 +55,11 @@ public class BuildingClientboundPacket {
         if (server == null) return;
         BuildingPlacement b = findBuilding(false, buildingPos);
         if (b == null) return;
+        if (ReplayServerEvents.recordBuilding(packet)) return; // a replay has every building, scouted or not
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             boolean placingSeenBuilding = b.seenByPlayers.contains(sp.getName().getString()) &&
                     List.of(BuildingAction.PLACE, BuildingAction.PLACE_CUSTOM).contains(packet.action);
-            boolean alliedOrOwned = MiscUtil.isAlliedOrOwned(b.level, sp.getName().getString(), b.ownerName);
+            boolean alliedOrOwned = MiscUtil.isAlliedOrOwned(b.level, PlayerRoles.commanderOf(sp.getName().getString()), b.ownerName);
             boolean canSeeBuilding = FogOfWarServerEvents.canPlayerSeeBuilding(sp, b);
             BuildingClientboundPacket toSend = packet;
             if (placingSeenBuilding && !canSeeBuilding && !alliedOrOwned) {
@@ -69,7 +71,6 @@ public class BuildingClientboundPacket {
                         packet.buildingPos,
                         packet.rotation,
                         packet.ownerName,
-                        packet.scenarioRoleIndex,
                         packet.blocksPlaced,
                         packet.numQueuedBlocks,
                         packet.isDiagonalBridge,
@@ -92,7 +93,6 @@ public class BuildingClientboundPacket {
             Building building,
             Rotation rotation,
             String ownerName,
-            int scenarioRoleIndex,
             int numQueuedBlocks,
             boolean isDiagonalBridge,
             int upgradeLevel,
@@ -107,7 +107,6 @@ public class BuildingClientboundPacket {
                 buildingPos,
                 rotation,
                 ownerName,
-                scenarioRoleIndex,
                 0,
                 numQueuedBlocks,
                 isDiagonalBridge,
@@ -118,14 +117,13 @@ public class BuildingClientboundPacket {
         ));
     }
 
-    public static void syncBuilding(BlockPos buildingPos, int blocksPlaced, double partialBlocksDestroyed, String ownerName, int scenarioRoleIndex) {
+    public static void syncBuilding(BlockPos buildingPos, int blocksPlaced, double partialBlocksDestroyed, String ownerName) {
         BuildingClientboundPacket packet = new BuildingClientboundPacket(BuildingAction.SYNC_BLOCKS_AND_OWNER,
                 EMPTY,
                 "",
                 buildingPos,
                 Rotation.NONE,
                 ownerName,
-                scenarioRoleIndex,
                 blocksPlaced,
                 0,
                 false,
@@ -148,7 +146,6 @@ public class BuildingClientboundPacket {
                         "",
                         0,
                         0,
-                        0,
                         false,
                         0,
                         false,
@@ -168,7 +165,6 @@ public class BuildingClientboundPacket {
                         "",
                         0,
                         0,
-                        0,
                         false,
                         upgradeLevel,
                         false,
@@ -186,7 +182,6 @@ public class BuildingClientboundPacket {
                         buildingPos,
                         Rotation.NONE,
                         "",
-                        0,
                         0,
                         0,
                         false,
@@ -216,7 +211,6 @@ public class BuildingClientboundPacket {
         this.buildingPos = buildingPos;
         this.rotation = Rotation.NONE;
         this.ownerName = "";
-        this.scenarioRoleIndex = 0;
         this.blocksPlaced = 0;
         this.numQueuedBlocks = 0;
         this.isDiagonalBridge = false;
@@ -233,7 +227,6 @@ public class BuildingClientboundPacket {
             BlockPos buildingPos,
             Rotation rotation,
             String ownerName,
-            int scenarioRoleIndex,
             int blocksPlaced,
             int numQueuedBlocks,
             boolean isDiagonalBridge,
@@ -248,7 +241,6 @@ public class BuildingClientboundPacket {
         this.buildingPos = buildingPos;
         this.rotation = rotation;
         this.ownerName = ownerName;
-        this.scenarioRoleIndex = scenarioRoleIndex;
         this.blocksPlaced = blocksPlaced;
         this.numQueuedBlocks = numQueuedBlocks;
         this.isDiagonalBridge = isDiagonalBridge;
@@ -265,7 +257,6 @@ public class BuildingClientboundPacket {
         this.buildingPos = buffer.readBlockPos();
         this.rotation = buffer.readEnum(Rotation.class);
         this.ownerName = buffer.readUtf();
-        this.scenarioRoleIndex = buffer.readInt();
         this.blocksPlaced = buffer.readInt();
         this.numQueuedBlocks = buffer.readInt();
         this.isDiagonalBridge = buffer.readBoolean();
@@ -283,7 +274,6 @@ public class BuildingClientboundPacket {
         buffer.writeBlockPos(this.buildingPos);
         buffer.writeEnum(this.rotation);
         buffer.writeUtf(this.ownerName);
-        buffer.writeInt(this.scenarioRoleIndex);
         buffer.writeInt(this.blocksPlaced);
         buffer.writeInt(this.numQueuedBlocks);
         buffer.writeBoolean(this.isDiagonalBridge);
@@ -340,7 +330,7 @@ public class BuildingClientboundPacket {
                             this.portalDestination
                     );
                     case SYNC_BLOCKS_AND_OWNER -> {
-                        BuildingClientEvents.syncBuilding(building, this.blocksPlaced, this.partialBlocksDestroyed, this.ownerName, this.scenarioRoleIndex);
+                        BuildingClientEvents.syncBuilding(building, this.blocksPlaced, this.partialBlocksDestroyed, this.ownerName);
                     }
                     case CHANGE_PORTAL -> {
                         if (building instanceof PortalPlacement portal) {

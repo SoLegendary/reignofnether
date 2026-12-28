@@ -2,9 +2,12 @@ package com.solegendary.reignofnether.mixin;
 
 import com.solegendary.reignofnether.alliance.AlliancesClient;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
+import com.solegendary.reignofnether.player.PlayerRoles;
+import com.solegendary.reignofnether.player.PlayerRolesClient;
 import com.solegendary.reignofnether.registrars.BlockRegistrar;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.blocks.BlockUtils;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.EvokerUnit;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -51,12 +54,10 @@ public abstract class MobMixin extends LivingEntity {
 
             if (level().isClientSide()) {
                 targetIsAlliedPlayer = pTarget instanceof Player player &&
-                        (AlliancesClient.isAllied(player.getName().getString(), eu.getOwnerName()) ||
-                            player.getName().getString().equals(eu.getOwnerName()));
+                        AlliancesClient.isAlliedOrOwned(PlayerRolesClient.commanderOf(player.getName().getString()), eu.getOwnerName());
             } else {
                 targetIsAlliedPlayer = pTarget instanceof Player player &&
-                        (AlliancesServerEvents.isAllied(player.getName().getString(), eu.getOwnerName()) ||
-                            player.getName().getString().equals(eu.getOwnerName()));
+                        AlliancesServerEvents.isAlliedOrOwned(PlayerRoles.commanderOf(player.getName().getString()), eu.getOwnerName());
             }
             boolean outOfRange = eu.distanceTo(pTarget) > eu.getVexTargetRange();
             if (outOfRange || targetIsAlliedPlayer)

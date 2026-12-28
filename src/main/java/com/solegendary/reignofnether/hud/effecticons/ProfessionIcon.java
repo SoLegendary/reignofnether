@@ -26,8 +26,5 @@ public class ProfessionIcon extends Button {
         this.profession = profession;
         this.veteran = veteran;
         this.iconItemScale = 0.75f;
-        if (veteran) {
-            this.frameResource = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_diamond.png");
-        }
     }
 }

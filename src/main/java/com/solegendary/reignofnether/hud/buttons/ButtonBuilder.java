@@ -40,7 +40,6 @@ public class ButtonBuilder {
     // Optional with defaults
     private int iconSize = Button.DEFAULT_ICON_SIZE;
     private int imageSize = Button.DEFAULT_ICON_SIZE;
-    private ResourceLocation frameResource = null;
     private boolean lightUpOnHover = true;
     private ResourceLocation bgIconResource = null;
     private Keybinding hotkey = null;
@@ -85,11 +84,6 @@ public class ButtonBuilder {
 
     public ButtonBuilder imageSize(int imageSize) {
         this.imageSize = imageSize;
-        return this;
-    }
-
-    public ButtonBuilder frameResource(ResourceLocation frameResource) {
-        this.frameResource = frameResource;
         return this;
     }
 
@@ -226,7 +220,6 @@ public class ButtonBuilder {
      * <ul>
      *   <li>If an {@code entity} is set    → unit-selection constructor</li>
      *   <li>If a {@code building} is set   → building-selection constructor</li>
-     *   <li>If a custom {@code frameResource} is set → custom-frame constructor</li>
      *   <li>Otherwise                      → standard action/ability constructor</li>
      * </ul>
      * </p>
@@ -239,16 +232,9 @@ public class ButtonBuilder {
                     "ButtonBuilder: cannot set both 'entity' and 'building' on the same button.");
         }
 
-        Button button;
-        if (frameResource != null) {
-            button = new Button(name, iconSize, iconResource, frameResource, hotkey,
-                    isSelected, isHidden, isEnabled,
-                    onLeftClick, onRightClick, tooltipLines);
-        } else {
-            button = new Button(name, iconSize, iconResource, hotkey,
-                    isSelected, isHidden, isEnabled,
-                    onLeftClick, onRightClick, tooltipLines);
-        }
+        Button button = new Button(name, iconSize, iconResource, hotkey,
+                isSelected, isHidden, isEnabled,
+                onLeftClick, onRightClick, tooltipLines);
         button.entity = entity;
         button.building = building;
         button.bgIconResource = bgIconResource;
