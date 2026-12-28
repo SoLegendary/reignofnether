@@ -174,7 +174,7 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
 
     // endregion
 
-    public static final float SEARING_SKIES_FLYING_BONUS_DAMAGE = 10;
+    public static final float SEARING_SKIES_FLYING_BONUS_DAMAGE = 1;
 
     final static public float attackDamage = 0.01f;
     final static public float attacksPerSecond = 1.0f;
