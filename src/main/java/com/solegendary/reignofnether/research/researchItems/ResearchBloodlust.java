@@ -40,7 +40,6 @@ public class ResearchBloodlust extends ProductionItem {
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
         return new StartProductionButton(ResearchBloodlust.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/redstone_block.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             hotkey,
             () -> ProductionItems.RESEARCH_BLOODLUST.itemIsBeingProduced(prodBuilding.ownerName)
                 || ResearchClient.hasResearch(ProductionItems.RESEARCH_BLOODLUST),
@@ -59,7 +58,6 @@ public class ResearchBloodlust extends ProductionItem {
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(ResearchBloodlust.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/redstone_block.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             prodBuilding,
             this,
             first
