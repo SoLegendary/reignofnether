@@ -134,12 +134,6 @@ public class SkeletonVanguardUnit extends Skeleton implements Unit, AttackerUnit
     public static final EntityDataAccessor<String> ownerDataAccessor =
             SynchedEntityData.defineId(SkeletonVanguardUnit.class, EntityDataSerializers.STRING);
 
-    // which scenario role does this unit use?
-    public int getScenarioRoleIndex() { return this.entityData.get(scenarioRoleDataAccessor); }
-    public void setScenarioRoleIndex(int index) { this.entityData.set(scenarioRoleDataAccessor, index); }
-    public static final EntityDataAccessor<Integer> scenarioRoleDataAccessor =
-            SynchedEntityData.defineId(SkeletonVanguardUnit.class, EntityDataSerializers.INT);
-
     public String getOnDeathCommand() { return this.entityData.get(onDeathCommandDataAccessor); }
     public void setOnDeathCommand(String command) { this.entityData.set(onDeathCommandDataAccessor, command); }
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
@@ -149,7 +143,6 @@ public class SkeletonVanguardUnit extends Skeleton implements Unit, AttackerUnit
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
-        this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
     }
 

@@ -8,6 +8,7 @@ import com.solegendary.reignofnether.blocks.SkullTypes;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.buildings.placements.PortalPlacement;
+import com.solegendary.reignofnether.editor.EditorTestServer;
 import com.solegendary.reignofnether.entities.models.MagicProjectileModel;
 import com.solegendary.reignofnether.entities.renderers.*;
 import com.solegendary.reignofnether.fogofwar.FogTintingBakedModel;
@@ -19,6 +20,7 @@ import com.solegendary.reignofnether.registrars.*;
 import com.solegendary.reignofnether.unit.modelling.layers.GlintLayer;
 import com.solegendary.reignofnether.unit.modelling.models.*;
 import com.solegendary.reignofnether.unit.modelling.renderers.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -189,6 +191,7 @@ public class ClientModEvents {
         // read on hot render paths, so kept in statics; the toggles write them back
         OrthoviewClientEvents.hideLeavesMethod = ReignOfNetherClientConfigs.HIDE_LEAVES.get();
         BlockClientEvents.nightCircleMode = ReignOfNetherClientConfigs.NIGHT_CIRCLES.get();
+        EditorTestServer.recover(Minecraft.getInstance().getLevelSource().getBaseDir());
         evt.enqueueWork(() -> {
             MenuScreens.register(ContainerRegistrar.TOPDOWNGUI_CONTAINER.get(), TopdownGui::new);
             ItemBlockRenderTypes.setRenderLayer(

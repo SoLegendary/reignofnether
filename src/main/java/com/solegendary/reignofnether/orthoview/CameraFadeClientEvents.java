@@ -46,6 +46,7 @@ public class CameraFadeClientEvents {
         ticksElapsed = 0;
         moved = false;
         fading = true;
+        OrthoviewClientEvents.enableForScript();
         OrthoviewClientEvents.lockCam();
 
         // with no fade out there is nothing to hide the move behind, so do it immediately

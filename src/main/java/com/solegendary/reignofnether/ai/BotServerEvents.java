@@ -12,7 +12,6 @@ import com.solegendary.reignofnether.player.RTSPlayer;
 import com.solegendary.reignofnether.registrars.GameRuleRegistrar;
 import com.solegendary.reignofnether.startpos.StartPos;
 import com.solegendary.reignofnether.startpos.StartPosServerEvents;
-import com.solegendary.reignofnether.tutorial.TutorialServerEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.util.WorldState;
 import com.solegendary.reignofnether.worldborder.WorldBorderServerEvents;
@@ -214,8 +213,6 @@ public class BotServerEvents {
     // a reloaded world keeps its bot RTSPlayers, so give them their brains back (Normal is the only difficulty). Bots
     // start with the match, so its saved clock is theirs: they carry on at that minute
     private static void restoreBrains() {
-        if (TutorialServerEvents.isEnabled())
-            return;
         tick = PlayerServerEvents.rtsGameTicks;
         synchronized (PlayerServerEvents.rtsPlayers) {
             for (RTSPlayer p : PlayerServerEvents.rtsPlayers)

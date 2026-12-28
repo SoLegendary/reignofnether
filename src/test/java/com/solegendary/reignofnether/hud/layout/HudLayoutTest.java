@@ -107,10 +107,11 @@ class HudLayoutTest {
     @Test
     void commandCardFitsTheConsole() {
         HudLayout l = HudLayout.compute(960, 540);
-        assertEquals(HudLayout.CONSOLE_HEIGHT - HudLayout.CONSOLE_PAD * 2, HudLayout.cardHeight());
+        assertEquals(HudLayout.CONSOLE_HEIGHT - HudLayout.CONSOLE_PAD * 2,
+                CommandGrid.ROWS * HudLayout.CARD_CELL + (CommandGrid.ROWS - 1) * HudLayout.CELL_GAP_Y);
         int last = CommandGrid.SLOTS - 1;
-        assertTrue(l.slotX(last) + HudLayout.CELL <= l.commandCard().right());
-        assertTrue(l.slotY(last) + HudLayout.CELL <= l.commandCard().bottom());
+        assertTrue(l.slotX(last) + HudLayout.CARD_CELL <= l.commandCard().right());
+        assertTrue(l.slotY(last) + HudLayout.CARD_CELL <= l.commandCard().bottom());
     }
 
     @Test
