@@ -32,7 +32,6 @@ public class BlazeUnitFireball extends SmallFireball {
     private static final int MAX_TICKS_FIREWALL = (int) (FirewallShot.RANGE * 1.5f);
 
     public static final int FIRE_SECONDS = 5;
-    public static final float SEARING_SKIES_FLYING_BONUS_DAMAGE = 1;
 
     public BlazeUnitFireball(Level pLevel, LivingEntity pShooter, double pOffsetX, double pOffsetY, double pOffsetZ, boolean isFirewallShot) {
         super(pLevel, pShooter, pOffsetX, pOffsetY, pOffsetZ);
@@ -107,13 +106,8 @@ public class BlazeUnitFireball extends SmallFireball {
                 this.discard();
             if (this.getOwner() instanceof WildfireUnit wildfireUnit)
                 entityHitResult.getEntity().hurt(damageSources().mobProjectile(this, wildfireUnit), wildfireUnit.getUnitAttackDamage());
-            if (this.getOwner() instanceof BlazeUnit blazeUnit) {
-                float damage = blazeUnit.getUnitAttackDamage();
-                if (!this.level().isClientSide() && blazeUnit.hasSearingSkies() &&
-                    entityHitResult.getEntity() instanceof Unit unit && unit.isFlyingUnit())
-                    damage += SEARING_SKIES_FLYING_BONUS_DAMAGE;
-                entityHitResult.getEntity().hurt(damageSources().mobProjectile(this, blazeUnit), damage);
-            }
+            if (this.getOwner() instanceof BlazeUnit blazeUnit)
+                entityHitResult.getEntity().hurt(damageSources().mobProjectile(this, blazeUnit), blazeUnit.getUnitAttackDamage());
 
         } else if (hitresult$type == HitResult.Type.BLOCK && !isNoPhysics()) {
             BlockHitResult blockhitresult = (BlockHitResult)pResult;

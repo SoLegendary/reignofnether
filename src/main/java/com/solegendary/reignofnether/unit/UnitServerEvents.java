@@ -979,6 +979,12 @@ public class UnitServerEvents {
                 evt.setAmount(evt.getAmount() / 2);
         }
 
+        if (evt.getSource().getDirectEntity() instanceof BlazeUnitFireball &&
+                evt.getSource().getEntity() instanceof BlazeUnit blazeUnit && blazeUnit.hasSearingSkies() &&
+                evt.getEntity() instanceof Unit target && target.isFlyingUnit()) {
+            evt.setAmount(evt.getAmount() + BlazeUnit.SEARING_SKIES_FLYING_BONUS_DAMAGE);
+        }
+
         if (evt.getEntity() instanceof WorkerUnit && evt.getSource().getEntity() instanceof AttackerUnit aUnit && aUnit.getWorkerDamageBonus() > 0) {
             evt.setAmount(evt.getAmount() * aUnit.getWorkerDamageMultiplier());
         }
