@@ -36,7 +36,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon QUICK_CHARGE = new EnchantmentIcon(
             Enchantments.QUICK_CHARGE,
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.CROSSBOW),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/quick_charge.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.quickshot"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.quickshot.tooltip"))
@@ -45,7 +45,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon MAIMING = new EnchantmentIcon(
             EnchantmentRegistrar.MAIMING.get(),
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.IRON_AXE),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/maiming.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.maiming"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.maiming.tooltip"))
@@ -54,7 +54,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon SHARPNESS = new EnchantmentIcon(
             Enchantments.SHARPNESS,
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.IRON_SWORD),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/sharpness.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.sharpness"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.sharpness.tooltip"))
@@ -63,7 +63,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon VIGOR = new EnchantmentIcon(
             EnchantmentRegistrar.VIGOR.get(),
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.STICK),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/vigor.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.vigor"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.vigor.tooltip"))
@@ -90,7 +90,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon ZEAL = new EnchantmentIcon(
             EnchantmentRegistrar.ZEAL.get(),
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.NETHER_STAR),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/zeal.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.zeal"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.zeal.tooltip"))
@@ -126,7 +126,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon LONGSHOT = new EnchantmentIcon(
             EnchantmentRegistrar.LONGSHOT.get(),
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.SPYGLASS),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/longshot.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.longshot"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.longshot.tooltip"))
@@ -135,7 +135,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon PIERCING = new EnchantmentIcon(
             Enchantments.PIERCING,
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.ARROW),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/piercing.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.piercing"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.piercing.tooltip"))
@@ -144,7 +144,7 @@ public class EnchantmentIcons {
     public static final EnchantmentIcon BREACHING = new EnchantmentIcon(
             EnchantmentRegistrar.BREACHING.get(),
             EquipmentSlot.MAINHAND,
-            getEnchantedItemStack(Items.DIAMOND_AXE),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/breaching.png"),
             List.of(
                     fcs(I18n.get("hud.enchant.reignofnether.breaching"), true),
                     fcs(I18n.get("hud.enchant.reignofnether.breaching.tooltip"))

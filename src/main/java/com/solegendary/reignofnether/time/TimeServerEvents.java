@@ -7,10 +7,10 @@ import com.solegendary.reignofnether.scenario.ScenarioClientEvents;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.survival.SurvivalServerEvents;
+import com.solegendary.reignofnether.util.WorldState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class TimeServerEvents {
@@ -18,12 +18,11 @@ public class TimeServerEvents {
     private static long serverStartTime = 0;
 
     private static long lastTime = -1;
-
-    // statics outlive the world: clear them so the next world opened in this game starts clean
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent evt) {
-        serverStartTime = 0;
-        lastTime = -1;
+    static {
+        WorldState.onServerReset(() -> {
+            serverStartTime = 0;
+            lastTime = -1;
+        });
     }
 
     @SubscribeEvent

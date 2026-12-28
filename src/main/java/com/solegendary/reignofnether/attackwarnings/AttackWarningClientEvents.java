@@ -36,7 +36,6 @@ public class AttackWarningClientEvents {
             20,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/warning.png"),
             null,
-            null,
             () -> showFrame,
             () -> lastAttackPos == null || warnDuration <= 0,
             () -> true,

@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.cursor;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.minimap.StrategicMapClientEvents;
 import com.solegendary.reignofnether.alliance.AlliancesClient;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -29,7 +30,10 @@ import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import com.solegendary.reignofnether.util.MyMath;
 import com.solegendary.reignofnether.util.MyRenderer;
+import com.solegendary.reignofnether.ui.Theme;
+import com.solegendary.reignofnether.util.WorldState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -67,6 +71,13 @@ import static net.minecraft.world.level.BlockGetter.traverseBlocks;
  * Handler that implements and manages screen-to-world translations of the cursor and block/entity selection
  */
 public class CursorClientEvents {
+
+    static {
+        WorldState.onClientReset(() -> {
+            setLeftClickAction(null);
+            setLeftClickSandboxAction(null);
+        });
+    }
 
     private static final Minecraft MC = Minecraft.getInstance();
 
@@ -191,10 +202,10 @@ public class CursorClientEvents {
     }
 
     private static final ResourceLocation TEXTURE_CURSOR = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor.png");
-    private static final ResourceLocation TEXTURE_HAND = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_hand.png");
-    private static final ResourceLocation TEXTURE_HAND_GRAB = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_hand_grab.png");
     private static final ResourceLocation TEXTURE_SWORD = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_sword.png");
     private static final ResourceLocation TEXTURE_CROSS = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_cross.png");
+    private static final ResourceLocation TEXTURE_MOVE = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_move.png");
+    private static final ResourceLocation TEXTURE_ROTATE = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_rotate.png");
     private static final ResourceLocation TEXTURE_SHOVEL = ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/cursors/customcursor_shovel.png");
 
     @SubscribeEvent
@@ -229,40 +240,31 @@ public class CursorClientEvents {
         cursorDrawY = Math.max(0, cursorDrawY);
         ResourceLocation texture;
 
-        int cursorXoffset = 0;
-        int cursorYoffset = 0;
-
-        if (Keybindings.altMod.isDown() && (leftClickDown || rightClickDown)) {
-            RenderSystem.setShaderTexture(0, TEXTURE_HAND_GRAB);
-            texture = TEXTURE_HAND_GRAB;
-        } else if (Keybindings.altMod.isDown()) {
-            RenderSystem.setShaderTexture(0, TEXTURE_HAND);
-            texture = TEXTURE_HAND;
-        } else if (leftClickAction != null && leftClickAction.equals(UnitAction.ATTACK)) {
-            RenderSystem.setShaderTexture(0, TEXTURE_SWORD);
+        // the arrow, sword and shovel point from their top-left corner; the rest are centred on the mouse
+        int cursorOffset = -8;
+        if (Keybindings.altMod.isDown() && rightClickDown)
+            texture = TEXTURE_ROTATE;
+        else if (Keybindings.altMod.isDown())
+            texture = TEXTURE_MOVE;
+        else if (leftClickAction != null && leftClickAction.equals(UnitAction.ATTACK)) {
             texture = TEXTURE_SWORD;
+            cursorOffset = 0;
         } else if (leftClickAction != null && leftClickAction.equals(UnitAction.BUILD_REPAIR)) {
-            RenderSystem.setShaderTexture(0, TEXTURE_SHOVEL);
             texture = TEXTURE_SHOVEL;
-        } else if (leftClickAction != null || leftClickSandboxAction != null || ItemClientEvents.hasLeftClickAction()) {
-            RenderSystem.setShaderTexture(0, TEXTURE_CROSS);
+            cursorOffset = 0;
+        } else if (leftClickAction != null || leftClickSandboxAction != null || ItemClientEvents.hasLeftClickAction())
             texture = TEXTURE_CROSS;
-            cursorXoffset = -8;
-            cursorYoffset = -8;
-        } else {
-            RenderSystem.setShaderTexture(0, TEXTURE_CURSOR);
+        else {
             texture = TEXTURE_CURSOR;
+            cursorOffset = 0;
         }
-        evt.getGuiGraphics().pose().translate(0,0,2500);
-        evt.getGuiGraphics().blit(texture,
-                cursorDrawX + cursorXoffset,
-                cursorDrawY + cursorYoffset,
-                16,
-                16, 16,
-                16, 16,
-                16, 16
-        );
-        evt.getGuiGraphics().pose().translate(0,0,-2500);
+        // a fixed 32 screen pixels (2 per texel) whatever the GUI scale, like an OS cursor
+        float k = 2f / (float) MC.getWindow().getGuiScale();
+        evt.getGuiGraphics().pose().pushPose();
+        evt.getGuiGraphics().pose().translate(cursorDrawX + cursorOffset * k, cursorDrawY + cursorOffset * k, 2500);
+        evt.getGuiGraphics().pose().scale(k, k, 1);
+        evt.getGuiGraphics().blit(texture, 0, 0, 16, 16, 16, 16, 16, 16, 16, 16);
+        evt.getGuiGraphics().pose().popPose();
 
         // ***********************************************
         // Convert cursor on-screen 2d pos to world 3d pos
@@ -340,6 +342,8 @@ public class CursorClientEvents {
                 entityaabb = entityaabb.inflate(0.2f, 0, 0.2f);
                 entityaabb.setMaxY(entityaabb.maxY + 0.6f);
             }
+            if (StrategicMapClientEvents.isOpen())
+                entityaabb = entityaabb.inflate(StrategicMapClientEvents.iconReach(), 0, StrategicMapClientEvents.iconReach());
 
             if (MyMath.rayIntersectsAABBCustom(cursorWorldPosNear, MiscUtil.getPlayerLookVector(MC), entityaabb)) {
                 UnitClientEvents.addPreselectedUnit(entity);
@@ -401,17 +405,26 @@ public class CursorClientEvents {
                 cursorLeftClickDragPos.y >= 0;
     }
 
-    // draw box selection rectangle
+    // draw box selection rectangle, once per frame (the overlay event fires once per overlay, stacking the fill)
     @SubscribeEvent
-    public static void renderOverlay(RenderGuiOverlayEvent.Post evt) {
+    public static void renderOverlay(net.minecraftforge.client.event.RenderGuiEvent.Post evt) {
 
         if (leftClickDown && !Keybindings.altMod.isDown()) {
-            evt.getGuiGraphics().fill( // x1,y1, x2,y2,
-                    Math.round(cursorLeftClickDownPos.x),
-                    Math.round(cursorLeftClickDownPos.y),
-                    Math.round(cursorLeftClickDragPos.x),
-                    Math.round(cursorLeftClickDragPos.y),
-                    0x0341e868); //ARGB(hex); note that alpha ranges between ~0-16, not 0-255
+            // a faint green fill with a thin, half-transparent green border, in HUD units
+            var scale = com.solegendary.reignofnether.hud.layout.HudGeometry.scale();
+            int x0 = scale.toUnits(Math.min(cursorLeftClickDownPos.x, cursorLeftClickDragPos.x));
+            int y0 = scale.toUnits(Math.min(cursorLeftClickDownPos.y, cursorLeftClickDragPos.y));
+            int x1 = scale.toUnits(Math.max(cursorLeftClickDownPos.x, cursorLeftClickDragPos.x));
+            int y1 = scale.toUnits(Math.max(cursorLeftClickDownPos.y, cursorLeftClickDragPos.y));
+            if (x1 - x0 <= 4 && y1 - y0 <= 4)
+                return;
+            GuiGraphics g = evt.getGuiGraphics();
+            float k = scale.poseScale();
+            g.pose().pushPose();
+            g.pose().scale(k, k, 1);
+            g.fill(x0, y0, x1, y1, 0x1A41E868);
+            Theme.ring(g, x0, y0, x1 - x0, y1 - y0, 1, 0x8041E868);
+            g.pose().popPose();
         }
     }
 

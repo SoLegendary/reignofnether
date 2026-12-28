@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.startpos;
 
+import com.solegendary.reignofnether.ui.Icon;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.faction.Faction;
 import com.solegendary.reignofnether.faction.Factions;
@@ -79,7 +80,7 @@ public class StartPos {
     }
 
     private ResourceLocation getCornerTickIcon() {
-        return ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/tick_corner.png");
+        return Icon.CHECK.texture;
     }
 
     public Button getButton(String localPlayerName, boolean isOp) {

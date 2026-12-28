@@ -54,7 +54,6 @@ public class ResearchMarketUpgradeVillager extends ProductionItem {
         return new StartProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/emerald_block.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_MARKET_UPGRADE_VILLAGER.itemIsBeingProducedAt(prodBuilding) ||
                         (prodBuilding.getBuilding() instanceof VillagerMarket && prodBuilding.getUpgradeLevel() > 0),
@@ -77,7 +76,6 @@ public class ResearchMarketUpgradeVillager extends ProductionItem {
         return new StopProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/emerald_block.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 prodBuilding,
                 this,
                 first
