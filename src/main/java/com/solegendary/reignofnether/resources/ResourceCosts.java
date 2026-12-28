@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.resources;
 
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.config.ReignOfNetherCommonConfigs;
+import com.solegendary.reignofnether.survival.special.BeaconTime;
 import net.minecraft.util.FormattedCharSequence;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
@@ -34,6 +35,10 @@ public class ResourceCosts {
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
     public static final ResourceCost IRON_GOLEM = new ResourceCost(ID, "IRON_GOLEM");
+    public static final ResourceCost GOLEM_SMITH = new ResourceCost(ID, "GOLEM_SMITH");
+    public static final ResourceCost COBBLE_GOLEM = new ResourceCost(ID, "COBBLE_GOLEM");
+    public static final ResourceCost PLANK_GOLEM = new ResourceCost(ID, "PLANK_GOLEM");
+    public static final ResourceCost COBBLE_COLOSSUS = new ResourceCost(ID, "COBBLE_COLOSSUS");
     public static final ResourceCost PILLAGER = new ResourceCost(ID, "PILLAGER");
     public static final ResourceCost WINDCALLER = new ResourceCost(ID, "WINDCALLER");
     public static final ResourceCost VINDICATOR = new ResourceCost(ID, "VINDICATOR");
@@ -105,6 +110,7 @@ public class ResourceCosts {
     public static final ResourceCost WATCHTOWER = new ResourceCost(ID, "WATCHTOWER");
     public static final ResourceCost CASTLE = new ResourceCost(ID, "CASTLE");
     public static final ResourceCost IRON_GOLEM_BUILDING = new ResourceCost(ID, "IRON_GOLEM_BUILDING");
+    public static final ResourceCost COBBLE_COLOSSUS_BUILDING = new ResourceCost(ID, "COBBLE_COLOSSUS_BUILDING");
     public static final ResourceCost SHRINE_OF_PROSPERITY = new ResourceCost(ID, "SHRINE_OF_PROSPERITY");
     public static final ResourceCost VILLAGER_MARKET = new ResourceCost(ID, "VILLAGER_MARKET");
     //Piglins
@@ -154,7 +160,7 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_HOGLIN_CAVALRY = new ResourceCost(ID, "RESEARCH_HOGLIN_CAVALRY");
     public static final ResourceCost RESEARCH_HEAVY_TRIDENTS = new ResourceCost(ID, "RESEARCH_HEAVY_TRIDENTS");
     public static final ResourceCost RESEARCH_GREEDY_TRIDENTS = new ResourceCost(ID, "RESEARCH_GREEDY_TRIDENTS");
-    public static final ResourceCost RESEARCH_CLEAVING_FLAILS = new ResourceCost(ID, "RESEARCH_CLEAVING_FLAILS");
+    public static final ResourceCost RESEARCH_HEAVY_FLAILS = new ResourceCost(ID, "RESEARCH_HEAVY_FLAILS");
     public static final ResourceCost RESEARCH_BLAZE_FIRE_WALL = new ResourceCost(ID, "RESEARCH_BLAZE_FIRE_WALL");
     public static final ResourceCost RESEARCH_FIRE_RESISTANCE = new ResourceCost(ID, "RESEARCH_FIRE_RESISTANCE");
     public static final ResourceCost RESEARCH_WITHER_CLOUDS = new ResourceCost(ID, "RESEARCH_WITHER_CLOUDS");
@@ -165,6 +171,7 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_TRANSPORT_PORTAL = new ResourceCost(ID, "RESEARCH_TRANSPORT_PORTAL");
     public static final ResourceCost RESEARCH_CUBE_MAGMA = new ResourceCost(ID, "RESEARCH_CUBE_MAGMA");
     public static final ResourceCost RESEARCH_SOUL_FIREBALLS = new ResourceCost(ID, "RESEARCH_SOUL_FIREBALLS");
+    public static final ResourceCost RESEARCH_SEARING_SKIES = new ResourceCost(ID, "RESEARCH_SEARING_SKIES");
     public static final ResourceCost RESEARCH_BEACON_LEVEL1 = new ResourceCost(ID, "RESEARCH_BEACON_LEVEL1");
     public static final ResourceCost RESEARCH_BEACON_LEVEL2 = new ResourceCost(ID, "RESEARCH_BEACON_LEVEL2");
     public static final ResourceCost RESEARCH_BEACON_LEVEL3 = new ResourceCost(ID, "RESEARCH_BEACON_LEVEL3");
@@ -210,12 +217,12 @@ public class ResourceCosts {
         return fcsIcons("\uE003  " + resCost.population);
     }
     public static FormattedCharSequence getFormattedTime(ResourceCost resCost) {
-        return fcsIcons("\uE004  " + resCost.ticks/ResourceCost.TICKS_PER_SECOND + "s");
+        return fcsIcons("\uE004  " + BeaconTime.shown(resCost).ticks/ResourceCost.TICKS_PER_SECOND + "s");
     }
 
     public static final int REPLANT_WOOD_COST = 1;
     public static final int REDUCED_REPLANT_WOOD_COST = 0;
-    public static final int DEFAULT_MAX_POPULATION = 150;
+    public static final int DEFAULT_MAX_POPULATION = 200;
     /*
         Unit costs are defined here during CommonSetup
         Do not read values and initialize from config earlier, else will result in IllegalStateException !!!
@@ -248,6 +255,9 @@ public class ResourceCosts {
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
+        PLANK_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PLANK_GOLEM);
+        COBBLE_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.COBBLE_GOLEM);
+        COBBLE_COLOSSUS.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.COBBLE_COLOSSUS);
         IRON_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.IRON_GOLEM);
         PILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PILLAGER);
         WINDCALLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WINDCALLER);
@@ -257,6 +267,7 @@ public class ResourceCosts {
         RAVAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.RAVAGER);
         ROYAL_GUARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ROYAL_GUARD);
         ENCHANTER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ENCHANTER);
+        GOLEM_SMITH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GOLEM_SMITH);
         // Piglins
         GRUNT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GRUNT);
         STRIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STRIDER);
@@ -319,6 +330,7 @@ public class ResourceCosts {
         WATCHTOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WATCHTOWER);
         CASTLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.CASTLE);
         IRON_GOLEM_BUILDING.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.IRON_GOLEM_BUILDING);
+        COBBLE_COLOSSUS_BUILDING.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.COBBLE_COLOSSUS_BUILDING);
         SHRINE_OF_PROSPERITY.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SHRINE_OF_PROSPERITY);
         VILLAGER_MARKET.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.VILLAGER_MARKET);
         // Piglins
@@ -366,7 +378,7 @@ public class ResourceCosts {
         RESEARCH_HOGLIN_CAVALRY.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_HOGLIN_CAVALRY);
         RESEARCH_HEAVY_TRIDENTS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_HEAVY_TRIDENTS);
         RESEARCH_GREEDY_TRIDENTS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_GREEDY_TRIDENTS);
-        RESEARCH_CLEAVING_FLAILS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_CLEAVING_FLAILS);
+        RESEARCH_HEAVY_FLAILS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_HEAVY_FLAILS);
         RESEARCH_BLAZE_FIRE_WALL.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_BLAZE_FIRE_WALL);
         RESEARCH_FIRE_RESISTANCE.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_FIRE_RESISTANCE);
         RESEARCH_WITHER_CLOUDS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_WITHER_CLOUDS);
@@ -377,6 +389,7 @@ public class ResourceCosts {
         RESEARCH_TRANSPORT_PORTAL.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_TRANSPORT_PORTAL);
         RESEARCH_CUBE_MAGMA.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_CUBE_MAGMA);
         RESEARCH_SOUL_FIREBALLS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_SOUL_FIREBALLS);
+        RESEARCH_SEARING_SKIES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_SEARING_SKIES);
         RESEARCH_BEACON_LEVEL1.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_BEACON_LEVEL1);
         RESEARCH_BEACON_LEVEL2.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_BEACON_LEVEL2);
         RESEARCH_BEACON_LEVEL3.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_BEACON_LEVEL3);

@@ -1,4 +1,4 @@
-package com.solegendary.reignofnether.unit.modelling.animations;// Save this class in your mod and generate all required imports
+package com.solegendary.reignofnether.unit.modelling.animations;
 
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;

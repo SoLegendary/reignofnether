@@ -37,6 +37,7 @@ import com.solegendary.reignofnether.scenario.ScenarioServerEvents;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.startpos.StartPosServerEvents;
 import com.solegendary.reignofnether.survival.SurvivalServerEvents;
+import com.solegendary.reignofnether.survival.special.Run;
 import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.time.TimeUtils;
 import com.solegendary.reignofnether.tutorial.TutorialServerEvents;
@@ -476,6 +477,7 @@ public class PlayerServerEvents {
             }
             if (rtsPlayers.isEmpty()) {
                 FogOfWarServerEvents.captureNeutralFogUnits();
+                UnitServerEvents.healAllNeutralUnits();
             }
             RandomItemDropRule randomItemDropRule = RandomItemDropRule.fromValue(
                     serverPlayer.level().getGameRules().getRule(GameRuleRegistrar.RANDOM_ITEM_DROPS).get()
@@ -1163,6 +1165,7 @@ public class PlayerServerEvents {
 
     public static void beaconVictory(String playerName) {
         ReignOfNether.LOGGER.info("[Player] beaconVictory: playerName={}", playerName);
+        Run.beaconWin(playerName);
         if (SurvivalServerEvents.isEnabled()) {
             try {
                 if (AlliancesServerEvents.getAllAllies(playerName).isEmpty())

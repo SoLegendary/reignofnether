@@ -13,6 +13,8 @@ import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.monsters.ZombieUnit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleGolemUnit;
+import com.solegendary.reignofnether.unit.units.villagers.PlankGolemUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +59,10 @@ public class HeroServerEvents {
         if (evt.getEntity() instanceof Unit deadUnit) {
             int popCost = deadUnit.getCost().population;
             if (evt.getEntity() instanceof ZombieUnit zombieUnit && zombieUnit.isSummoned())
+                popCost = 1;
+            if (evt.getEntity() instanceof PlankGolemUnit golemUnit && golemUnit.isSummoned())
+                popCost = 1;
+            if (evt.getEntity() instanceof CobbleGolemUnit golemUnit && golemUnit.isSummoned())
                 popCost = 1;
 
             if (popCost > 0) {

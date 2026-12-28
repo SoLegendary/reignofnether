@@ -8,7 +8,7 @@ import com.solegendary.reignofnether.resources.ResourceSource;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientboundPacket;
-import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.survival.special.Run;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 
@@ -33,9 +33,11 @@ public class StockpilePlacement extends ProductionPlacement {
 
     public void onBuilt() {
         super.onBuilt();
-        for (WorkerUnit builder : this.getBuilders()) {
-            ((Unit) builder).getReturnResourcesGoal().depositItems();
-            builder.getGatherResourceGoal().setTargetResourceName(mostAbundantNearbyResource);
+        for (Unit builder : this.getBuilders()) {
+            if (builder instanceof WorkerUnit workerUnit) {
+                builder.getReturnResourcesGoal().depositItems();
+                workerUnit.getGatherResourceGoal().setTargetResourceName(mostAbundantNearbyResource);
+            }
         }
     }
 
@@ -120,7 +122,7 @@ public class StockpilePlacement extends ProductionPlacement {
             }
             if (food > 0 || wood > 0 || ore > 0 || emerald > 0) {
                 Resources res = new Resources(ownerName, food, wood, ore, emerald);
-                ResourcesServerEvents.addSubtractResources(res);
+                Run.gather(res);
                 ResourcesClientboundPacket.showFloatingText(res, textPos);
             }
         }

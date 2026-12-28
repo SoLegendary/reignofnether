@@ -13,6 +13,7 @@ import com.solegendary.reignofnether.unit.goals.GenericTargetedSpellGoal;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.monsters.WraithUnit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -79,7 +80,8 @@ public class Possess extends Ability {
 
     @Override
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) {
-        if (targetEntity instanceof HeroUnit || !(targetEntity instanceof Unit unit) || unit.getOwnerName().equals(unitUsing.getOwnerName())) {
+        if (targetEntity instanceof HeroUnit || targetEntity instanceof CobbleColossusUnit ||
+            !(targetEntity instanceof Unit unit) || unit.getOwnerName().equals(unitUsing.getOwnerName())) {
             if (level.isClientSide())
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.possess.error"));
             return;

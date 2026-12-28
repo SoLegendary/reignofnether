@@ -15,6 +15,7 @@ import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.survival.special.BeaconTime;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import net.minecraft.world.level.Level;
@@ -58,10 +59,15 @@ public abstract class ProductionItem {
 
     // allows for dynamic costs in subclasses
     public ResourceCost getCost(boolean isClientSide, String ownerName) {
-        return defaultCost;
+        return BeaconTime.cost(defaultCost, isClientSide);
     }
 
     public abstract String getItemName();
+
+    // other items that are started via this item's button, so any building which offers this item must also accept them
+    public List<ProductionItem> getLinkedItems() {
+        return List.of();
+    }
 
     public boolean canAfford(ProductionPlacement pp) {
         for (Resources resources : ResourcesServerEvents.resourcesList)

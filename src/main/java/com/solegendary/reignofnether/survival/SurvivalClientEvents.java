@@ -5,6 +5,7 @@ import com.solegendary.reignofnether.faction.Factions;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.research.ResearchClient;
+import com.solegendary.reignofnether.survival.special.WaveTooltip;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
@@ -287,7 +288,7 @@ public class SurvivalClientEvents {
             tooltip.add(fcs("???"));
         }
 
-        return tooltip;
+        return WaveTooltip.decorate(tooltip);
     }
 }
 

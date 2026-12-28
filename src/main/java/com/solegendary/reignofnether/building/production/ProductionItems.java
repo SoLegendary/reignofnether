@@ -37,10 +37,20 @@ public class ProductionItems {
     public static final VindicatorProd VINDICATOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "vindicator"), new VindicatorProd());
     public static final PillagerProd PILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "pillager"), new PillagerProd());
     public static final IronGolemProd IRON_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem"), new IronGolemProd());
+    public static final GolemSmithProd GOLEM_SMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith"), new GolemSmithProd());
+    public static final GolemSmithReviveProd GOLEM_SMITH_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith_revive"), new GolemSmithReviveProd());
+    public static final CobbleGolemProd COBBLE_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem"), new CobbleGolemProd());
+    public static final PlankGolemProd PLANK_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem"), new PlankGolemProd());
+    public static final CobbleColossusProd COBBLE_COLOSSUS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus"), new CobbleColossusProd());
     public static final WitchProd WITCH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch"), new WitchProd());
     public static final EvokerProd EVOKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker"), new EvokerProd());
     public static final WindcallerProd WINDCALLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "windcaller"), new WindcallerProd());
-    public static final SlimeProd SLIME = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime"), new SlimeProd());
+    public static final SlimeProd SLIME = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime"), new SlimeProd(2));
+    public static final SlimeProd SLIME_SIZE_3 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_3"), new SlimeProd(3));
+    public static final SlimeProd SLIME_SIZE_4 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_4"), new SlimeProd(4));
+    public static final SlimeProd SLIME_SIZE_5 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_5"), new SlimeProd(5));
+    public static final SlimeProd SLIME_SIZE_6 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slime_size_6"), new SlimeProd(6));
+    public static final List<SlimeProd> SLIMES = List.of(SLIME, SLIME_SIZE_3, SLIME_SIZE_4, SLIME_SIZE_5, SLIME_SIZE_6);
     public static final WardenProd WARDEN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "warden"), new WardenProd());
     public static final RavagerProd RAVAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ravager"), new RavagerProd());
 
@@ -55,7 +65,12 @@ public class ProductionItems {
     public static final WitherSkeletonProd WITHER_SKELETON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wither_skeleton"), new WitherSkeletonProd());
     public static final WitherbornProd WITHERBORN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn"), new WitherbornProd());
     public static final WitherbornReviveProd WITHERBORN_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn_revive"), new WitherbornReviveProd());
-    public static final MagmaCubeProd MAGMA_CUBE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube"), new MagmaCubeProd());
+    public static final MagmaCubeProd MAGMA_CUBE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube"), new MagmaCubeProd(2));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_3 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_3"), new MagmaCubeProd(3));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_4 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_4"), new MagmaCubeProd(4));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_5 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_5"), new MagmaCubeProd(5));
+    public static final MagmaCubeProd MAGMA_CUBE_SIZE_6 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube_size_6"), new MagmaCubeProd(6));
+    public static final List<MagmaCubeProd> MAGMA_CUBES = List.of(MAGMA_CUBE, MAGMA_CUBE_SIZE_3, MAGMA_CUBE_SIZE_4, MAGMA_CUBE_SIZE_5, MAGMA_CUBE_SIZE_6);
     public static final GhastProd GHAST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ghast"), new GhastProd());
     public static final RoyalGuardProd ROYAL_GUARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard"), new RoyalGuardProd());
     public static final RoyalGuardReviveProd ROYAL_GUARD_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard_revive"), new RoyalGuardReviveProd());
@@ -107,7 +122,7 @@ public class ProductionItems {
     public static final ResearchHoglinCavalry RESEARCH_HOGLIN_CAVALRY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hoglin_cavalry"), new ResearchHoglinCavalry());
     public static final ResearchHeavyTridents RESEARCH_HEAVY_TRIDENTS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "heavy_tridents"), new ResearchHeavyTridents());
     public static final ResearchGreedyTridents RESEARCH_GREEDY_TRIDENTS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "greedy_tridents"), new ResearchGreedyTridents());
-    public static final ResearchCleavingFlails RESEARCH_CLEAVING_FLAILS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cleaving_flails"), new ResearchCleavingFlails());
+    public static final ResearchHeavyFlails RESEARCH_HEAVY_FLAILS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "heavy_flails"), new ResearchHeavyFlails());
     public static final ResearchBlazeFirewall RESEARCH_BLAZE_FIREWALL = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blaze_firewall"), new ResearchBlazeFirewall());
     public static final ResearchWitherClouds RESEARCH_WITHER_CLOUDS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wither_clouds"), new ResearchWitherClouds());
     public static final ResearchAdvancedPortals RESEARCH_ADVANCED_PORTALS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "advanced_portals"), new ResearchAdvancedPortals());
@@ -119,6 +134,7 @@ public class ProductionItems {
     public static final ResearchBloodlust RESEARCH_BLOODLUST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bloodlust"), new ResearchBloodlust());
     public static final ResearchCubeMagma RESEARCH_CUBE_MAGMA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cube_magma"), new ResearchCubeMagma());
     public static final ResearchSoulFireballs RESEARCH_SOUL_FIREBALLS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "soul_fireballs"), new ResearchSoulFireballs());
+    public static final ResearchSearingSkies RESEARCH_SEARING_SKIES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "searing_skies"), new ResearchSearingSkies());
     public static final ResearchMarketUpgradeVillager RESEARCH_MARKET_UPGRADE_VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "research_market_upgrade_villager"), new ResearchMarketUpgradeVillager());
     public static final ResearchMarketUpgradeMonster RESEARCH_MARKET_UPGRADE_MONSTERS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "research_market_upgrade_monster"), new ResearchMarketUpgradeMonster());
     public static final ResearchMarketUpgradePiglin RESEARCH_MARKET_UPGRADE_PIGLINS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "research_market_upgrade_piglin"), new ResearchMarketUpgradePiglin());
@@ -159,6 +175,11 @@ public class ProductionItems {
         VINDICATOR,
         PILLAGER,
         IRON_GOLEM,
+        GOLEM_SMITH,
+        GOLEM_SMITH_REVIVE,
+        COBBLE_GOLEM,
+        PLANK_GOLEM,
+        COBBLE_COLOSSUS,
         WITCH,
         EVOKER,
         WINDCALLER,

@@ -7,6 +7,7 @@ import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.addon.ItemShopAddon;
 import com.solegendary.reignofnether.building.buildings.placements.ItemShopPlacement;
 import com.solegendary.reignofnether.entities.AdjustablePrimedTnt;
+import com.solegendary.reignofnether.fogofwar.FogOfWarServerEvents;
 import com.solegendary.reignofnether.hud.HudClientboundPacket;
 import com.solegendary.reignofnether.player.PlayerClientboundPacket;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
@@ -138,10 +139,13 @@ public class ItemServerEvents {
     }
 
     public static void dropNextItem(RTSPlayer rtsPlayer, LivingEntity dropper) {
-        if (rtsPlayer.itemDropQueue.isEmpty())
-            return;
-
-        UnitItem unitItem = rtsPlayer.itemDropQueue.pollFirst();
+        // items that need fog of war are discarded from the queue if it's disabled, so they never drop in that game
+        UnitItem unitItem = null;
+        while (unitItem == null && !rtsPlayer.itemDropQueue.isEmpty()) {
+            unitItem = rtsPlayer.itemDropQueue.pollFirst();
+            if (unitItem != null && unitItem.randomDropRequiresFogOfWar && !FogOfWarServerEvents.isEnabled())
+                unitItem = null;
+        }
         if (unitItem == null)
             return;
 

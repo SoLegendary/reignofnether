@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.survival;
 import com.solegendary.reignofnether.building.buildings.placements.PortalPlacement;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.survival.spawners.PiglinWaveSpawner;
+import com.solegendary.reignofnether.survival.special.WaveDirector;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
@@ -49,6 +50,8 @@ public class WavePortal {
     }
 
     public void tick(long ticksToAdd) {
+        if (WaveDirector.portalTick(this, ticksToAdd))
+            return;
         if (!portal.isBuilt)
             return;
 

@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.research.ResearchServerEvents;
+import com.solegendary.reignofnether.survival.special.WaveDirector;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal;
@@ -52,7 +53,7 @@ public class WaveEnemy {
     }
 
     public void tick(long ticksToAdd) {
-        if (getEntity().isPassenger())
+        if (WaveDirector.overrideOrders(this) || getEntity().isPassenger())
             return;
 
         ticks += ticksToAdd;

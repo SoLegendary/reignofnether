@@ -79,6 +79,7 @@ public class UnitItemBuilder {
     boolean resetBehaviours = true;
     boolean forceAutocast = false;
     boolean canRandomDrop = true;
+    boolean randomDropRequiresFogOfWar = false;
     boolean nonHeroUseable = false;
     int maxStackSize = 1;
 
@@ -303,6 +304,12 @@ public class UnitItemBuilder {
 
     public UnitItemBuilder noRandomDrop() {
         this.canRandomDrop = false;
+        return this;
+    }
+
+    /** Only drops from random item drops while fog of war is enabled, eg. for items that are useless without it. */
+    public UnitItemBuilder randomDropRequiresFogOfWar() {
+        this.randomDropRequiresFogOfWar = true;
         return this;
     }
 

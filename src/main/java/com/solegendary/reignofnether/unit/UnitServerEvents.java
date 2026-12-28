@@ -35,6 +35,7 @@ import com.solegendary.reignofnether.resources.*;
 import com.solegendary.reignofnether.sandbox.SandboxServer;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.survival.special.SafeUnitList;
 import com.solegendary.reignofnether.unit.interfaces.*;
 import com.solegendary.reignofnether.unit.packets.*;
 import com.solegendary.reignofnether.unit.units.monsters.*;
@@ -120,7 +121,7 @@ public class UnitServerEvents {
 
     public static List<UnitActionItem> getUnitActionSlowQueue() { return unitActionSlowQueue; }
 
-    private static final ArrayList<LivingEntity> allUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> allUnits = new SafeUnitList<>();
 
     private static final Random RANDOM = new Random();
 
@@ -145,6 +146,13 @@ public class UnitServerEvents {
 
     public static ArrayList<LivingEntity> getAllUnits() {
         return allUnits;
+    }
+
+    public static void healAllNeutralUnits() {
+        for (LivingEntity le : allUnits) {
+            if (le instanceof Unit unit && unit.getOwnerName().isEmpty() && le.isAlive())
+                le.setHealth(le.getMaxHealth());
+        }
     }
 
     public static final ArrayList<TargetResourcesSave> savedTargetResources = new ArrayList<>();
@@ -824,7 +832,7 @@ public class UnitServerEvents {
                     if (entity instanceof VillagerUnit vUnit && vUnit.isVeteran())
                         UnitSyncClientboundPacket.makeVillagerVeteran(vUnit);
                 }
-                if (entity instanceof WorkerUnit) {
+                if (entity instanceof WorkerUnit || (entity instanceof Unit u && u.getBuildRepairGoal() != null)) {
                     UnitSyncWorkerClientBoundPacket.sendSyncWorkerPacket(entity);
                 }
                 if (entity instanceof UnitInventory inv) {
@@ -1137,6 +1145,8 @@ public class UnitServerEvents {
                 }
             }
         }
+
+        WitheringMark.doFrenzySplash(evt.getEntity(), Math.min(evt.getAmount(), evt.getEntity().getHealth()));
 
         if (evt.getEntity() instanceof UnitInventory inv && evt.getEntity() instanceof Unit unit && inv.isHolding(UnitItems.BEENEST_ARMOUR)) {
             // Overkill damage shouldn't count: cap at the wearer's current health

@@ -186,6 +186,10 @@ public interface Unit {
 
     // note that attackGoal is specific to unit types
     MoveToTargetBlockGoal getMoveGoal();
+
+    // overridden by units that can build/repair (eg. golem smiths, otherwise only WorkerUnit) a restricted
+    // set of buildings; returns null if this unit can't build/repair anything
+    default BuildRepairGoal getBuildRepairGoal() { return null; }
     SelectedTargetGoal<?> getTargetGoal();
     ReturnResourcesGoal getReturnResourcesGoal();
 
@@ -315,6 +319,8 @@ public interface Unit {
 
         // only existing keys are put() in this loop, which doesn't structurally modify the map
         for (Ability ability : cooldowns.keySet()) {
+            if (ability.isCooldownPaused(unit))
+                continue;
             float cooldown = cooldowns.get(ability);
 
             if (cooldown <= 0 && unit.getAbilityCharges(ability) >= ability.maxCharges)

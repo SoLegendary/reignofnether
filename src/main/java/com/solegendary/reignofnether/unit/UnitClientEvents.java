@@ -16,6 +16,7 @@ import com.solegendary.reignofnether.building.buildings.placements.ItemShopPlace
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractBridge;
 import com.solegendary.reignofnether.building.buildings.shared.AbstractFarm;
+import com.solegendary.reignofnether.building.buildings.villagers.CobbleColossusBuilding;
 import com.solegendary.reignofnether.building.buildings.villagers.IronGolemBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.building.production.ActiveProduction;
@@ -46,6 +47,7 @@ import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.sandbox.SandboxClientEvents;
+import com.solegendary.reignofnether.survival.special.SafeUnitList;
 import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
@@ -80,7 +82,9 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -106,6 +110,7 @@ import static com.solegendary.reignofnether.hud.HudClientEvents.hudSelectedEntit
 import static com.solegendary.reignofnether.unit.Checkpoint.CHECKPOINT_TICKS_FADE;
 import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
 import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES;
+import static net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
 
 
 public class UnitClientEvents {
@@ -123,13 +128,13 @@ public class UnitClientEvents {
     public static final ArrayList<Integer> idleWorkerIds = new ArrayList<>();
 
     // units moused over or inside a box select
-    private static final ArrayList<LivingEntity> preselectedUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> preselectedUnits = new SafeUnitList<>();
     // units selected by click or box select
-    private static final ArrayList<LivingEntity> selectedUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> selectedUnits = new SafeUnitList<>();
     private static ArrayList<LivingEntity> sortedSelectedUnits = new ArrayList<>();
     private static boolean sortedSelectedUnitsChanged = true;
     // tracking of all existing units
-    private static final ArrayList<LivingEntity> allUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> allUnits = new SafeUnitList<>();
 
     public static final Map<Integer, HashMap<MobEffect, MobEffectIcon>> mobEffectIcons = new ConcurrentHashMap<>();
 
@@ -564,6 +569,8 @@ public class UnitClientEvents {
                     workerUnit.getBuildRepairGoal().setIsBuildingServerside(isBuilding);
                     workerUnit.getGatherResourceGoal().setIsGatheringServerside(isGathering);
                     workerUnit.getGatherResourceGoal().syncFromServer(gatherName, gatherPos, gatherTicks, farmPos);
+                } else if (entity instanceof Unit unit && unit.getBuildRepairGoal() != null) {
+                    unit.getBuildRepairGoal().setIsBuildingServerside(isBuilding);
                 }
             }
         }
@@ -915,12 +922,9 @@ public class UnitClientEvents {
                     sendUnitCommand(UnitAction.RETURN_RESOURCES);
                     rightClickActionTaken = true;
                 }
-                // right click -> build or repair preselected building
-                else if (hudSelectedEntity instanceof WorkerUnit && preSelBuilding != null &&
-                        (getPlayerToBuildingRelationship(preSelBuilding) == Relationship.OWNED || AlliancesClient.canControlAlly(hudSelectedEntity)) ||
-                        (preSelBuilding != null && preSelBuilding.getBuilding() instanceof AbstractBridge)) {
-
-                    if (preSelBuilding.getBuilding() instanceof AbstractFarm && preSelBuilding.isBuilt)
+                // right click -> farm, build or repair preselected building
+                else if (shouldBuildRepair(preSelBuilding)) {
+                    if (!(hudSelectedEntity instanceof GolemSmithUnit) && preSelBuilding.getBuilding() instanceof AbstractFarm && preSelBuilding.isBuilt)
                         sendUnitCommand(UnitAction.FARM);
                     else if (BuildingUtils.isBuildingBuildable(true, preSelBuilding))
                         sendUnitCommand(UnitAction.BUILD_REPAIR);
@@ -935,6 +939,17 @@ public class UnitClientEvents {
         // clear all cursor actions
         CursorClientEvents.setLeftClickAction(null);
         markSelectedUnitsChanged();
+    }
+
+    private static boolean shouldBuildRepair(BuildingPlacement bpl) {
+        if (bpl == null)
+            return false;
+        boolean isWorker = hudSelectedEntity instanceof WorkerUnit;
+        boolean isGolemSmith = hudSelectedEntity instanceof GolemSmithUnit;
+        boolean isActionableBuilding = (getPlayerToBuildingRelationship(bpl) == Relationship.OWNED || AlliancesClient.canControlAlly(hudSelectedEntity)) ||
+                (bpl.getBuilding() instanceof AbstractBridge);
+        boolean isGolemBuilding = (bpl.getBuilding() instanceof IronGolemBuilding || bpl.getBuilding() instanceof CobbleColossusBuilding);
+        return isActionableBuilding && (isWorker || (isGolemSmith && isGolemBuilding));
     }
 
     @SubscribeEvent
@@ -1051,6 +1066,46 @@ public class UnitClientEvents {
         WitheringMarkRenderer.render(evt.getPartialTick(), evt.getPoseStack(), MC.gameRenderer.getMainCamera());
     }
 
+    private static Color getUnderlineColor(LivingEntity entity) {
+        if (entity instanceof Unit unit) {
+            if (PlayerClientEvents.isRTSPlayer(unit.getOwnerName()))
+                return new Color(PlayerColors.getPlayerDisplayColorHex(unit.getOwnerName()));
+            return new Color(PlayerColors.COLOR_GRAY.hexCode, false);
+        }
+        return new Color(0xFFFFFF, false);
+    }
+
+    // selected flying units get a line down to the ground to show where they are above it
+    // drawn after translucent blocks, otherwise water is rendered on top of the line and washes it out
+    @SubscribeEvent
+    public static void onRenderFlyingUnitLines(RenderLevelStageEvent evt) {
+        if (MC.level == null || evt.getStage() != AFTER_TRANSLUCENT_BLOCKS ||
+            !MinimapClientEvents.shouldUnderlineFlyingUnits())
+            return;
+
+        var vc = MC.renderBuffers().bufferSource().getBuffer(MyRenderer.LINES_NO_DEPTH_TEST);
+        for (LivingEntity entity : getSelectedUnits()) {
+            if (!(entity instanceof Unit unit) || !unit.isFlyingUnit() || entity.isPassenger() || entity.isRemoved() ||
+                !FogOfWarClientEvents.isInBrightChunk(entity))
+                continue;
+
+            AABB entityAABB = unit.getInflatedSelectionBox();
+            Vec3 top = new Vec3(entityAABB.getCenter().x, entityAABB.minY, entityAABB.getCenter().z);
+            Vec3 bottom = new Vec3(top.x, entity.level().getMinBuildHeight(), top.z);
+            BlockHitResult groundHit = entity.level().clip(new ClipContext(top, bottom,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, entity));
+            if (top.y - groundHit.getLocation().y <= 0.1)
+                continue;
+
+            Color colorHex = getUnderlineColor(entity);
+            MyRenderer.drawVerticalLine(evt.getPoseStack(), vc, top.x, top.y, groundHit.getLocation().y, top.z,
+                    colorHex.getRed() / 255.0f, colorHex.getGreen() / 255.0f, colorHex.getBlue() / 255.0f, 0.3f);
+        }
+        RenderSystem.disableDepthTest();
+        MC.renderBuffers().bufferSource().endBatch(MyRenderer.LINES_NO_DEPTH_TEST);
+        RenderSystem.enableDepthTest();
+    }
+
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent evt) {
         if (MC.level == null)
@@ -1126,16 +1181,7 @@ public class UnitClientEvents {
                         entityAABB = entityAABB.setMaxY(entityAABB.minY);
                         boolean excludeMaxY = OrthoviewClientEvents.isEnabled();
 
-                        Color colorHex;
-                        if (entity instanceof Unit unit) {
-                            if (PlayerClientEvents.isRTSPlayer(unit.getOwnerName())) {
-                                colorHex = new Color(PlayerColors.getPlayerDisplayColorHex(unit.getOwnerName()));
-                            } else {
-                                colorHex = new Color(PlayerColors.COLOR_GRAY.hexCode, false);
-                            }
-                        } else {
-                            colorHex = new Color(0xFFFFFF, false);
-                        }
+                        Color colorHex = getUnderlineColor(entity);
 
                         float r = colorHex.getRed() / 255.0f;
                         float g = colorHex.getGreen() / 255.0f;
@@ -1663,6 +1709,25 @@ public class UnitClientEvents {
             mob.addEffect(new MobEffectInstance(effect, duration, amplifier));
         } else if (mob.getEffect(effect) != null) {
             mob.removeEffect(effect);
+        }
+    }
+
+    public static int yOffset = 0;
+    public static int scale = 0;
+
+    @SubscribeEvent
+    public static void onButtonPress2(ScreenEvent.KeyPressed.Pre evt) {
+        if (evt.getKeyCode() == GLFW.GLFW_KEY_LEFT) {
+            scale -= 1;
+        }
+        else if (evt.getKeyCode() == GLFW.GLFW_KEY_RIGHT) {
+            scale += 1;
+        }
+        else if (evt.getKeyCode() == GLFW.GLFW_KEY_UP) {
+            yOffset -= 1;
+        }
+        else if (evt.getKeyCode() == GLFW.GLFW_KEY_DOWN) {
+            yOffset += 1;
         }
     }
 }

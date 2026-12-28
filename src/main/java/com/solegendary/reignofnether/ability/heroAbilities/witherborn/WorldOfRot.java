@@ -39,7 +39,7 @@ public class WorldOfRot extends WitherbornAbility {
     public static final float BUILDING_PRODUCTION_SPEED_MULT = 1 - DEBUFF_PERCENT / 100f;
 
     public WorldOfRot() { // 175 mana, 420 cd
-        super(1, 175, UnitAction.WORLD_OF_ROT, 420 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
+        super(1, 150, UnitAction.WORLD_OF_ROT, 420 * ResourceCost.TICKS_PER_SECOND, 0, 0, false);
     }
 
     // Castigation is only half as effective for World of Rot

@@ -38,10 +38,10 @@ public class EnchantedTether extends HeroAbility {
     public static final int CHARGES_RANK_2 = 3;
     public static final int CHARGES_RANK_3 = 4;
 
-    public static final int CD_RANK_1 = 30;
-    public static final int CD_RANK_2 = 25;
-    public static final int CD_RANK_3 = 20;
-    public static final int DURATION_SECONDS = 30;
+    public static final int CD_RANK_1 = 40;
+    public static final int CD_RANK_2 = 35;
+    public static final int CD_RANK_3 = 30;
+    public static final int DURATION_SECONDS = 40;
 
     public static final int MANA_COST_RANK_1 = 50;
     public static final int MANA_COST_RANK_2 = 40;

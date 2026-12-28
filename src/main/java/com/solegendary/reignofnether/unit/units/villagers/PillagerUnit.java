@@ -213,7 +213,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
 
     final static public float attackDamage = 6.0f;
     final static public float attacksPerSecond = 0.632f; // excludes crossbow charge time
-    final static public float maxHealth = 45.0f;
+    final static public float maxHealth = 55.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.24f;
     final static public float attackRange = 16.0F; // only used by ranged units or melee building attackers

@@ -179,7 +179,7 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
         updateAbilityButtons();
     }
 
-    final static public float rangedDamageResist = 0.4f;
+    final static public float rangedDamageResist = 0.5f;
 
     @Override
     public boolean removeWhenFarAway(double d) { return false; }

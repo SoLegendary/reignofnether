@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.blocks.RangeIndicator;
 import com.solegendary.reignofnether.building.addon.RangeIndicatorAddon;
 import com.solegendary.reignofnether.guiscreen.TopdownGui;
 import com.solegendary.reignofnether.hud.HudClientEvents;
+import com.solegendary.reignofnether.entities.VisionEnderEye;
 import com.solegendary.reignofnether.items.ItemClientEvents;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.minimap.MinimapClientEvents;
@@ -362,6 +363,17 @@ public class CursorClientEvents {
             entityaabb.setMaxY(entityaabb.maxY + 0.75d);
             if (MyMath.rayIntersectsAABBCustom(cursorWorldPosNear, MiscUtil.getPlayerLookVector(MC), entityaabb)) {
                 ItemClientEvents.addPreselectedItem(itemEntity);
+            }
+        }
+
+        // eyes hang in the air so the cursor's ground position may be well off from them
+        ItemClientEvents.setPreselectedEnderEye(null);
+        for (VisionEnderEye eye : MiscUtil.getEntitiesWithinRange(cursorWorldPos, 30, VisionEnderEye.class, MC.level)) {
+            AABB eyeAabb = new AABB(eye.position(), eye.position()).inflate(0.75);
+            if (!HudClientEvents.isMouseOverAnyButtonOrHud() &&
+                    MyMath.rayIntersectsAABBCustom(cursorWorldPosNear, MiscUtil.getPlayerLookVector(MC), eyeAabb)) {
+                ItemClientEvents.setPreselectedEnderEye(eye);
+                break;
             }
         }
 

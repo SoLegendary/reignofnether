@@ -4,6 +4,8 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.entities.VisionEnderEye;
+import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.registrars.GameRuleRegistrar;
 import com.solegendary.reignofnether.registrars.PacketHandler;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -552,6 +555,11 @@ public class FogOfWarServerEvents {
         for (BuildingPlacement b : BuildingServerEvents.getBuildings()) {
             addViewer(viewersByOwner.computeIfAbsent(b.ownerName, k -> new Long2IntOpenHashMap()),
                     b.centrePos.getX(), b.centrePos.getZ(), b.getSightRange());
+        }
+
+        for (VisionEnderEye eye : serverLevel.getEntities(EntityTypeTest.forClass(VisionEnderEye.class), e -> true)) {
+            addViewer(viewersByOwner.computeIfAbsent(eye.getOwnerName(), k -> new Long2IntOpenHashMap()),
+                    eye.blockPosition().getX(), eye.blockPosition().getZ(), UnitItems.ENDER_EYE_VISION_RADIUS);
         }
 
         // Rasterise each owner's viewer circles ONCE into covered-column masks (chunkLong -> 16x16 bitmask),

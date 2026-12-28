@@ -87,7 +87,9 @@ public class PlayerServerboundPacket {
             if (ClientGameModeHelper.gameMode == GameMode.SURVIVAL) {
                 SurvivalServerboundPacket.startSurvivalMode(SurvivalClientEvents.difficulty);
 
-                CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS, MC).execute(() -> {
+                    if (MC.player == null)
+                        return;
                     WaveDifficulty diff = SurvivalClientEvents.difficulty;
                     String diffMsg = I18n.get("hud.gamemode.reignofnether.survival5",
                             diff, SurvivalClientEvents.getMinutesPerDay()).toLowerCase();
@@ -106,7 +108,9 @@ public class PlayerServerboundPacket {
                 BeaconPlacement beacon = BuildingUtils.getBeacon(true);
                 boolean isKotB = beacon != null && beacon.getBuilding().capturable;
                 if (isKotB) {
-                    CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS).execute(() -> {
+                    CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS, MC).execute(() -> {
+                        if (MC.player == null)
+                            return;
                         MC.player.sendSystemMessage(Component.literal(""));
                         MC.player.sendSystemMessage(Component.translatable("hud.gamemode.reignofnether.kotb1")
                                 .withStyle(Style.EMPTY.withBold(true)));
@@ -116,7 +120,9 @@ public class PlayerServerboundPacket {
                         MC.player.sendSystemMessage(Component.literal(""));
                     });
                 } else {
-                    CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS).execute(() -> {
+                    CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS, MC).execute(() -> {
+                        if (MC.player == null)
+                            return;
                         MC.player.sendSystemMessage(Component.literal(""));
                         MC.player.sendSystemMessage(Component.translatable("hud.gamemode.reignofnether.classic1")
                                 .withStyle(Style.EMPTY.withBold(true)));
@@ -127,7 +133,9 @@ public class PlayerServerboundPacket {
                     });
                 }
             } else if (ClientGameModeHelper.gameMode == GameMode.SANDBOX) {
-                CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS, MC).execute(() -> {
+                    if (MC.player == null)
+                        return;
                     MC.player.sendSystemMessage(Component.literal(""));
                     MC.player.sendSystemMessage(Component.translatable("hud.gamemode.reignofnether.sandbox1")
                             .withStyle(Style.EMPTY.withBold(true)));

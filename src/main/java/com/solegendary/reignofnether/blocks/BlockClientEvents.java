@@ -75,10 +75,11 @@ public class BlockClientEvents {
             if (!FogOfWarClientEvents.isBlockVisible(le.getOnPos())) continue;
             boolean selected = UnitClientEvents.getSelectedUnits().contains(le);
             if (le instanceof RangeIndicator ri && (selected || !ri.showOnlyWhenSelected())) {
+                float[] rgb = ri.getHighlightRgb();
                 for (BlockPos bp : ri.getHighlightBps()) {
                     int snowLayers = BlockUtils.getSnowLayers(le.level().getBlockState(bp.above()));
                     float yOffset = snowLayers * 0.125f;
-                    MyRenderer.drawBlockFace(evt.getPoseStack(), vertexConsumer, Direction.UP, yOffset, bp, 0f, 0.8f, 0f, 0.3f);
+                    MyRenderer.drawBlockFace(evt.getPoseStack(), vertexConsumer, Direction.UP, yOffset, bp, rgb[0], rgb[1], rgb[2], 0.3f);
                 }
             }
         }

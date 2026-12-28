@@ -1,0 +1,94 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": 66.5,
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": "reignofnether:rts/hills",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "reignofnether:rts/mountain",
+              "points": [
+                {
+                  "location": 0.27,
+                  "value": 0.0,
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.33,
+                  "value": 4.0,
+                  "derivative": 95.2381
+                },
+                {
+                  "location": 0.45,
+                  "value": 24.0,
+                  "derivative": 134.9206
+                },
+                {
+                  "location": 0.6,
+                  "value": 41.0,
+                  "derivative": 74.0594
+                },
+                {
+                  "location": 0.8,
+                  "value": 52.0,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "reignofnether:rts/river",
+                "points": [
+                  {
+                    "location": 0.0,
+                    "value": -6.0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 0.024,
+                    "value": -5.5,
+                    "derivative": 34.375
+                  },
+                  {
+                    "location": 0.08,
+                    "value": 0.0,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            },
+            "argument2": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "reignofnether:rts/mountain",
+                "points": [
+                  {
+                    "location": 0.27,
+                    "value": 1.0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 0.33,
+                    "value": 0.0,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

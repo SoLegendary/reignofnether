@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:nether_fossil",
+  "biomes": [
+    "reignofnether:rts_soul_desert"
+  ],
+  "spawn_overrides": {},
+  "step": "underground_decoration",
+  "terrain_adaptation": "none",
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 68
+    },
+    "max_inclusive": {
+      "absolute": 76
+    }
+  }
+}

@@ -136,13 +136,15 @@ public class BeaconPlacement extends ProductionPlacement implements RangeIndicat
         }
     }
 
-    // serverside only
+    // serverside only, clients are updated by BeaconSyncClientboundPacket
     public void setAuraEffect(MobEffect effect) {
+        if (level.isClientSide())
+            return;
         // turn off the beacon
         // after delay, turn on the beacon and change the effect
         if (isBeaconActive()) {
             deactivate();
-            CompletableFuture.delayedExecutor(2500, TimeUnit.MILLISECONDS).execute(() -> {
+            CompletableFuture.delayedExecutor(2500, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                 activate(effect);
             });
         } else {

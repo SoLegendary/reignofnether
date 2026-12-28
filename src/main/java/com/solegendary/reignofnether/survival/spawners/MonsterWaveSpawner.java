@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.survival.Wave;
+import com.solegendary.reignofnether.survival.special.Run;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.monsters.*;
@@ -122,7 +123,7 @@ public class MonsterWaveSpawner {
 
     public static EntityType<? extends Mob> getRandomUnitOfTier(int tier) {
         List<EntityType<? extends Mob>> units = MONSTER_UNITS.get(tier);
-        return units.get(random.nextInt(units.size()));
+        return Run.monster(units.get(random.nextInt(units.size())));
     }
 
     // spawn monsters evenly spread out across from all directions

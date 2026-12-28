@@ -65,6 +65,10 @@ public class ParticleRegistrar {
             PARTICLES.register("green_witch",
                     () -> new SimpleParticleType(false));
 
+    public static final RegistryObject<SimpleParticleType> BLACK_WITCH =
+            PARTICLES.register("black_witch",
+                    () -> new SimpleParticleType(false));
+
     public static void init(FMLJavaModLoadingContext context) {
         PARTICLES.register(context.getModEventBus());
     }

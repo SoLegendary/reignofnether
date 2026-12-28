@@ -1,5 +1,5 @@
 
-1.20.1-1.5.2
+1.20.1-1.5.3-beta-2
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
@@ -7,76 +7,120 @@
 
 Balance
 -------
-[✅] Health of all farms increased from 65 to 75
-[✅] All garrisonable buildings can now hold +1 unit
-[✅] Scout units no longer draw aggro from neutral enemies
-[✅] Broadsword damage bonus reduced to 25% but now affects total damage at higher levels, not just base damage
-[✅] Boots of Swiftness are now Rare
-[✅] Magmawalker and Frostwalker boots now grant +2 movement speed (does not stack with any other boots)
-
-Villagers
-[✅] Raised ravager artillery siege range from 32 to 40 (sight range not increased)
-[✅] The Royal's guard's mace slam now slams in the targeted direction instead of trying to move towards the targeted location
-[✅] The Enchanter's Enchanted Tether now has +1 charge at all levels
-[✅] Witches can now attack-move and auto-attack using the potion they currently have auto-casted
-  - Healing potions prioritise targeting the closest enemy undead mobs while attack-moving over healing allies
-  - Attack-moving with a beneficial potion such as regen potions will only the closest target allied units while staying out of range
-[✅] Raised the vertical hitbox of evoker fangs by 0.5 blocks to more reliably hit knocked-back units
-[✅] Windcallers now always levitate units while flying instead of requiring Borne Upon a Wind to be upgraded
-[✅] Windcaller flying attack speed increased from 0.25 to 0.3, and while grounded from 0.3 to 0.4
-[✅] Windcaller movement speed increased by 2
-[✅] Windcaller range while grounded increased from 12 to 14 (to match flying range)
 [❌] Replaced Borne Upon a Wind with a new upgrade: Gale Barrier
   - Gale Barrier can only be used by grounded windcallers, and when active, causes all enemy projectiles to be deflected in an area around itself
   - Activating it with multiple windcallers at the same time expands the area of effect
   - One windcaller's barrier is only large enough to protect itself
 
-Monsters
-[✅] Creeper health reduced from 20 to 15
-[✅] Creeper damage to other creepers reduced from 50% to 33%
-[✅] Lightning from all sources can now only charge a maximum of 3 creepers per strike
-[✅] Staves of Lightning now share a cooldown
-[✅] Staff of Lightning mana cost increased from 50 to 75 and cooldown from 60s to 90s
-[✅] Undead units garrisoned in a Dark watchtower now have hats to avoid burning in sunlight
-[✅] Necromancer Raise Dead zombies no longer have swords unless empowered by Soul Siphon
-[✅] Necromancer Raise Dead zombies no longer gain Thorns
-[✅] Necromancer zombies now inherit 20/35/50% of the necromancer's item attributes (except max health)
-[✅] Sonic boom can now be autocasted (targeting the closest enemy unit whenever off cooldown) (off by default)
+[❌] Towers and bastions now come with a free ranged basic ranged unit
+    - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
+    - Added a blaze tower to Piglins which comes a blaze with +1 damage instead
+
+[❌] Wildfire passive reworked to Sweltering Sun
+    - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
+    - Grants bonus mana and health regen to the Wildfire based on nearby fires
+    - Can be autocast to be created upon molten bomb impact
+
+[✅] Default max population raised from 150 to 200
+
+Villagers
+[✅] Vexes now seek out their own targets within range when their evoker has no target
+    - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
+
+[✅] Vexing Summons cost changed from (500 food, 300 ore, 120s) to (400 food, 200 ore, 140s)
+[✅] Water potions cost reduced from (250 wood, 250 ore) to (200 wood, 200 ore)
+
+[✅] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
+[✅] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
+[✅] Avatar of War damage bonus reduced from 40% to 20%
+
+[✅] Enchanted Tether duration and cooldown increased by 10s at all ranks
+
+[✅] Iron Golem ranged armour increased from 40% to 50%
+
+[✅] Pillager health increased from 45 to 55
+[✅] Vindicator health increased from 65 to 75
+[✅] Evoker health increased from 40 to 45
 
 Piglins
-[✅] The Piglin Merchant's loot explosion now grants knockback tridents instead of fire aspect tridents and sweeping edge swords instead of fire aspect swords
-    - Sweeping edge grants 25% splash damage to two enemies within melee range of the main target
-[✅] Loot explosion now prioritises items for units closer to the merchant
-[✅] The Wildfire's ultimate now grants soulfire aspect to nearby friendly piglin units during its effect
-    - This causes all attacks to ignite enemies with soulfire for 2s (4 damage total)
-[✅] Raised the value of nether wood from 17 to 18
-[✅] Golden Piglin Armour damage bonus increased from 10% to 15%
-[✅] Pocket Portals now come in sets of 2 (for the same price)
-[✅] Wither Clouds can now be autocasted (activated off cooldown on melee attack) and is on by default
+[✅] Brute health increased from 55 to 60
+[✅] Headhunter health increased from 40 to 45
+
+[✅] The Marauder upgrade Cleaving Flails is now Heavy Flails
+    - Grants stun and knockback to marauder flail attacks
+    - Marauders now always hit 3 targets on their heavy attacks
+
+[✅] Wildfire Molten bombs no longer ignite friendly units on impact
+    - Fire blocks and magma created still cause damage
+
+[✅] Added a new research to Blaze Sanctuary: Searing Skies
+    - Costs 150 wood, 150 ore, 150s
+    - Blazes become much more accurate against flying units and deal +1 damage to them
+
+
+Items
+---------
+[🟡] NEW: Eye of Ender (Uncommon)
+    - Creates an eye granting vision across a 16-block radius for 4mins
+    - Opponents can see a floating eye and how much time is left
+    - Cannot be killed or removed once launched
+
+[❌] NEW: Portable Spawner (Epic)
+    - Places a spawner entity that continuously spawns random friendly units of your faction for 3mins
+    - The spawner itself can be killed, but it has 200hp and 50% ranged/magic resist
+    - Villager spawners creates a vindicator or pillager every 32s (6 total)
+    - Piglin spawners create a brute or headhunter every 25s (8 total)
+    - Monster spawners create a zombie or skeleton every 18s (10 total)
+    - All types immediately spawn a unit shortly after placement
+    - All units have a 3min lifespan
+
+[✅] Mana potion restoration amount increased from 50 to 60
+
+[✅] Evocation Robes faster cooldowns reduced from 33% to 25%
+
+
+Witherborn
+----------
+[✅] Essence drain now drains mana over time instead of requiring an up front cost
+    - Castigation still reduces the mana cost
+[🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
+[✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
+[✅] Reworked Withering Mark:
+    - Withering Frenzy buff no longer grants attack speed
+    - Whenever the unit is hit, 20/30/40% of the damage is also dealt to nearby other allied units
+[✅] World of Rot mana cost decreased from 175 to 150
 
 Quality of Life
 ---------------
-[✅] Valid friendly targets are now highlighted when you have an enchant action on your cursor
-[✅] Ctrl + left-click now selects all units of the same type nearby (same as double click)
-[✅] Blood moon now tints blocks red in the affected area
-[✅] /rtsapi unit action commands now have an additional boolean (true/false) argument at the end for whether they should be queued
-[✅] Pressing D to return resources now has the worker go back to work afterwards
-[✅] Neutral heroes are now worth emeralds (equal to 50 + 15 per level)
-[✅] Added a new hidden gamerule `betaFeatures` (default off)
-[✅] All heroes now show the range of abilities when hovering over their buttons
+[✅] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
+    - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
+[✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
+[✅] Default camera sensitivity increased from 10 to 15
+[✅] Selected flying units now show a line down to the ground (toggleable in the bottom right menu)
+[✅] When a match begins all neutral units are now fully healed
+[✅] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
+    - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
 
 Bugfixes
 --------
-[✅] Fixed lifesteal not working for skeletons
-[✅] Fixed brutes moving too slow with a shield up while targeting enemies
-[✅] Fixed the healthbars for many heroes appearing too low down
-[✅] Fixed beacon victories causing a server crash in games with 3+ players
-[✅] Fixed a crash when an uninterruptible unit is stunned or frozen
-[✅] Fixed iron golems sometimes attacking allied units (again)
-[✅] Fixed Staff of Lightning dealing too much damage (now capped at 4 per strike, excluding fire and fire block damage)
-[🟡] Fixed an error when using `/rtsapi building owner` with player selectors
+[✅] Mace slam no longer friendly-fires units or buildings
+[✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
+[✅] Fixed an issue where Essence Drain could be cast on the ground
+[❌] Fixed any left over weird movement and attack behaviour from iron golems
+    - TODO: reimplement as original entity class
+[❌] Fixed workers sometimes being unable to gather beenests directly
 
-[❌] soul siphon allowing more than wooden swords at low level
+
+
+[❌] Cobble Colossus damage increased from 10 to 25
+[❌] Cobble Colossus building damage bonus reduced from 3x to 2x
+[❌] Cobble Colossus now has 30% magic resist
+[❌] Cobble Colossus build time reduced from 35s to 30s
+[❌] Units in danger of a cobble colossus hit are now highlighted in red
+[❌] Fixed Golem Smith not being able to use ctrl+qwer to level abilities
+[❌] Golem Smith range against buildings is now calculated from building edge rather than centre
+[❌] Golem Smith now properly queues actions when building a golem
+
 
 Languages
 ---------

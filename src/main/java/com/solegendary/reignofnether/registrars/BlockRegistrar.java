@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.registrars;
 
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.blocks.*;
+import com.solegendary.reignofnether.survival.special.RtsSnowBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -112,6 +113,11 @@ public class BlockRegistrar {
                             .hasPostProcess(BlockRegistrar::always).emissiveRendering(BlockRegistrar::always)),
             CreativeModeTabs.BUILDING_BLOCKS);
 
+    // placed by the Golem Smith while it channels Summon Plank Golem; looks identical to oak planks
+    public static final RegistryObject<Block> PLANK_GOLEM_BLOCK = registerBlock("plank_golem_block", () ->
+                    new Block(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS)),
+            CreativeModeTabs.BUILDING_BLOCKS);
+
     public static final RegistryObject<Block> TEMPORARY_WALKABLE_MAGMA_BLOCK = registerBlock("temporary_walkable_magma_block", () ->
                     new TemporaryWalkableMagmaBlock(BlockBehaviour
                             .Properties.copy(Blocks.STONE).mapColor(MapColor.NETHER)
@@ -121,6 +127,16 @@ public class BlockRegistrar {
                             .isValidSpawn((p_187421_, p_187422_, p_187423_, p_187424_) -> p_187424_.fireImmune())
                             .hasPostProcess(BlockRegistrar::always).emissiveRendering(BlockRegistrar::always)),
             CreativeModeTabs.BUILDING_BLOCKS);
+
+    // generated in the RTS taiga; never melts
+    public static final RegistryObject<Block> RTS_WRAITH_SNOW = registerBlock("rts_wraith_snow",
+            () -> new RtsSnowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW)
+                    .replaceable()
+                    .forceSolidOff()
+                    .strength(0.1F)
+                    .sound(SoundType.SNOW)
+                    .noCollission()
+                    .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryObject<Block> WRAITH_SNOW_LAYER = registerBlock("wraith_snow_layer_block",
             () -> new WraithSnowLayerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW)

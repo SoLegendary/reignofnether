@@ -166,8 +166,8 @@ public class CustomBuildingServerEvents {
             return;
         }
         MinecraftServer server = evt.getEntity().level().getServer();
-        if (server == null || !server.isDedicatedServer()) {
-            CompletableFuture.delayedExecutor(1000,  TimeUnit.MILLISECONDS).execute(() -> syncCustomBuildings(evt.getEntity().getName().getString()));
+        if (server != null && !server.isDedicatedServer()) {
+            CompletableFuture.delayedExecutor(1000, TimeUnit.MILLISECONDS, server).execute(() -> syncCustomBuildings(evt.getEntity().getName().getString()));
         } else {
             syncCustomBuildings(evt.getEntity().getName().getString());
         }

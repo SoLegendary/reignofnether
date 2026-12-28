@@ -181,6 +181,30 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem_unit").toString()));
 
+    public static final RegistryObject<EntityType<GolemSmithUnit>> GOLEM_SMITH_UNIT = ENTITIES.register("golem_smith_unit",
+            () -> EntityType.Builder.of(GolemSmithUnit::new, MobCategory.CREATURE)
+                    .sized(HERO_WIDTH, HERO_HEIGHT)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golem_smith_unit").toString()));
+
+    public static final RegistryObject<EntityType<CobbleGolemUnit>> COBBLE_GOLEM_UNIT = ENTITIES.register("cobble_golem_unit",
+            () -> EntityType.Builder.of(CobbleGolemUnit::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.9f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_unit").toString()));
+
+    public static final RegistryObject<EntityType<PlankGolemUnit>> PLANK_GOLEM_UNIT = ENTITIES.register("plank_golem_unit",
+            () -> EntityType.Builder.of(PlankGolemUnit::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.9f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_unit").toString()));
+
+    public static final RegistryObject<EntityType<CobbleColossusUnit>> COBBLE_COLOSSUS_UNIT = ENTITIES.register("cobble_colossus_unit",
+            () -> EntityType.Builder.of(CobbleColossusUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.RAVAGER.getWidth(), EntityType.RAVAGER.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_unit").toString()));
+
     public static final RegistryObject<EntityType<WitchUnit>> WITCH_UNIT = ENTITIES.register("witch_unit",
             () -> EntityType.Builder.of(WitchUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.WITCH.getWidth(), EntityType.WITCH.getHeight())
@@ -425,6 +449,22 @@ public class EntityRegistrar {
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "windcaller_projectile").toString()));
 
+    public static final RegistryObject<EntityType<HammerProjectile>> HAMMER_PROJECTILE = ENTITIES.register("hammer_projectile",
+            () -> EntityType.Builder.<HammerProjectile>of(HammerProjectile::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hammer_projectile").toString()));
+
+    public static final RegistryObject<EntityType<RockProjectile>> ROCK_PROJECTILE = ENTITIES.register("rock_projectile",
+            () -> EntityType.Builder.<RockProjectile>of(RockProjectile::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "rock_projectile").toString()));
+
     public static final RegistryObject<EntityType<WraithSnowball>> WRAITH_SNOWBALL = ENTITIES.register("wraith_snowball",
             () -> EntityType.Builder.of(WraithSnowball::new, MobCategory.MISC)
                     .fireImmune()
@@ -440,6 +480,14 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "molten_bomb_projectile").toString()));
+
+    public static final RegistryObject<EntityType<VisionEnderEye>> HOVERING_ENDER_EYE = ENTITIES.register("hovering_ender_eye",
+            () -> EntityType.Builder.<VisionEnderEye>of(VisionEnderEye::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(1)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hovering_ender_eye").toString()));
 
     public static final RegistryObject<EntityType<TotemOfRegeneration>> TOTEM_OF_REGENERATION = ENTITIES.register("totem_of_regeneration",
             () -> EntityType.Builder.of(TotemOfRegeneration::new, MobCategory.MISC)
@@ -500,6 +548,10 @@ public class EntityRegistrar {
             case PillagerProd.itemName -> EntityRegistrar.PILLAGER_UNIT.get();
             case WindcallerProd.itemName -> EntityRegistrar.WINDCALLER_UNIT.get();
             case IronGolemProd.itemName -> EntityRegistrar.IRON_GOLEM_UNIT.get();
+            case GolemSmithProd.itemName -> EntityRegistrar.GOLEM_SMITH_UNIT.get();
+            case CobbleGolemProd.itemName -> EntityRegistrar.COBBLE_GOLEM_UNIT.get();
+            case PlankGolemProd.itemName -> EntityRegistrar.PLANK_GOLEM_UNIT.get();
+            case CobbleColossusProd.itemName -> EntityRegistrar.COBBLE_COLOSSUS_UNIT.get();
             case WitchProd.itemName -> EntityRegistrar.WITCH_UNIT.get();
             case EvokerProd.itemName -> EntityRegistrar.EVOKER_UNIT.get();
             case SlimeProd.itemName -> EntityRegistrar.SLIME_UNIT.get();

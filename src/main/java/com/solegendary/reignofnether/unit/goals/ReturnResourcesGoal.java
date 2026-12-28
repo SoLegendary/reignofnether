@@ -7,7 +7,7 @@ import com.solegendary.reignofnether.player.RTSPlayer;
 import com.solegendary.reignofnether.player.RTSPlayerScoresEnum;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientboundPacket;
-import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.survival.special.Run;
 import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
@@ -37,7 +37,7 @@ public class ReturnResourcesGoal extends MoveToTargetBlockGoal {
             Resources res = Resources.getTotalResourcesFromItems(unit.getItems());
             if (res.getTotalValue() > 0) {
                 res.ownerName = unit.getOwnerName();
-                ResourcesServerEvents.addSubtractResources(res);
+                Run.gather(res);
                 ResourcesClientboundPacket.showFloatingText(res, this.moveTarget != null ? this.moveTarget : this.mob.getOnPos());
 
                 RTSPlayer rtsPlayer = PlayerServerEvents.getRTSPlayer(res.ownerName);

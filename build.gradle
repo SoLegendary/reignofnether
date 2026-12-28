@@ -23,7 +23,7 @@ apply plugin: 'maven-publish'
 apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'org.parchmentmc.librarian.forgegradle'
 
-version = '1.5.2'
+version = '1.5.3-beta-2'
 group = 'com.solegendary.reignofnether' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = 'reignofnether'
 
@@ -71,6 +71,18 @@ minecraft {
                     source sourceSets.main
                 }
             }
+        }
+
+        clientMain {
+            parent runs.client
+            property 'devauth.enabled', 'true'
+            property 'devauth.account', 'main'
+        }
+
+        clientAlt {
+            parent runs.client
+            property 'devauth.enabled', 'true'
+            property 'devauth.account', 'alt'
         }
 
         server {

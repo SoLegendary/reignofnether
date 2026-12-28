@@ -14,6 +14,7 @@ import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.survival.special.WaveDirector;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
@@ -138,6 +139,6 @@ public class GreedIsGoodPassive extends HeroAbility {
                 }
             }
         }
-        return totalSpent / RESOURCE_SPEND_CHUNK;
+        return WaveDirector.freeGreed(totalSpent / RESOURCE_SPEND_CHUNK, hero, this);
     }
 }

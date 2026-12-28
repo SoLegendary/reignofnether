@@ -2,6 +2,9 @@ package com.solegendary.reignofnether.survival;
 
 import com.solegendary.reignofnether.faction.Faction;
 import com.solegendary.reignofnether.faction.Factions;
+import com.solegendary.reignofnether.survival.special.Run;
+import com.solegendary.reignofnether.survival.special.WaveDirector;
+import com.solegendary.reignofnether.survival.special.WaveType;
 import com.solegendary.reignofnether.util.MiscUtil;
 
 import net.minecraft.resources.ResourceLocation;
@@ -33,10 +36,12 @@ public class Wave {
     }
 
     public int getNumPortals() {
-        return Math.max(1, 1 + number / 3);
+        return Run.portals(Math.max(1, 1 + number / 3));
     }
     
     public void start(ServerLevel level) {
+        if (WaveDirector.startWave(this, level))
+            return;
         if (Factions.SURVIVAL_FACTIONS.contains(faction.key))
             faction.spawnWave(level, this);
         else
@@ -102,6 +107,7 @@ public class Wave {
                 new Wave(29, 545, 6),
                 new Wave(30, 610, 6)
         ));
+        WaveType.assignFactions(waves);
     }
 
     static {
