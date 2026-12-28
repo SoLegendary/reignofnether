@@ -170,6 +170,10 @@ public class GameruleServerEvents {
             Map<String, ParsedArgument<CommandSourceStack, ?>> args = evt.getParseResults().getContext().getArguments();
             if (args.containsKey("value"))
                 GameruleClientboundPacket.setAllChat((boolean) args.get("value").getResult());
+        } else if (nodes.get(1).getNode().getName().equals("maxPauses")) {
+            Map<String, ParsedArgument<CommandSourceStack, ?>> args = evt.getParseResults().getContext().getArguments();
+            if (args.containsKey("value"))
+                GameruleClientboundPacket.setMaxPauses(Mth.clamp((Integer) args.get("value").getResult(), 0, GameRuleRegistrar.MAX_PAUSES_LIMIT));
         }
     }
 
@@ -223,6 +227,7 @@ public class GameruleServerEvents {
             GameruleClientboundPacket.setCoCommanders(server.getGameRules().getBoolean(GameRuleRegistrar.CO_COMMANDERS));
             GameruleClientboundPacket.setSoldierRespawnSeconds(server.getGameRules().getInt(GameRuleRegistrar.SOLDIER_RESPAWN_SECONDS));
             GameruleClientboundPacket.setAllChat(server.getGameRules().getBoolean(GameRuleRegistrar.ALL_CHAT));
+            GameruleClientboundPacket.setMaxPauses(server.getGameRules().getInt(GameRuleRegistrar.MAX_PAUSES));
         }
     }
 }

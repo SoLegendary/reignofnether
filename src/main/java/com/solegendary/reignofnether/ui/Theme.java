@@ -260,6 +260,21 @@ public final class Theme {
             g.fill(x, y, x + w, y + h, HOVER);
     }
 
+    private static final int[] ON_ORANGE_BANDS = { ON_ORANGE, ON_ORANGE, ON_ORANGE, ON_ORANGE };
+    private static final int[] DISABLED_BANDS = { 0xFF8A8FB3, 0xFF8A8FB3, 0xFF8A8FB3, 0xFF8A8FB3 };
+
+    /** A readyButton's label like the launcher's Play button: Pixelify, no shadow, the small subtitle under it if any. */
+    public static void readyLabel(GuiGraphics g, String label, @Nullable String sub, int x, int y, int w, int h, boolean enabled) {
+        float scale = sub == null ? 1.5f : 2f;
+        int th = Text.titleHeight(scale), total = th + (sub == null ? 0 : 3 + 6);
+        String l = Text.fitTitle(label, w - 16, scale);
+        int ty = y + (h - total) / 2;
+        Text.title(g, l, x + (w - Text.titleWidth(l, scale)) / 2, ty, scale, enabled ? ON_ORANGE_BANDS : DISABLED_BANDS, 0);
+        if (sub != null)
+            Text.smallCentered(g, Text.fitSmall(sub.toUpperCase(java.util.Locale.ROOT), w - 16), x + w / 2, ty + th + 3,
+                    enabled ? withAlpha(ON_ORANGE, 0.8f) : 0xFF8A8FB3);
+    }
+
     /** Hotkey chip in the top-left corner of a cell, in the small font. Returns its width. */
     public static int keyCap(GuiGraphics g, String key, int x, int y, int textColour) {
         if (key == null || key.isEmpty())

@@ -47,6 +47,7 @@ public class GameruleClient {
     public static boolean coCommanders = false;
     public static int soldierRespawnSeconds = 30;
     public static boolean allChat = true;
+    public static int maxPauses = 3;
 
     public static boolean gamerulesMenuOpen = false;
 
@@ -156,6 +157,7 @@ public class GameruleClient {
         rules.add(toggle("beta_features", false, () -> betaFeatures, GameruleServerboundPacket::setBetaFeatures));
         rules.add(number("ground_y_level", false, () -> (int) groundYLevel, -320, 320, 1, 10, GameruleServerboundPacket::setGroundYLevel));
         rules.add(number("flying_max_y_level", false, () -> (int) flyingMaxYLevel, -320, 320, 1, 10, GameruleServerboundPacket::setFlyingMaxYLevel));
+        rules.add(number("max_pauses", true, () -> maxPauses, 0, GameRuleRegistrar.MAX_PAUSES_LIMIT, 1, 1, GameruleServerboundPacket::setMaxPauses));
         return rules;
     }
 }

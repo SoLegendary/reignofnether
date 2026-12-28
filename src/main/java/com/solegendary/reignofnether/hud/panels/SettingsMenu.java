@@ -7,6 +7,7 @@ import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.hud.buttons.ButtonBuilder;
 import com.solegendary.reignofnether.hud.layout.HudGeometry;
 import com.solegendary.reignofnether.hud.layout.HudLayout;
+import com.solegendary.reignofnether.matchstart.MatchResumeServerboundPacket;
 import com.solegendary.reignofnether.minimap.MinimapClientEvents;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
@@ -103,6 +104,16 @@ public final class SettingsMenu {
             for (var l : evt.getListenersList())
                 if (l instanceof AbstractWidget w && w.getX() <= back.getX() + back.getWidth() && w.getX() + w.getWidth() >= back.getX())
                     bottom = Math.max(bottom, w.getY() + w.getHeight());
+            // pause, limited by the maxPauses gamerule; alone in singleplayer the pause menu already pauses
+            Minecraft mc = Minecraft.getInstance();
+            boolean alone = mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null && !mc.getSingleplayerServer().isPublished();
+            if (GameruleClient.maxPauses > 0 && !alone) {
+                evt.addListener(net.minecraft.client.gui.components.Button.builder(Component.translatable("hud.reignofnether.pause_match"), b -> {
+                    MatchResumeServerboundPacket.pause();
+                    mc.setScreen(null);
+                }).bounds(back.getX(), bottom + 4, back.getWidth(), 20).build());
+                bottom += 24;
+            }
             evt.addListener(new SurrenderButton(back.getX(), bottom + 4, back.getWidth()));
         }
     }

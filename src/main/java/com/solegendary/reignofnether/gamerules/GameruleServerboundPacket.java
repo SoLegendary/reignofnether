@@ -123,6 +123,10 @@ public class GameruleServerboundPacket {
         PacketHandler.INSTANCE.sendToServer(
                 new GameruleServerboundPacket(GameruleAction.SET_ALL_CHAT, "", allChat ? 1L : 0L));
     }
+    public static void setMaxPauses(long maxPauses) {
+        PacketHandler.INSTANCE.sendToServer(
+                new GameruleServerboundPacket(GameruleAction.SET_MAX_PAUSES, "", maxPauses));
+    }
 
     public GameruleServerboundPacket(GameruleAction action, String playerName, Long value) {
         this.action = action;
@@ -157,7 +161,8 @@ public class GameruleServerboundPacket {
             GameruleAction.SET_SOLDIERS_PER_TEAM,
             GameruleAction.SET_CO_COMMANDERS,
             GameruleAction.SET_SOLDIER_RESPAWN_SECONDS,
-            GameruleAction.SET_ALL_CHAT
+            GameruleAction.SET_ALL_CHAT,
+            GameruleAction.SET_MAX_PAUSES
     );
 
     // server-side packet-consuming functions
@@ -170,7 +175,7 @@ public class GameruleServerboundPacket {
                 success.set(false);
                 return;
             }
-            // the match setup's rules are also open to the match host (op 2 or the singleplayer/Essential host)
+            // the match setup's rules are also open to the match host (op 2 or the singleplayer/P2P host)
             else if (!player.hasPermissions(4) && !(LOBBY_RULES.contains(action) && StartPosServerEvents.isHost(player)
                     && PlayerServerEvents.rtsPlayers.isEmpty() && !StartPosServerEvents.isStartingGame())) {
                 ReignOfNether.LOGGER.warn("GameruleServerboundPacket: Tried to process packet from " + player.getName() + " with insufficient permissions");
@@ -282,6 +287,10 @@ public class GameruleServerboundPacket {
                 case SET_ALL_CHAT -> {
                     gameRules.getRule(GameRuleRegistrar.ALL_CHAT).set(booleanValue, server);
                     GameruleClientboundPacket.setAllChat(booleanValue);
+                }
+                case SET_MAX_PAUSES -> {
+                    gameRules.getRule(GameRuleRegistrar.MAX_PAUSES).set((int) Mth.clamp(value, 0, GameRuleRegistrar.MAX_PAUSES_LIMIT), server);
+                    GameruleClientboundPacket.setMaxPauses(gameRules.getInt(GameRuleRegistrar.MAX_PAUSES));
                 }
             }
             success.set(true);

@@ -124,6 +124,10 @@ public class GameruleClientboundPacket {
         PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
                 new GameruleClientboundPacket(GameruleAction.SET_ALL_CHAT, "", allChat ? 1L : 0L));
     }
+    public static void setMaxPauses(long maxPauses) {
+        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
+                new GameruleClientboundPacket(GameruleAction.SET_MAX_PAUSES, "", maxPauses));
+    }
 
     public GameruleClientboundPacket(GameruleAction action, String playerName, Long value) {
         this.action = action;
@@ -191,6 +195,7 @@ public class GameruleClientboundPacket {
                             case SET_CO_COMMANDERS -> GameruleClient.coCommanders = value == 1L;
                             case SET_SOLDIER_RESPAWN_SECONDS -> GameruleClient.soldierRespawnSeconds = Math.toIntExact(value);
                             case SET_ALL_CHAT -> GameruleClient.allChat = value == 1L;
+                            case SET_MAX_PAUSES -> GameruleClient.maxPauses = Math.toIntExact(value);
                         }
                         success.set(true);
                     });

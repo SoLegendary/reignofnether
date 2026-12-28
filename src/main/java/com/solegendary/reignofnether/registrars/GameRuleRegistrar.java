@@ -38,6 +38,8 @@ public class GameRuleRegistrar {
     public static GameRules.Key<GameRules.BooleanValue> CO_COMMANDERS;
     public static GameRules.Key<GameRules.IntegerValue> SOLDIER_RESPAWN_SECONDS;
     public static GameRules.Key<GameRules.BooleanValue> ALL_CHAT;
+    public static final int MAX_PAUSES_LIMIT = 10;
+    public static GameRules.Key<GameRules.IntegerValue> MAX_PAUSES;
 
     public static void init() {
         // do cut trees convert their logs into falling logs?
@@ -159,6 +161,10 @@ public class GameRuleRegistrar {
         // '!' chat (and the voice ALL channel) reaches every player during a match
         ALL_CHAT = GameRules.register("allChat", GameRules.Category.CHAT,
                 GameRules.BooleanValue.create(true)
+        );
+        // pauses each commander can use from the pause menu in a match, 0 turns pausing off
+        MAX_PAUSES = GameRules.register("maxPauses", GameRules.Category.PLAYER,
+                boundedInt(3, 0, MAX_PAUSES_LIMIT)
         );
     }
 
