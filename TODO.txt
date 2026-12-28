@@ -92,7 +92,7 @@ Witherborn
 
 Quality of Life
 ---------------
-[✅] Ghasts now show a
+[✅] Ghasts now show a range indicator when using attack ground
 [✅] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
@@ -107,11 +107,8 @@ Bugfixes
 [✅] Mace slam no longer friendly-fires units or buildings
 [✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
 [✅] Fixed an issue where Essence Drain could be cast on the ground
-[❌] Fixed any left over weird movement and attack behaviour from iron golems
-    - TODO: reimplement as original entity class
+[✅] Fixed iron golems attacking allies randomly (again)
 [❌] Fixed workers sometimes being unable to gather beenests directly
-
-
 
 [✅] Cobble Colossus damage increased from 10 to 25
 [✅] Cobble Colossus building damage bonus reduced from 3x to 2x
