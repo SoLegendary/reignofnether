@@ -42,7 +42,6 @@ public class ResearchBeaconLevel1 extends ProductionItem {
         return new StartProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/iron_block.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 hotkey,
                 () -> itemIsBeingProducedAt(prodBuilding) ||
                         (prodBuilding instanceof BeaconPlacement beacon && beacon.getUpgradeLevel() != 0),
@@ -64,7 +63,6 @@ public class ResearchBeaconLevel1 extends ProductionItem {
         return new StopProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/iron_block.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 prodBuilding,
                 this,
                 first

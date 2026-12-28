@@ -1,5 +1,7 @@
 package com.solegendary.reignofnether.ability.abilities;
 
+import com.solegendary.reignofnether.ReignOfNether;
+
 import com.solegendary.reignofnether.ability.EnchantAbility;
 import com.solegendary.reignofnether.ability.BuildingAbilityServerboundPacket;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -40,7 +42,7 @@ public class EnchantSharpness extends EnchantAbility {
         if (!(placement.getBuilding() instanceof Library)) return null;
         return new AbilityButton(
                 "Sharpness Enchantment",
-                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/diamond_axe.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/sharpness.png"),
                 hotkey,
                 () -> CursorClientEvents.getLeftClickAction() == ENCHANT_ACTION || Library.isAutoCasting(placement, this),
                 () -> false,

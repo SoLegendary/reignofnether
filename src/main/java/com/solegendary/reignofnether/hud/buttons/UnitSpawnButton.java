@@ -18,10 +18,4 @@ public class UnitSpawnButton extends Button {
         }, null, tooltipLines);
     }
 
-    public UnitSpawnButton(String name, ResourceLocation iconRl, ResourceLocation frameRl, @Nullable List<FormattedCharSequence> tooltipLines) {
-        super(name, 14, iconRl, frameRl, null, () -> SandboxClientEvents.spawnUnitName.equals(name), () -> false, () -> true, () -> {
-            CursorClientEvents.setLeftClickSandboxAction(SandboxAction.SPAWN_UNIT);
-            SandboxClientEvents.spawnUnitName = name;
-        }, null, tooltipLines);
-    }
 }

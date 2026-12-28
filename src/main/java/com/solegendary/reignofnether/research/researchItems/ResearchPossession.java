@@ -37,7 +37,6 @@ public class ResearchPossession extends ProductionItem {
         return new StartProductionButton(
                 ResearchPossession.itemName,
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/possess.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_POSSESSION.itemIsBeingProduced(prodBuilding.ownerName) ||
                         ResearchClient.hasResearch(ProductionItems.RESEARCH_POSSESSION),
@@ -60,7 +59,6 @@ public class ResearchPossession extends ProductionItem {
         return new StopProductionButton(
                 ResearchPossession.itemName,
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/possess.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 prodBuilding,
                 this,
                 first

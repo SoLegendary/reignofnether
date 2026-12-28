@@ -15,6 +15,7 @@ import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.util.WorldState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
@@ -25,7 +26,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.ArrayList;
@@ -50,6 +50,10 @@ public class WorldEffectServerEvents {
     // RTS player id sent to clients to find the owner (everyone has the RTS player list, but may not have the caster loaded)
     private static int worldOfRotOwnerId = Integer.MIN_VALUE;
 
+    static {
+        WorldState.onServerReset(WorldEffectServerEvents::resetWorldEffects);
+    }
+
     public static void resetWorldEffects() {
         bloodMoonTicksLeft = 0;
         bloodMoonOwner = null;
@@ -58,12 +62,6 @@ public class WorldEffectServerEvents {
         worldOfRotTicksExtended = 0;
         worldOfRotOwnerName = "";
         worldOfRotOwnerId = Integer.MIN_VALUE;
-    }
-
-    // statics outlive the world: clear them so the next world opened in this game starts clean
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent evt) {
-        resetWorldEffects();
     }
 
     public static boolean isBloodMoonActive() {
