@@ -9,6 +9,7 @@ import com.solegendary.reignofnether.fogofwar.FogOfWarServerEvents;
 import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.registrars.PacketHandler;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.replay.ReplayServerEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -55,6 +56,7 @@ public class BuildingClientboundPacket {
         if (server == null) return;
         BuildingPlacement b = findBuilding(false, buildingPos);
         if (b == null) return;
+        if (ReplayServerEvents.recordBuilding(packet)) return; // a replay has every building, scouted or not
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             boolean placingSeenBuilding = b.seenByPlayers.contains(sp.getName().getString()) &&
                     List.of(BuildingAction.PLACE, BuildingAction.PLACE_CUSTOM).contains(packet.action);

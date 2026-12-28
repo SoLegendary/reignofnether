@@ -101,6 +101,8 @@ public class RTSPlayerSaveData extends SavedData {
                 rtsPlayer.startPosColorId = ptag.getInt("startPosColorId");
                 if (ptag.contains("isDogPerson"))
                     rtsPlayer.isDogPerson = ptag.getBoolean("isDogPerson");
+                for (int size : ptag.getIntArray("armyTimeline")) // empty in older saves
+                    rtsPlayer.armyTimeline.add(size);
                 data.rtsPlayers.add(rtsPlayer);
 
                 ReignOfNether.LOGGER.info("RTSPlayerSaveData.load: " + name + "|" + id + "|" + faction);
@@ -160,6 +162,7 @@ public class RTSPlayerSaveData extends SavedData {
             cTag.putLong("raritySeed", p.raritySeed);
             cTag.putInt("startPosColorId", p.startPosColorId);
             cTag.putBoolean("isDogPerson", p.isDogPerson);
+            cTag.putIntArray("armyTimeline", p.armyTimeline);
             list.add(cTag);
 
             //ReignOfNether.LOGGER.info("RTSPlayerSaveData.save: " + p.name + "|" + p.id + "|" + p.faction);

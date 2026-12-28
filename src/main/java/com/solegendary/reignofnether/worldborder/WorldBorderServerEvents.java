@@ -1,8 +1,8 @@
 package com.solegendary.reignofnether.worldborder;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.fogofwar.FogChunkSnapshot;
 import com.solegendary.reignofnether.loading.LoadProgress;
+import com.solegendary.reignofnether.replay.ReplaySnapshot;
 import com.solegendary.reignofnether.minimap.MapColourServerEvents;
 import com.solegendary.reignofnether.gamerules.GameruleClientboundPacket;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
@@ -42,7 +42,7 @@ public class WorldBorderServerEvents {
 
     // A small world border is the signal that a map was purpose-built for RoN RTS. Fog of war and the
     // improved pathfinding/navmesh precompute both key off this: the whole play area is bounded, so it
-    // fits in caches and can be snapshotted in full (see FogChunkSnapshot).
+    // fits in caches and can be snapshotted in full (see ReplaySnapshot).
     public static boolean isRtsOptimisedMap(ServerLevel level) {
         return level != null && level.getWorldBorder().getSize() <= RTS_OPTIMIZED_BORDER;
     }
@@ -87,7 +87,7 @@ public class WorldBorderServerEvents {
         // Elevate the per-tick warm budget across the prewarm load window, restoring the configured value
         // after. (The synchronous prewarm loop below bypasses this budget; this only affects any runtime
         // warming that occurs during loading.)
-        // the map first: it loads every chunk in the border, which the navmesh and fog snapshot then reuse
+        // the map first: it loads every chunk in the border, which the navmesh and replay snapshot then reuse
         MapColourServerEvents.build(level);
         int configuredBudget = PathfinderConfig.maxChunkBuildsPerTick;
         PathfinderConfig.maxChunkBuildsPerTick = PathfinderConfig.CHUNK_BUILDS_PER_TICK_PREWARM;
@@ -99,9 +99,9 @@ public class WorldBorderServerEvents {
         // only a saved match being resumed needs its snapshot now: the one it left on disk, or a new one if that is
         // gone. Otherwise the terrain can still be edited, so it's taken when the match starts (PlayerServerEvents)
         if (PlayerServerEvents.isGameActive()) {
-            FogChunkSnapshot.rebuildIndex(level);
-            if (!FogChunkSnapshot.hasAny())
-                FogChunkSnapshot.captureFogChunks(level);
+            ReplaySnapshot.rebuildIndex(level);
+            if (!ReplaySnapshot.hasAny())
+                ReplaySnapshot.captureFogChunks(level);
         }
         LoadProgress.finished = true;
     }

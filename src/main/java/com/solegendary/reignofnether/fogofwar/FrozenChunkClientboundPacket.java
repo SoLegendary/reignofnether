@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.fogofwar;
 
 import com.solegendary.reignofnether.registrars.PacketHandler;
+import com.solegendary.reignofnether.replay.ReplayServerEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
@@ -13,12 +14,13 @@ import java.util.function.Supplier;
 
 public class FrozenChunkClientboundPacket {
 
-    FrozenChunkAction action;
-    BlockPos blockPos;
+    public FrozenChunkAction action;
+    public BlockPos blockPos;
 
     public static void setBuildingDestroyedServerside(BlockPos buildingOrigin) {
-        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
-                new FrozenChunkClientboundPacket(FrozenChunkAction.SET_BUILDING_DESTROYED, buildingOrigin));
+        FrozenChunkClientboundPacket packet = new FrozenChunkClientboundPacket(FrozenChunkAction.SET_BUILDING_DESTROYED, buildingOrigin);
+        ReplayServerEvents.recordOmniMessage(packet); // even with nobody online: FogRestore needs it
+        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(), packet);
     }
 
     public static void setBuildingBuiltServerside(BlockPos buildingOrigin) {
