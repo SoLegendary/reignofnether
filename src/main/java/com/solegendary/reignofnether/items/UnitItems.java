@@ -91,7 +91,7 @@ public class UnitItems {
             .buyCost(100)
             .sellValue(50)
             .noRandomDrop()
-            .icon(ResourceLocation.fromNamespaceAndPath("minecraft","textures/item/experience_bottle.png"))
+            .icon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/item/hero_experience_bottle.png"))
             .onUse(unit -> {
                 Level level = ((Entity) unit).level();
                 ThrownHeroExperienceBottle bottle = new ThrownHeroExperienceBottle(level, ((LivingEntity) unit));
@@ -217,7 +217,7 @@ public class UnitItems {
 
     public static final UnitItem SPYGLASS = UnitItemBuilder.of(Items.SPYGLASS)
             .descId("spyglass")
-            .icon(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/spyglass.png"))
+            .icon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/item/spyglass.png"))
             .type(UnitItemType.PASSIVE)
             .rarity(Rarity.COMMON)
             .attribute(AttributeRegistrar.SIGHT_RANGE.get(), 8, ADDITION)
@@ -636,7 +636,7 @@ public class UnitItems {
     public static final int TOTEM_OF_UNDYING_INVINCIBILITY_DURATION_SECONDS = 10;
     public static final UnitItem TOTEM_OF_UNDYING = UnitItemBuilder.of(Items.TOTEM_OF_UNDYING)
             .descId("totem_of_undying")
-            .icon(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/totem_of_undying.png"))
+            .icon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/item/totem_of_undying.png"))
             .type(UnitItemType.CONSUMABLE)
             .rarity(Rarity.EPIC) // Handled in HeroServerEvents.onLivingDeath
             .pointDesc("item.reignofnether.totem_of_undying.point1", TOTEM_OF_UNDYING_INVINCIBILITY_DURATION_SECONDS)

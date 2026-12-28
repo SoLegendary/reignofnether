@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.building.BuildingBlockData;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.buildings.neutral.Beacon;
 import com.solegendary.reignofnether.building.buildings.neutral.CapturableBeacon;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
 import com.solegendary.reignofnether.resources.Resources;
@@ -169,7 +170,7 @@ public class BeaconPlacement extends ProductionPlacement implements RangeIndicat
                 boolean isOwnedOrFriendlyUnit = le instanceof Unit unit && (unit.getOwnerName().equals(this.ownerName) ||
                         AlliancesServerEvents.isAllied(this.ownerName, unit.getOwnerName()));
                 boolean isFriendlyPlayer = le instanceof Player player && !player.isCreative() && !player.isSpectator() &&
-                        (player.getName().getString().equals(ownerName) || AlliancesServerEvents.isAllied(player.getName().getString(), ownerName));
+                        AlliancesServerEvents.isAlliedOrOwned(PlayerRoles.commanderOf(player.getName().getString()), ownerName);
 
                 if ((isOwnedOrFriendlyUnit || isFriendlyPlayer) &&
                         (isFriendlyPlayer || auraEffect != MobEffects.LUCK) &&
@@ -198,7 +199,6 @@ public class BeaconPlacement extends ProductionPlacement implements RangeIndicat
 
     public void sendWarning(String msg) {
         if (!level.isClientSide) {
-            PlayerServerEvents.sendMessageToAllPlayersNoNewlines("");
             BeaconPlacement beacon = BuildingUtils.getBeacon(level.isClientSide);
             if (beacon != null && msg.equals("upgraded_warning")) {
                 String upgradeName = "";
@@ -208,17 +208,16 @@ public class BeaconPlacement extends ProductionPlacement implements RangeIndicat
                 else if (beacon.getUpgradeLevel() == 4) upgradeName = Component.translatable("buildings.reignofnether.beacon.upgrade.beacon_level4").getString();
                 else if (beacon.getUpgradeLevel() == 5) upgradeName = Component.translatable("buildings.reignofnether.beacon.upgrade.beacon_level5").getString();
 
-                PlayerServerEvents.sendMessageToAllPlayersNoNewlines("buildings.reignofnether.beacon.upgrade_warning",
+                PlayerServerEvents.sendMessageToAllPlayers("buildings.reignofnether.beacon.upgrade_warning",
                         true, ownerName, upgradeName, beacon.getUpgradeLevel(), Beacon.MAX_UPGRADE_LEVEL);
             } else {
-                PlayerServerEvents.sendMessageToAllPlayersNoNewlines("buildings.reignofnether.beacon." + msg,
+                PlayerServerEvents.sendMessageToAllPlayers("buildings.reignofnether.beacon." + msg,
                         true, ownerName);
             }
             if (beacon != null && beacon.getUpgradeLevel() >= Beacon.MAX_UPGRADE_LEVEL && !msg.equals("destroy_warning")) {
-                PlayerServerEvents.sendMessageToAllPlayersNoNewlines("buildings.reignofnether.beacon.time_to_win",
+                PlayerServerEvents.sendMessageToAllPlayers("buildings.reignofnether.beacon.time_to_win",
                         false, ownerName, PlayerServerEvents.getBeaconWinTime(ownerName));
             }
-            PlayerServerEvents.sendMessageToAllPlayersNoNewlines("");
             if (SurvivalServerEvents.isEnabled() && !msg.equals("destroy_warning"))
                 SoundClientboundPacket.playSoundForAllPlayers(SoundAction.ALLY);
             else

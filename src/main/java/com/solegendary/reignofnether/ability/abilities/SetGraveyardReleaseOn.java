@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.ability.abilities;
 
+import com.solegendary.reignofnether.ui.Icon;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.BuildingAbilityServerboundPacket;
@@ -35,7 +36,7 @@ public class SetGraveyardReleaseOn extends Ability {
 
         return new AbilityButton(
             "Graveyard Release",
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/cross.png"),
+            Icon.CLOSE.texture,
             hotkey,
             () -> false,
             () -> placement.getUpgradeLevel() == 0 || gy.autoRelease,

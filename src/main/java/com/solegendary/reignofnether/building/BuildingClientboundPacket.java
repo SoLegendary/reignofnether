@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.building.buildings.placements.PortalPlaceme
 import com.solegendary.reignofnether.building.custombuilding.CustomBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.fogofwar.FogOfWarServerEvents;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.registrars.PacketHandler;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
@@ -57,7 +58,7 @@ public class BuildingClientboundPacket {
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             boolean placingSeenBuilding = b.seenByPlayers.contains(sp.getName().getString()) &&
                     List.of(BuildingAction.PLACE, BuildingAction.PLACE_CUSTOM).contains(packet.action);
-            boolean alliedOrOwned = MiscUtil.isAlliedOrOwned(b.level, sp.getName().getString(), b.ownerName);
+            boolean alliedOrOwned = MiscUtil.isAlliedOrOwned(b.level, PlayerRoles.commanderOf(sp.getName().getString()), b.ownerName);
             boolean canSeeBuilding = FogOfWarServerEvents.canPlayerSeeBuilding(sp, b);
             BuildingClientboundPacket toSend = packet;
             if (placingSeenBuilding && !canSeeBuilding && !alliedOrOwned) {
