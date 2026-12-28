@@ -212,7 +212,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     private boolean rankUpMenuOpen = false;
     @Override public int getSkillPoints() { return skillPoints; }
     @Override public void setSkillPoints(int points) { skillPoints = points; }
-    @Override public boolean isRankUpMenuOpen() { return rankUpMenuOpen; }
+    @Override public boolean isRankUpMenuOpen() { return rankUpMenuOpen || (Keybindings.ctrlMod.isDown() && getSkillPoints() > 0); }
     @Override public void showRankUpMenu(boolean show) { rankUpMenuOpen = show; }
     @Override public int getExperience() { return experience; }
     @Override public void setExperience(int amount) {
@@ -391,7 +391,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
     // building is never idle, which also stops all idle auto-aggro and retaliation (see AttackerUnit.tick)
     @Override
     public boolean isIdle() {
-        return !isBuildingGolem() && HeroUnit.super.isIdle();
+        return !isBuildingGolem() && !isChanneling() && HeroUnit.super.isIdle();
     }
 
     @Override
@@ -399,6 +399,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         this.summonPlankGolemGoal.stop();
         this.handyHeroGoal.stop();
         this.golemBuildGoal.stopBuilding();
+        this.attackGroundGoal.stop();
     }
 
     @Override
@@ -461,7 +462,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (level().isClientSide())
             return;
         HandyHero ability = getHeroAbility(HandyHero.class);
-        if (ability == null || !ability.canHeal(target))
+        if (ability == null || !ability.canHealTarget(level(), this, target))
             return;
 
         if (ability.isAutocasting(this)) {

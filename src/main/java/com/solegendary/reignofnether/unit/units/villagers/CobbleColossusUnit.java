@@ -12,7 +12,6 @@ import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
-import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.controls.CobbleColossusMoveControl;
 import com.solegendary.reignofnether.resources.ResourceCost;
@@ -191,7 +190,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     // endregion
 
-    final static public float attackDamage = 10.0f;
+    final static public float attackDamage = 25.0f;
     final static public float attacksPerSecond = 0.2f;
     final static public float attackRange = 4f;
     final static public float aggroRange = 10;
@@ -201,6 +200,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.2f;
     final static public float rangedDamageResist = 0.3f;
+    final static public float magicDamageResist = 0.3f;
 
     // the slam hits every enemy in a rectangle in front of the colossus' centre
     final static public float SLAM_START_OFFSET = 0.0f; // blocks between the colossus' centre and the near edge of the area
@@ -307,7 +307,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     private void onAttackHit() {
         this.swing(InteractionHand.MAIN_HAND);
         doSlamParticles();
-        for (LivingEntity target : getSlamTargets())
+        for (LivingEntity target : getSlamTargets(attackYRot))
             this.doHurtTarget(target);
         Set<BuildingPlacement> buildings = getSlamBuildings();
         if (attackBuilding != null)
@@ -350,7 +350,8 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         }
     }
 
-    private List<LivingEntity> getSlamTargets() {
+    // runs on both sides: serverside for the actual hit, clientside to warn of what a slam winding up now would hit
+    private List<LivingEntity> getSlamTargets(float yRot) {
         List<LivingEntity> targets = new ArrayList<>();
         AABB searchArea = getBoundingBox().inflate(SLAM_START_OFFSET + SLAM_LENGTH + 1, 2, SLAM_START_OFFSET + SLAM_LENGTH + 1);
         for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, searchArea)) {
@@ -358,16 +359,41 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
                 (entity instanceof Player player && player.isCreative()) ||
                 (entity instanceof Unit unit && unit.isGarrisoned()))
                 continue;
-            // neutral units are only hit if we're deliberately attacking them
-            Relationship rs = UnitServerEvents.getUnitToEntityRelationship(this, entity);
-            if (rs == Relationship.FRIENDLY && getTarget() != entity)
+            // allied units are only hit if we're deliberately attacking them
+            if (isFriendly(entity) && getTarget() != entity)
                 continue;
             if (entity.getY() >= getY() + 2 || entity.getBoundingBox().maxY <= getY() - 1)
                 continue;
-            if (isInSlamArea(getX(), getZ(), attackYRot, entity.getX(), entity.getZ(), entity.getBbWidth() / 2))
+            if (isInSlamArea(getX(), getZ(), yRot, entity.getX(), entity.getZ(), entity.getBbWidth() / 2))
                 targets.add(entity);
         }
         return targets;
+    }
+
+    private boolean isFriendly(LivingEntity entity) {
+        String entityOwnerName = entity instanceof Player player ? player.getName().getString() :
+                entity instanceof Unit unit ? unit.getOwnerName() : null;
+        return entityOwnerName != null && MiscUtil.isAlliedOrOwned(level(), getOwnerName(), entityOwnerName);
+    }
+
+    // clientside: colossi that are winding up a slam which hasn't landed yet, and what it would hit if it landed now.
+    // EntityMixin outlines these in red. Cleared in PlayerClientEvents.resetAll()
+    private static final Set<CobbleColossusUnit> windingUpSlams = new HashSet<>();
+    private List<LivingEntity> slamWarningTargets = List.of();
+
+    public static void clearWindingUpSlams() {
+        windingUpSlams.clear();
+    }
+
+    private boolean isSlamWindingUp() {
+        return isAttackLocked() && animateTicks > ATTACK_TOTAL_TICKS - ATTACK_HIT_TICKS;
+    }
+
+    public static boolean isAtRiskOfSlam(LivingEntity entity) {
+        for (CobbleColossusUnit colossus : windingUpSlams)
+            if (colossus.slamWarningTargets.contains(entity))
+                return true;
+        return false;
     }
 
     // whether a point is inside the slam rectangle of a colossus at the given origin and facing, grown by margin on all sides
@@ -510,7 +536,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
                 .add(AttributeRegistrar.AGGRO_RANGE.get(), aggroRange)
                 .add(AttributeRegistrar.SIGHT_RANGE.get(), Unit.DEFAULT_SIGHT_RANGE)
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), rangedDamageResist)
-                .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0)
+                .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), magicDamageResist)
                 .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 1.0);
     }
 
@@ -529,6 +555,14 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
             if (animateTicks > 0)
                 animateTicks -= 1;
 
+            if (isSlamWindingUp()) {
+                windingUpSlams.add(this);
+                slamWarningTargets = getSlamTargets(getYRot());
+            } else {
+                windingUpSlams.remove(this);
+                slamWarningTargets = List.of();
+            }
+
             // the slam area stays shown for as long as the slam is in progress (refreshed every tick as our client-side
             // facing can still be settling at the start), otherwise the attack-ground indicator follows the cursor
             boolean previewing = isPreviewingAttackGround();
@@ -545,6 +579,8 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     @Override
     public void remove(@NotNull RemovalReason pReason) {
+        if (level().isClientSide())
+            windingUpSlams.remove(this);
         this.runOnDeathCommand(pReason);
         super.remove(pReason);
     }

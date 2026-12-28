@@ -34,6 +34,7 @@ import com.solegendary.reignofnether.startpos.StartPosClientEvents;
 import com.solegendary.reignofnether.survival.SurvivalClientEvents;
 import com.solegendary.reignofnether.worldeffect.WorldEffectClientEvents;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 
 import net.minecraft.client.Minecraft;
@@ -316,6 +317,7 @@ public class PlayerClientEvents {
         AlliancesClient.resetAllAlliances();
         RTSMapInfoClientEvents.reset();
         MinimapClientEvents.clearVirtualUnits();
+        CobbleColossusUnit.clearWindingUpSlams();
         PlayerDisplayClientEvents.clearAll();
         rtsPlayers.clear();
         synchronized (UnitClientEvents.mobEffectIcons) {

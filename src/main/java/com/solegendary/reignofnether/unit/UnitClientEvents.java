@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.HandyHero;
 import com.solegendary.reignofnether.alliance.AlliancesClient;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
@@ -46,6 +47,7 @@ import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
+import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.sandbox.SandboxClientEvents;
 import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
 import com.solegendary.reignofnether.unit.goals.*;
@@ -879,6 +881,11 @@ public class UnitClientEvents {
                     sendUnitCommand(mountAction);
                     rightClickActionTaken = true;
                 }
+                // right click -> Handy Hero an eligible golem; otherwise falls through to following it
+                else if (preselectedUnits.size() == 1 && canHandyHero(preselectedUnits.get(0))) {
+                    sendUnitCommand(UnitAction.HANDY_HERO);
+                    rightClickActionTaken = true;
+                }
                 // right click -> garrison friendly building
                 else if (preSelBuilding != null && preSelBuilding.getBuilding().hasActiveAddon(GarrisonableBuildingAddon.class) &&
                         hudSelectedEntity instanceof RangedAttackerUnit &&
@@ -938,6 +945,23 @@ public class UnitClientEvents {
         // clear all cursor actions
         CursorClientEvents.setLeftClickAction(null);
         markSelectedUnitsChanged();
+    }
+
+    private static boolean canHandyHero(LivingEntity target) {
+        if (!(hudSelectedEntity instanceof GolemSmithUnit golemSmith) || MC.level == null || target == golemSmith)
+            return false;
+        HandyHero handyHero = golemSmith.getHeroAbility(HandyHero.class);
+        if (handyHero == null || handyHero.getRank(golemSmith) < 1 ||
+            !handyHero.canHealTarget(MC.level, golemSmith, target))
+            return false;
+        if (!handyHero.isOffCooldown(golemSmith) && !handyHero.canBypassCooldown(golemSmith))
+            return false;
+        // ore mode (the autocast flag) costs ore instead of mana
+        if (handyHero.isAutocasting(golemSmith)) {
+            Resources resources = ResourcesClientEvents.getResources(golemSmith.getOwnerName());
+            return resources != null && resources.ore >= HandyHero.AUTOCAST_ORE_COST;
+        }
+        return handyHero.getManaCost(golemSmith) <= golemSmith.getMana();
     }
 
     private static boolean shouldBuildRepair(BuildingPlacement bpl) {

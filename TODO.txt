@@ -92,6 +92,7 @@ Witherborn
 
 Quality of Life
 ---------------
+[✅] Ghasts now show a
 [✅] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
     - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
 [✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
@@ -112,15 +113,16 @@ Bugfixes
 
 
 
-[❌] Cobble Colossus damage increased from 10 to 25
-[❌] Cobble Colossus building damage bonus reduced from 3x to 2x
-[❌] Cobble Colossus now has 30% magic resist
-[❌] Cobble Colossus build time reduced from 35s to 30s
-[❌] Units in danger of a cobble colossus hit are now highlighted in red
-[❌] Fixed Golem Smith not being able to use ctrl+qwer to level abilities
-[❌] Golem Smith range against buildings is now calculated from building edge rather than centre
-[❌] Golem Smith now properly queues actions when building a golem
-
+[✅] Cobble Colossus damage increased from 10 to 25
+[✅] Cobble Colossus building damage bonus reduced from 3x to 2x
+[✅] Cobble Colossus now has 30% magic resist
+[✅] Cobble Colossus build time reduced from 35s to 30s
+[✅] Units in danger of a cobble colossus hit are now highlighted in red
+[✅] Unit range against buildings is now calculated from building edge rather than centre
+[✅] Fixed Golem Smith not being able to use ctrl+QWER to rank up abilities
+[✅] Fixed movement issues when ground targeting with Pocket Golems
+[✅] Handy Hero now highlights valid targets and can be used by right-clicking a golem
+[✅] Handy Hero cooldown is now 10s at all levels
 
 Languages
 ---------

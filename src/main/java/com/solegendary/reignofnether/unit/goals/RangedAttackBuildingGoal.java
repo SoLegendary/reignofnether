@@ -165,19 +165,25 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
             float ty = blockTarget.getY() + 1.0f;
             float tz = blockTarget.getZ() + 0.5f;
 
+            BlockPos closestEdgeBp = buildingTarget.getClosestGroundPos(this.mob.getOnPos(), 0);
+            float bx = closestEdgeBp.getX() + 0.5f;
+            float by = closestEdgeBp.getY() + 1.0f;
+            float bz = closestEdgeBp.getZ() + 0.5f;
+
             this.mob.getLookControl().setLookAt(tx, ty, tz);
 
             if (this.mob.level().isClientSide())
                 return;
 
-            float attackRange = ((AttackerUnit) this.mob).getAttackRange();
+            // measure from 1 block into the building edge
+            float attackRange = ((AttackerUnit) this.mob).getAttackRange() - 1;
 
-            double distToTarget = Math.sqrt(this.mob.distanceToSqr(tx, ty, tz));
+            double distToTarget = Math.sqrt(this.mob.distanceToSqr(bx, by, bz));
 
             if ((distToTarget > attackRange - 1) &&
                 !((Unit) this.mob).getHoldPosition()) {
                 if (!mob.isPassenger())
-                    this.moveTo(this.blockTarget);
+                    this.moveTo(closestEdgeBp);
             } else {
                 if (!mob.isPassenger())
                     this.stopMoving();
@@ -240,8 +246,13 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
 
     private void moveTo(BlockPos bp) {
         FlyingMoveToTargetGoal fmg = getFlyingMoveGoal();
-        if (fmg != null)
-            fmg.setMoveTarget(bp);
+        if (fmg != null) {
+            // FlyingMoveToTargetGoal ignores air targets, and the closest ground pos next to a building often is
+            BlockPos solidBp = bp;
+            for (int i = 0; i < 30 && this.mob.level().getBlockState(solidBp).isAir(); i++)
+                solidBp = solidBp.below();
+            fmg.setMoveTarget(solidBp);
+        }
         else
             this.mob.getNavigation().moveTo(bp.getX(), bp.getY(), bp.getZ(), 1.0f);
     }

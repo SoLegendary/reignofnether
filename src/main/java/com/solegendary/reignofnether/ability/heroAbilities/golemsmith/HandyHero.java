@@ -35,19 +35,14 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 public class HandyHero extends HeroAbility {
 
     public static final int RANGE = 10;
-
-    public static final int CD_RANK_1 = 20;
-    public static final int CD_RANK_2 = 15;
-    public static final int CD_RANK_3 = 10;
-
-    // indexed by rank - 1
+    
     private static final int[] HEAL_BY_RANK = { 30, 45, 60 };
 
     public static final int MANA_COST = 50;
     public static final int AUTOCAST_ORE_COST = 75;
 
     public HandyHero() {
-        super(3, MANA_COST, UnitAction.HANDY_HERO, CD_RANK_1 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        super(3, MANA_COST, UnitAction.HANDY_HERO, 10 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
         this.autocastEnableAction = UnitAction.HANDY_HERO_AUTOCAST_ENABLE;
         this.autocastDisableAction = UnitAction.HANDY_HERO_AUTOCAST_DISABLE;
     }
@@ -64,10 +59,20 @@ public class HandyHero extends HeroAbility {
         return isAutocasting(unit) ? 0 : super.getManaCost(unit);
     }
 
-    public boolean canHeal(LivingEntity entity) {
-        return (entity instanceof CobbleGolemUnit || entity instanceof PlankGolemUnit ||
-                entity instanceof CobbleColossusUnit || entity instanceof IronGolemUnit) &&
-                entity.isAlive() && entity.getAbsorptionAmount() <= 0;
+    // the only valid targets: living owned or allied (relative to the smith) golems that don't already have absorption
+    public boolean canHealTarget(Level level, GolemSmithUnit golemSmith, LivingEntity target) {
+        return (target instanceof CobbleGolemUnit || target instanceof PlankGolemUnit ||
+                target instanceof CobbleColossusUnit || target instanceof IronGolemUnit) &&
+                target.isAlive() && target.getAbsorptionAmount() <= 0 &&
+                target instanceof Unit unit &&
+                MiscUtil.isAlliedOrOwned(level, golemSmith.getOwnerName(), unit.getOwnerName());
+    }
+
+    // outlines valid targets while Handy Hero is the active left click action
+    @Override
+    public boolean isHighlightedTarget(LivingEntity target) {
+        return HudClientEvents.hudSelectedEntity instanceof GolemSmithUnit golemSmith &&
+                canHealTarget(golemSmith.level(), golemSmith, target);
     }
 
     @Override
@@ -77,17 +82,6 @@ public class HandyHero extends HeroAbility {
             return true;
         }
         return false;
-    }
-
-    @Override
-    public void updateStatsForRank(HeroUnit hero) {
-        if (getRank(hero) == 1) {
-            cooldownMax = CD_RANK_1 * ResourceCost.TICKS_PER_SECOND;
-        } else if (getRank(hero) == 2) {
-            cooldownMax = CD_RANK_2 * ResourceCost.TICKS_PER_SECOND;
-        } else if (getRank(hero) == 3) {
-            cooldownMax = CD_RANK_3 * ResourceCost.TICKS_PER_SECOND;
-        }
     }
 
     @Override
@@ -151,9 +145,9 @@ public class HandyHero extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.toggle_hint")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.handy_hero.rank1", HEAL_BY_RANK[0], CD_RANK_1), getRank(hero) == 0),
-                fcs(I18n.get("abilities.reignofnether.handy_hero.rank2", HEAL_BY_RANK[1], CD_RANK_2), getRank(hero) == 1),
-                fcs(I18n.get("abilities.reignofnether.handy_hero.rank3", HEAL_BY_RANK[2], CD_RANK_3), getRank(hero) == 2)
+                fcs(I18n.get("abilities.reignofnether.handy_hero.rank1", HEAL_BY_RANK[0]), getRank(hero) == 0),
+                fcs(I18n.get("abilities.reignofnether.handy_hero.rank2", HEAL_BY_RANK[1]), getRank(hero) == 1),
+                fcs(I18n.get("abilities.reignofnether.handy_hero.rank3", HEAL_BY_RANK[2]), getRank(hero) == 2)
         );
     }
 
@@ -161,7 +155,7 @@ public class HandyHero extends HeroAbility {
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) {
         if (!(unitUsing instanceof GolemSmithUnit golemSmith))
             return;
-        if (!canHeal(targetEntity) || !MiscUtil.isAlliedOrOwned(level, golemSmith.getOwnerName(), ((Unit) targetEntity).getOwnerName())) {
+        if (!canHealTarget(level, golemSmith, targetEntity)) {
             if (level.isClientSide())
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.handy_hero.error1"));
             return;

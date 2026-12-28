@@ -9,6 +9,8 @@ import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.util.ParticleUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -68,6 +70,9 @@ public class HammerProjectile extends AbstractMagicProjectile {
         if (this.getOwner() instanceof Mob mob)
             building.lastAttacker = mob;
 
+        SoundType soundType = level().getBlockState(pResult.getBlockPos()).getSoundType();
+        level().playSound(null, pResult.getBlockPos(), soundType.getBreakSound(), SoundSource.BLOCKS,
+                (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
         ParticleUtil.addParticleExplosion(ParticleTypes.CRIT, 10, level(), position());
         discard();
     }

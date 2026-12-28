@@ -2247,7 +2247,7 @@
   "disconnect.reignofnether.clear_failed": "清除失败，断开连接中",
 
   "unitstats.reignofnether.attack_damage": "攻击伤害",
-  "unitstats.reignofnether.attack_damage_bonus_buildings": "对建筑 %s",
+  "unitstats.reignofnether.attack_damage_bonus_buildings": "对建筑 +%s",
   "unitstats.reignofnether.attack_damage_bonus_workers": "对工人 %s",
   "unitstats.reignofnether.attack_damage_bonus_poison_damage": "在 %2$d 秒内 +%1$d 中毒伤害",
   "unitstats.reignofnether.attack_damage_bonus_fire_damage": "在 %2$d 秒内 +%1$d 燃烧伤害",
