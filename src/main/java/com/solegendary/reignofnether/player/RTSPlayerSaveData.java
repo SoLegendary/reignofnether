@@ -99,6 +99,7 @@ public class RTSPlayerSaveData extends SavedData {
                         tradeRates, creepScore, itemsDropped, itemSeed, raritySeed
                 );
                 rtsPlayer.startPosColorId = ptag.getInt("startPosColorId");
+                rtsPlayer.botWavesSent = ptag.getInt("botWavesSent");
                 if (ptag.contains("isDogPerson"))
                     rtsPlayer.isDogPerson = ptag.getBoolean("isDogPerson");
                 for (int size : ptag.getIntArray("armyTimeline")) // empty in older saves
@@ -161,6 +162,7 @@ public class RTSPlayerSaveData extends SavedData {
             cTag.putLong("itemSeed", p.itemSeed);
             cTag.putLong("raritySeed", p.raritySeed);
             cTag.putInt("startPosColorId", p.startPosColorId);
+            cTag.putInt("botWavesSent", p.botWavesSent);
             cTag.putBoolean("isDogPerson", p.isDogPerson);
             cTag.putIntArray("armyTimeline", p.armyTimeline);
             list.add(cTag);

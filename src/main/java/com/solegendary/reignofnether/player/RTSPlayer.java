@@ -32,6 +32,7 @@ public class RTSPlayer {
     public Map<TradeAction, Integer> tradeRates = new HashMap<>();
     public boolean isDogPerson = true;
     public int itemsDropped = 0;
+    public int botWavesSent = 0; // attack waves a bot has sent, so a resumed one carries on (BotArmy)
     public int creepScore = 0; // value of neutral enemies killed, for credit towards item drops
     public Long itemSeed = 0L;
     public Long raritySeed = 0L;

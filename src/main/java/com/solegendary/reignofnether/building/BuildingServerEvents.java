@@ -421,6 +421,12 @@ public class BuildingServerEvents {
             }
 
             boolean isSandbox = SandboxServer.isAnyoneASandboxPlayer();
+            // one beacon per map (the client's button checks the same)
+            if (!fromCommand && !isSandbox && newBuilding instanceof BeaconPlacement && BuildingUtils.getBeacon(false) != null) {
+                HudClientboundPacket.showTempMessageI18n(ownerName, "building.reignofnether.beacon_exists");
+                FogBuildingClientboundPacket.removeFogQueuedBuilding(originPos);
+                return null;
+            }
             if (!fromCommand && !isSandbox && !BuildingValidators.isInBrightChunk(serverLevel, newBuilding.centrePos, ownerName) && !ignoreFog) {
                 for (int id : builderUnitIds) {
                     Entity entity = serverLevel.getEntity(id);

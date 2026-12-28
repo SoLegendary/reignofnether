@@ -26,6 +26,7 @@ import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
 import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
+import com.solegendary.reignofnether.unit.UnitRole;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
@@ -74,6 +75,15 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit, HeroUnit, KeyframeAnimated, RangeIndicator {
+
+    // what the AI uses this unit for and how it counters it (UnitRole)
+    public static final Set<UnitRole> ROLES = Set.of(UnitRole.HERO, UnitRole.FRONTLINE, UnitRole.CASTER, UnitRole.AOE, UnitRole.UNDEAD);
+
+    @Override
+    public Set<UnitRole> getUnitRoles() {
+        return ROLES;
+    }
+
     public final Abilities ABILITIES = new Abilities(
             List.of(
                     new Pair<>(new EssenceDrain(), Keybindings.abilitySlot1),

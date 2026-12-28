@@ -52,6 +52,13 @@ public class BuildingValidators {
         else
             relativeBlocks = building.getRelativeBlockData(level);
 
+        return getPlacementValidityError(level, building, relativeBlocks, originPos, ownerName, rotation, isSandbox, ignoreFog);
+    }
+
+    // for callers checking many spots, which parse the building's blocks once. relativeBlocks is only read
+    @Nullable
+    public static String getPlacementValidityError(Level level, Building building, ArrayList<BuildingBlock> relativeBlocks, BlockPos originPos,
+                                                   String ownerName, Rotation rotation, boolean isSandbox, boolean ignoreFog) {
         ArrayList<BuildingBlock> absoluteBlocks = BuildingUtils.getAbsoluteBlockData(relativeBlocks, level, originPos, rotation);
 
         if (isBuildingPlacementInAirOrOnIllegalBlocks(level, building, absoluteBlocks)) {

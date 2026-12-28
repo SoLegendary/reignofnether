@@ -1,5 +1,7 @@
 package com.solegendary.reignofnether.unit.interfaces;
 
+import com.solegendary.reignofnether.player.PlayerRoles;
+import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.items.UnitInventory;
 import com.solegendary.reignofnether.unit.packets.UnitSyncClientboundPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -64,6 +66,9 @@ public interface ConvertableUnit {
 
         // discard with a reflected packet so the client has a chance to sync goals, command groups and selections
         //oldEntity.discard();
+        // nobody online plays for the owner to reflect it (a bot, or an offline player): it would stay as a live duplicate
+        if (PlayerServerEvents.players.stream().noneMatch(p -> PlayerRoles.ownerOf(p.getName().getString()).equals(oldUnit.getOwnerName())))
+            oldEntity.discard();
         return newEntity;
     }
 }
