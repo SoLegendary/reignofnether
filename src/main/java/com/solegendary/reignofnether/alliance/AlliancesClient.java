@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.alliance;
 
 import com.solegendary.reignofnether.gamerules.GameruleClient;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
+import com.solegendary.reignofnether.player.PlayerRolesClient;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.util.WorldState;
 import net.minecraft.client.Minecraft;
@@ -22,18 +23,7 @@ public class AlliancesClient {
     public static final HashSet<String> playersWithAlliedControl = new HashSet<>();
 
     public static boolean sharingAllyControl() {
-        return MC.player != null && AlliancesClient.playersWithAlliedControl.contains(MC.player.getName().getString());
-    }
-    public static boolean canControlAlly(LivingEntity entity) {
-        return entity instanceof Unit unit && canControlAlly(unit.getOwnerName());
-    }
-    public static boolean canControlAlly(Unit unit) {
-        return canControlAlly(unit.getOwnerName());
-    }
-    public static boolean canControlAlly(String ownerName) {
-        return MC.player != null &&
-                (AlliancesClient.isAllied(MC.player.getName().getString(), ownerName) &&
-                        AlliancesClient.playersWithAlliedControl.contains(ownerName));
+        return MC.player != null && playersWithAlliedControl.contains(PlayerRolesClient.myOwner());
     }
 
     public static void addAlliance(String owner1, String owner2) {
@@ -44,12 +34,12 @@ public class AlliancesClient {
     }
 
     public static void addPendingAlliance(String toPlayer, String fromPlayer) {
-        if (MC.player != null && MC.player.getName().getString().equals(toPlayer))
+        if (MC.player != null && PlayerRolesClient.myOwner().equals(toPlayer))
             inboundPendingAlliances.add(fromPlayer);
     }
 
     public static void cancelPendingAlliance(String toPlayer, String fromPlayer) {
-        if (MC.player != null && MC.player.getName().getString().equals(toPlayer))
+        if (MC.player != null && PlayerRolesClient.myOwner().equals(toPlayer))
             inboundPendingAlliances.removeIf(p -> p.equals(fromPlayer));
     }
 

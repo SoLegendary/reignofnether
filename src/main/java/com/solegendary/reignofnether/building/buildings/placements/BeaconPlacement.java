@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.building.BuildingBlockData;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.buildings.neutral.Beacon;
 import com.solegendary.reignofnether.building.buildings.neutral.CapturableBeacon;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
 import com.solegendary.reignofnether.resources.Resources;
@@ -169,7 +170,7 @@ public class BeaconPlacement extends ProductionPlacement implements RangeIndicat
                 boolean isOwnedOrFriendlyUnit = le instanceof Unit unit && (unit.getOwnerName().equals(this.ownerName) ||
                         AlliancesServerEvents.isAllied(this.ownerName, unit.getOwnerName()));
                 boolean isFriendlyPlayer = le instanceof Player player && !player.isCreative() && !player.isSpectator() &&
-                        (player.getName().getString().equals(ownerName) || AlliancesServerEvents.isAllied(player.getName().getString(), ownerName));
+                        AlliancesServerEvents.isAlliedOrOwned(PlayerRoles.commanderOf(player.getName().getString()), ownerName);
 
                 if ((isOwnedOrFriendlyUnit || isFriendlyPlayer) &&
                         (isFriendlyPlayer || auraEffect != MobEffects.LUCK) &&

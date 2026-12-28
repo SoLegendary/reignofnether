@@ -1,6 +1,6 @@
 package com.solegendary.reignofnether.hud.panels;
 
-import com.solegendary.reignofnether.alliance.AlliancesClient;
+import com.solegendary.reignofnether.alliance.SharingClient;
 import com.solegendary.reignofnether.api.ReignOfNetherRegistries;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -32,6 +32,7 @@ import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
 import com.solegendary.reignofnether.player.PlayerColors;
+import com.solegendary.reignofnether.player.PlayerRolesClient;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.ui.Clip;
@@ -320,7 +321,7 @@ public final class SelectionPanel {
         List<LivingEntity> list = new ArrayList<>();
         for (LivingEntity e : UnitClientEvents.getSortedSelectedUnits())
             if (UnitClientEvents.getPlayerToEntityRelationship(e) == Relationship.OWNED
-                    || NonUnitClientEvents.canControlAllMobs() || AlliancesClient.canControlAlly(e))
+                    || NonUnitClientEvents.canControlAllMobs() || SharingClient.canControl(e))
                 list.add(e);
         return list;
     }
@@ -448,8 +449,7 @@ public final class SelectionPanel {
     }
 
     private static boolean isMe(String owner) {
-        var me = net.minecraft.client.Minecraft.getInstance().player;
-        return me != null && owner.equals(me.getName().getString());
+        return owner.equals(PlayerRolesClient.myOwner());
     }
 
     /** The selected hero's unspent skill points, ending at the right edge given. Returns the width used. */

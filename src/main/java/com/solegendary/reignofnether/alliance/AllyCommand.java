@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.solegendary.reignofnether.gamemode.GameMode;
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.registrars.GameRuleRegistrar;
 import com.solegendary.reignofnether.registrars.PacketHandler;
@@ -29,6 +30,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+// alliances are between owners: a co-commander answers and asks as their lead
 public class AllyCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -59,8 +61,8 @@ public class AllyCommand {
     private static int ally(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerPlayer allyPlayer = EntityArgument.getPlayer(context, "player");
-        String playerName = player.getName().getString();
-        String allyPlayerName = allyPlayer.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
+        String allyPlayerName = PlayerRoles.ownerOf(allyPlayer.getName().getString());
 
         if (context.getSource().getLevel().getGameRules().getRule(GameRuleRegistrar.LOCK_ALLIANCES).get() &&
             (PlayerServerEvents.isRTSPlayer(playerName) || PlayerServerEvents.isRTSPlayer(allyPlayerName))) {
@@ -73,7 +75,7 @@ public class AllyCommand {
             return 0;
         }
 
-        if (player.equals(allyPlayer)) {
+        if (playerName.equals(allyPlayerName)) {
             player.sendSystemMessage(SystemMessage.error(Component.translatable("alliance.reignofnether.ally_self", playerName)));
             return 0;
         }
@@ -81,19 +83,19 @@ public class AllyCommand {
         AllianceClientboundPacket.addPendingAlliance(allyPlayerName, playerName);
         context.getSource().sendSuccess(()->SystemMessage.info(Component.translatable("alliance.reignofnether.sent_request", allyPlayerName)), false);
         SoundClientboundPacket.playSoundForPlayer(SoundAction.CHAT, allyPlayerName);
-        allyPlayer.sendSystemMessage(SystemMessage.info(Component.translatable("alliance.reignofnether.ally_confirm", playerName, playerName)));
+        allyPlayer.sendSystemMessage(SystemMessage.info(Component.translatable("alliance.reignofnether.ally_confirm", playerName, player.getName().getString())));
         if (PlayerServerEvents.isRTSPlayer(allyPlayerName))
             allyPlayer.sendSystemMessage(SystemMessage.info(Component
                 .translatable("alliance.reignofnether.accept") // [CLick to accept]
                 .withStyle(Style.EMPTY
                     .withColor(ChatFormatting.GREEN)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allyconfirm " + playerName))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allyconfirm " + player.getName().getString()))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("alliance.reignofnether.accept"))))
                 .append(Component
                     .translatable("alliance.reignofnether.cancel") // [Click to cancel]
                     .withStyle(Style.EMPTY
                         .withColor(ChatFormatting.RED)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allycancelrequest " + playerName))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allycancelrequest " + player.getName().getString()))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("alliance.reignofnether.cancel")))
                     )
                 )
@@ -106,10 +108,10 @@ public class AllyCommand {
     private static int allyCancelRequest(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerPlayer allyPlayer = EntityArgument.getPlayer(context, "player");
-        String playerName = player.getName().getString();
-        String allyPlayerName = allyPlayer.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
+        String allyPlayerName = PlayerRoles.ownerOf(allyPlayer.getName().getString());
 
-        if (player.equals(allyPlayer)) {
+        if (playerName.equals(allyPlayerName)) {
             return 0;
         }
         AlliancesServerEvents.pendingAlliances.getOrDefault(playerName, new HashSet<>()).remove(allyPlayerName);
@@ -125,8 +127,8 @@ public class AllyCommand {
     private static int allyConfirm(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerPlayer requesterPlayer = EntityArgument.getPlayer(context, "player");
-        String playerName = player.getName().getString();
-        String requesterPlayerName = requesterPlayer.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
+        String requesterPlayerName = PlayerRoles.ownerOf(requesterPlayer.getName().getString());
 
         if (AlliancesServerEvents.pendingAlliances.getOrDefault(playerName, new HashSet<>()).contains(requesterPlayerName)) {
             AlliancesServerEvents.addAlliance(playerName, requesterPlayerName);
@@ -152,8 +154,8 @@ public class AllyCommand {
     private static int disband(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerPlayer allyPlayer = EntityArgument.getPlayer(context, "player");
-        String playerName = player.getName().getString();
-        String allyPlayerName = allyPlayer.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
+        String allyPlayerName = PlayerRoles.ownerOf(allyPlayer.getName().getString());
 
         if (context.getSource().getLevel().getGameRules().getRule(GameRuleRegistrar.LOCK_ALLIANCES).get() &&
             (PlayerServerEvents.isRTSPlayer(playerName) || PlayerServerEvents.isRTSPlayer(allyPlayerName))) {
@@ -166,7 +168,7 @@ public class AllyCommand {
             return 0;
         }
 
-        if (player.equals(allyPlayer)) {
+        if (playerName.equals(allyPlayerName)) {
             context.getSource().sendFailure(SystemMessage.error(Component.translatable("alliance.reignofnether.disband_self")));
             return 0;
         }
@@ -188,7 +190,7 @@ public class AllyCommand {
 
     private static int getAlliedControl(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String playerName = player.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
         boolean value = AlliancesServerEvents.playersWithAlliedControl.contains(playerName);
         String msgKey = value ? "alliance.reignofnether.ally_control_enabled" : "alliance.reignofnether.ally_control_disabled";
         context.getSource().sendSuccess(()->SystemMessage.info(Component.translatable(msgKey, playerName)), false);
@@ -197,7 +199,7 @@ public class AllyCommand {
 
     private static int setAlliedControl(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String playerName = player.getName().getString();
+        String playerName = PlayerRoles.ownerOf(player.getName().getString());
         boolean value = BoolArgumentType.getBool(context, "value");
         String msgKey = value ? "alliance.reignofnether.ally_control_enable" : "alliance.reignofnether.ally_control_disable";
 

@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.resources;
 
+import com.solegendary.reignofnether.player.PlayerRoles;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.registrars.PacketHandler;
 import net.minecraft.core.BlockPos;
@@ -73,7 +74,7 @@ public class ResourcesClientboundPacket {
         String ownerName, boolean foodBool, boolean woodBool, boolean oreBool, boolean emeraldBool
     ) {
         for (Player player : PlayerServerEvents.players) {
-            if (player.getName().getString().equals(ownerName)) {
+            if (PlayerRoles.ownerOf(player.getName().getString()).equals(ownerName)) {
                 String msg = null;
                 if (!foodBool) {
                     msg = "server.resources.reignofnether.not_enough_food";
@@ -98,6 +99,7 @@ public class ResourcesClientboundPacket {
                         msg
                     )
                 );
+                return; // sent to everyone, once is enough
             }
         }
     }
