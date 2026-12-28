@@ -32,6 +32,15 @@ public class GameRuleRegistrar {
     public static GameRules.Key<GameRules.IntegerValue> RANDOM_ITEM_DROPS;
     public static GameRules.Key<GameRules.BooleanValue> HIDE_ENEMY_PICKS;
     public static GameRules.Key<GameRules.BooleanValue> BETA_FEATURES;
+    public static GameRules.Key<GameRules.BooleanValue> BOT_TAKEOVER;
+    public static GameRules.Key<GameRules.IntegerValue> SOLDIERS_PER_TEAM;
+    public static final int MAX_SOLDIERS_PER_TEAM = 4;
+    public static final int MAX_SOLDIER_RESPAWN_SECONDS = 300;
+    public static GameRules.Key<GameRules.BooleanValue> CO_COMMANDERS;
+    public static GameRules.Key<GameRules.IntegerValue> SOLDIER_RESPAWN_SECONDS;
+    public static GameRules.Key<GameRules.BooleanValue> ALL_CHAT;
+    public static final int MAX_PAUSES_LIMIT = 10;
+    public static GameRules.Key<GameRules.IntegerValue> MAX_PAUSES;
 
     public static void init() {
         // do cut trees convert their logs into falling logs?
@@ -94,6 +103,10 @@ public class GameRuleRegistrar {
         HIDE_ENEMY_PICKS = GameRules.register("hideEnemyPicks", GameRules.Category.PLAYER,
                 GameRules.BooleanValue.create(true)
         );
+        // a bot plays a disconnected player's base until they reconnect
+        BOT_TAKEOVER = GameRules.register("botTakeover", GameRules.Category.PLAYER,
+                GameRules.BooleanValue.create(false)
+        );
         // all players are allied and cannot change alliances, normal victory is disabled and can only be achieved via commands
         COOP_MODE = GameRules.register("coopMode", GameRules.Category.PLAYER,
                 GameRules.BooleanValue.create(false)
@@ -138,6 +151,25 @@ public class GameRuleRegistrar {
         // enables experimental features
         BETA_FEATURES = GameRules.register("betaFeatures", GameRules.Category.MISC,
                 GameRules.BooleanValue.create(false)
+        );
+        // first-person soldier seats each team gets in the match lobby (0 = no soldiers)
+        SOLDIERS_PER_TEAM = GameRules.register("soldiersPerTeam", GameRules.Category.PLAYER,
+                boundedInt(0, 0, MAX_SOLDIERS_PER_TEAM)
+        );
+        // players can join an occupied seat to share that player's faction
+        CO_COMMANDERS = GameRules.register("coCommanders", GameRules.Category.PLAYER,
+                GameRules.BooleanValue.create(false)
+        );
+        SOLDIER_RESPAWN_SECONDS = GameRules.register("soldierRespawnSeconds", GameRules.Category.PLAYER,
+                boundedInt(30, 0, MAX_SOLDIER_RESPAWN_SECONDS)
+        );
+        // '!' chat (and the voice ALL channel) reaches every player during a match
+        ALL_CHAT = GameRules.register("allChat", GameRules.Category.CHAT,
+                GameRules.BooleanValue.create(true)
+        );
+        // pauses each commander can use from the pause menu in a match, 0 turns pausing off
+        MAX_PAUSES = GameRules.register("maxPauses", GameRules.Category.PLAYER,
+                boundedInt(3, 0, MAX_PAUSES_LIMIT)
         );
     }
 

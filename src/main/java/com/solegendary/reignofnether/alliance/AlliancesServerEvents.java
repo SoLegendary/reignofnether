@@ -6,28 +6,19 @@ import com.solegendary.reignofnether.scenario.ScenarioRole;
 import com.solegendary.reignofnether.scenario.ScenarioServerEvents;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.util.WorldState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 
 public class AlliancesServerEvents {
-    private static final Map<String, Set<String>> alliances = new HashMap<>();
-    public static final Map<String, Set<String>> pendingAlliances = new HashMap<>();
-    public static final HashSet<String> playersWithAlliedControl = new HashSet<>();
+    private static final Map<String, Set<String>> alliances = WorldState.server(new HashMap<>());
+    public static final Map<String, Set<String>> pendingAlliances = WorldState.server(new HashMap<>());
+    public static final HashSet<String> playersWithAlliedControl = WorldState.server(new HashSet<>());
 
-    public static boolean canControlAlly(String player, LivingEntity entity) {
-        return entity instanceof Unit unit && canControlAlly(player, unit.getOwnerName());
-    }
-    public static boolean canControlAlly(String player, Unit unit) {
-        return canControlAlly(player, unit.getOwnerName());
-    }
-    public static boolean canControlAlly(String player, String ownerName) {
-        return (AlliancesServerEvents.isAllied(player, ownerName) &&
-                AlliancesServerEvents.playersWithAlliedControl.contains(ownerName));
-    }
 
     public static void addAlliance(String owner1, String owner2) {
         if (!owner1.equals(owner2)) {
@@ -84,6 +75,19 @@ public class AlliancesServerEvents {
         }
     }
 
+    // whether these players form one alliance group by themselves: allies outside of names (defeated players,
+    // spectators) neither break the group nor link two enemies
+    public static boolean areAllConnected(Set<String> names) {
+        return areAllConnected(names, AlliancesServerEvents::isAllied);
+    }
+
+    static boolean areAllConnected(Set<String> names, BiPredicate<String, String> isAllied) {
+        Set<String> group = new HashSet<>();
+        names.stream().findFirst().ifPresent(group::add);
+        while (group.addAll(names.stream().filter(n -> group.stream().anyMatch(g -> isAllied.test(g, n))).toList()));
+        return group.containsAll(names);
+    }
+
     public static void applyScenarioAlliances() {
         alliances.clear();
         Map<String, Integer> nameAndTeam = new HashMap<>();
@@ -132,6 +136,10 @@ public class AlliancesServerEvents {
                     addAlliance(player1, player2);
     }
 
+    public static Map<String, Set<String>> getAlliances() {
+        return alliances;
+    }
+
     public static void resetAllAlliances() {
         alliances.clear();
         AllianceClientboundPacket.resetAlliances();
@@ -144,12 +152,6 @@ public class AlliancesServerEvents {
     }
 
     // statics outlive the world: clear them so the next world opened in this game starts clean
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent evt) {
-        alliances.clear();
-        pendingAlliances.clear();
-        playersWithAlliedControl.clear();
-    }
 
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent evt) {

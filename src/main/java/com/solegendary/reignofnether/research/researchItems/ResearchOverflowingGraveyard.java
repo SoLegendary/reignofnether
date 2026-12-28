@@ -40,7 +40,6 @@ public class ResearchOverflowingGraveyard extends ProductionItem {
         return new StartProductionButton(
             ResearchOverflowingGraveyard.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/overflowing_graveyard.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             hotkey,
             () -> ProductionItems.RESEARCH_OVERFLOWING_GRAVEYARD.itemIsBeingProducedAt(prodBuilding) || (
                 prodBuilding.getBuilding() instanceof Graveyard && prodBuilding.getUpgradeLevel() > 0
@@ -65,7 +64,6 @@ public class ResearchOverflowingGraveyard extends ProductionItem {
         return new StopProductionButton(
             ResearchOverflowingGraveyard.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/overflowing_graveyard.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             prodBuilding,
             this,
             first

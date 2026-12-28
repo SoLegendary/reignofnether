@@ -41,6 +41,7 @@ import com.solegendary.reignofnether.items.ItemServerEvents;
 import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.player.PlayerServerEvents;
 import com.solegendary.reignofnether.player.RTSPlayer;
+import com.solegendary.reignofnether.player.RTSPlayerScores;
 import com.solegendary.reignofnether.player.RTSPlayerScoresEnum;
 import com.solegendary.reignofnether.registrars.BlockRegistrar;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
@@ -696,6 +697,13 @@ public class BuildingPlacement {
     public void destroy(ServerLevel serverLevel) {
         this.forceChunk(false);
 
+        // only a building someone knocked down; not one cancelled or deleted by its owner. Before a defeat below ends the match and its scores
+        if (!this.level.isClientSide() && shouldBeDestroyed() && lastAttacker instanceof Unit attacker
+                && !attacker.getOwnerName().equals(ownerName)) {
+            RTSPlayerScores.addToScore(ownerName, RTSPlayerScoresEnum.BUILDINGS_LOST);
+            RTSPlayerScores.addToScore(attacker.getOwnerName(), RTSPlayerScoresEnum.BUILDINGS_DESTROYED);
+        }
+
         this.blocks.forEach((BuildingBlock block) -> {
             if ((!block.getBlockState().getFluidState().isEmpty() ||
                  (block.getBlockState().hasProperty(BlockStateProperties.WATERLOGGED) &&
@@ -900,13 +908,17 @@ public class BuildingPlacement {
             if (rtsPlayer != null)
                 rtsPlayer.scores.addToScore(RTSPlayerScoresEnum.TOTAL_BUILDINGS_CONSTRUCTED);
         } else {
+            com.solegendary.reignofnether.chat.SpectatorFeed.built(ownerName, com.solegendary.reignofnether.hud.panels.SelectionPanel.buildingName(this));
             TutorialClientEvents.updateStage();
             if (this.isCapitol && !SandboxClientEvents.isSandboxPlayer() &&
                 getTotalCompletedBuildingsOwned(this.level.isClientSide(), ownerName) == 1)
                 SoundClientEvents.playFactionCalmTheme(this.getFaction(), ownerName);
         }
 
-        // prevent showing blocks on minimap unless previously explored
+        // prevent showing blocks on minimap unless previously explored. Checked here too, not only on the client
+        // tick: a building can be placed and finished within one frame (a replay skipping ahead)
+        if (this.level.isClientSide() && (!FogOfWarClientEvents.isEnabled() || FogOfWarClientEvents.isInBrightChunk(originPos)))
+            isExploredClientside = true;
         if (this.level.isClientSide() && !isExploredClientside && !(getBuilding() instanceof CustomBuilding))
             for (BuildingBlock bb : blocks)
                 if (!this.level.getBlockState(bb.getBlockPos()).isAir())
