@@ -40,7 +40,6 @@ public class ResearchPortalForCivilian extends ProductionItem {
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
         return new StartPortalTransformButton(ResearchPortalForCivilian.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cyan_glazed_terracotta.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             hotkey,
             () -> prodBuilding.productionQueue.size() > 0 || (
                 prodBuilding instanceof PortalPlacement portal && portal.getUpgradeLevel() > 0
@@ -61,7 +60,6 @@ public class ResearchPortalForCivilian extends ProductionItem {
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(ResearchPortalForCivilian.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cyan_glazed_terracotta.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             prodBuilding,
             this,
             first

@@ -37,14 +37,14 @@
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/bow.png",
+            "file": "reignofnether:icons/ui/bow.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE005"]
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/sword.png",
+            "file": "reignofnether:icons/ui/sword.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE006"]
@@ -86,28 +86,28 @@
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/sword.png",
+            "file": "reignofnether:icons/ui/sword.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE012"]
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/sparkler.png",
+            "file": "reignofnether:icons/ui/sparkler.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE013"]
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/chestplate.png",
+            "file": "reignofnether:icons/ui/chestplate.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE014"]
         },
         {
             "type": "bitmap",
-            "file": "reignofnether:icons/items/boots.png",
+            "file": "reignofnether:icons/ui/boots.png",
             "ascent": 8,
             "height": 9,
             "chars": ["\uE015"]

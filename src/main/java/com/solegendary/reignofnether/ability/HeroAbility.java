@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.ability;
 
+import com.solegendary.reignofnether.ui.Icon;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
@@ -132,7 +133,7 @@ public abstract class HeroAbility extends Ability {
         Button menuButton = new Button("Rank up abilities",
             14,
             hero.isRankUpMenuOpen() ?
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/cross2.png") :
+                Icon.CLOSE.texture :
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/level_up.png"),
             Keybindings.abilitySlot7,
             () -> false,

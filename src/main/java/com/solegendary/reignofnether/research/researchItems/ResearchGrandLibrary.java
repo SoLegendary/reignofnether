@@ -39,7 +39,6 @@ public class ResearchGrandLibrary extends ProductionItem {
         return new StartProductionButton(
                 ResearchGrandLibrary.itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/bookshelf.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_GRAND_LIBRARY.itemIsBeingProducedAt(prodBuilding) ||
                         (prodBuilding.getBuilding() instanceof Library && prodBuilding.getUpgradeLevel() > 0),
@@ -59,7 +58,6 @@ public class ResearchGrandLibrary extends ProductionItem {
         return new StopProductionButton(
                 ResearchGrandLibrary.itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/bookshelf.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
                 prodBuilding,
                 this,
                 first

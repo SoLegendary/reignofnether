@@ -1,37 +1,26 @@
 package com.solegendary.reignofnether.worldeffect;
 
-import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.BloodMoon;
 import com.solegendary.reignofnether.alliance.AlliancesClient;
-import com.solegendary.reignofnether.guiscreen.TopdownGui;
-import com.solegendary.reignofnether.hud.HudClientEvents;
-import com.solegendary.reignofnether.hud.buttons.Button;
-import com.solegendary.reignofnether.matchstart.MatchStartScreen;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
 import com.solegendary.reignofnether.player.PlayerClientEvents;
 import com.solegendary.reignofnether.player.RTSPlayer;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.sounds.FadeableMusicInstance;
 import com.solegendary.reignofnether.sounds.SoundClientEvents;
-import com.solegendary.reignofnether.time.TimeClientEvents;
-import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
-import com.solegendary.reignofnether.tutorial.TutorialStage;
+import com.solegendary.reignofnether.ui.Theme;
+import com.solegendary.reignofnether.ui.Tooltip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 import static com.solegendary.reignofnether.time.TimeUtils.getTimeStrFromTicks;
-import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 // client side state and HUD for ability-driven effects that change the whole world (eg. Blood Moon)
 public class WorldEffectClientEvents {
@@ -45,7 +34,6 @@ public class WorldEffectClientEvents {
     // every active tint is multiplied into block colours, so effects can overlap (see applyWorldTint)
     private static final List<WorldTint> WORLD_TINTS = List.of(BLOOD_MOON_TINT, WORLD_OF_ROT_TINT);
 
-    private static Button bloodMoonButton = getBloodMoonButton();
     private static int bloodMoonTicksLeft = 0;
     private static BlockPos bloodMoonPos = null;
 
@@ -130,50 +118,29 @@ public class WorldEffectClientEvents {
         return bloodMoonTicksLeft > 0;
     }
 
-    private static Button getBloodMoonButton() {
-        return new Button("Clock",
-                14,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/blood_moon.png"),
-                null,
-                null,
-                () -> false,
-                () -> !OrthoviewClientEvents.isEnabled() || !isBloodMoonActive(),
-                () -> true,
-                null,
-                () -> {
-                    if (bloodMoonPos != null)
-                        OrthoviewClientEvents.centreCameraOnPos(bloodMoonPos);
-                },
-                List.of(
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning1"), Style.EMPTY.withColor(0xFF0000)),
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning2", getTimeStrFromTicks(bloodMoonTicksLeft))),
-                        fcs(I18n.get("abilities.reignofnether.blood_moon.clock_warning3"))
-                )
-        );
+    // ticks left of the effect shown on the clock. Blood moon and world of rot can't be active together
+    public static int getTicksLeft() {
+        return isBloodMoonActive() ? bloodMoonTicksLeft : worldOfRotTicksLeft;
     }
 
-    private static Button getWorldOfRotButton() {
-        Button button = new Button("Clock",
-                16,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/abilities/world_of_rot.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_green.png"), // the blood moon texture has its own border baked in
-                null,
-                () -> false,
-                () -> !OrthoviewClientEvents.isEnabled() || !isWorldOfRotActive(),
-                () -> true,
-                null,
-                null,
-                List.of(
-                        fcs(I18n.get("abilities.reignofnether.world_of_rot.clock_warning1"), Style.EMPTY.withColor(0x55FF55)),
-                        fcs(I18n.get("abilities.reignofnether.world_of_rot.clock_warning2", getTimeStrFromTicks(worldOfRotTicksLeft)) +
-                                (worldOfRotMaxed ? " " + I18n.get("abilities.reignofnether.world_of_rot.clock_max") : ""))
-                )
-        );
-        button.innerIconSizeModifier = 1; // draws the icon 2px larger
-        return button;
+    public static void centreOnBloodMoon() {
+        if (isBloodMoonActive() && bloodMoonPos != null)
+            OrthoviewClientEvents.centreCameraOnPos(bloodMoonPos);
     }
 
-    // true while an active world effect takes over the clock icon (see TimeClientEvents)
+    // replaces the clock's tooltip while isClockReplaced
+    public static Tooltip clockTooltip() {
+        String timeLeft = getTimeStrFromTicks(getTicksLeft());
+        if (isBloodMoonActive())
+            return Tooltip.of(I18n.get("abilities.reignofnether.blood_moon.clock_warning1")).titleColour(Theme.ERROR)
+                    .body(I18n.get("abilities.reignofnether.blood_moon.clock_warning2", timeLeft))
+                    .body(I18n.get("abilities.reignofnether.blood_moon.clock_warning3"));
+        return Tooltip.of(I18n.get("abilities.reignofnether.world_of_rot.clock_warning1")).titleColour(Theme.OK)
+                .body(I18n.get("abilities.reignofnether.world_of_rot.clock_warning2", timeLeft) +
+                        (worldOfRotMaxed ? " " + I18n.get("abilities.reignofnether.world_of_rot.clock_max") : ""));
+    }
+
+    // true while an active world effect takes over the HUD clock (see TopRightPanel)
     public static boolean isClockReplaced() {
         return isBloodMoonActive() || isWorldOfRotActive();
     }
@@ -207,42 +174,5 @@ public class WorldEffectClientEvents {
         for (WorldTint tint : WORLD_TINTS)
             color = tint.apply(color, pos);
         return color;
-    }
-
-    // replaces the clock icon (see TimeClientEvents) while blood moon or world of rot is active
-    @SubscribeEvent
-    public static void onDrawScreen(ScreenEvent.Render.Post evt) {
-        if (!OrthoviewClientEvents.isEnabled() || MC.isPaused() || !HudClientEvents.enabled
-                || !TutorialClientEvents.isAtOrPastStage(TutorialStage.MINIMAP_CLICK) || MC.screen instanceof MatchStartScreen) {
-            return;
-        }
-
-        TimeClientEvents.updateClockPos();
-
-        bloodMoonButton = getBloodMoonButton();
-        if (!bloodMoonButton.isHidden.get() && evt.getScreen() instanceof TopdownGui) {
-            int xPos = TimeClientEvents.getClockXPos();
-            int yPos = TimeClientEvents.getClockYPos();
-            bloodMoonButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
-            if (bloodMoonButton.isMouseOver(evt.getMouseX(), evt.getMouseY()))
-                bloodMoonButton.renderTooltip(evt.getGuiGraphics(), evt.getMouseX(), evt.getMouseY());
-        }
-
-        Button worldOfRotButton = getWorldOfRotButton();
-        if (!worldOfRotButton.isHidden.get() && evt.getScreen() instanceof TopdownGui) {
-            int xPos = TimeClientEvents.getClockXPos();
-            int yPos = TimeClientEvents.getClockYPos();
-            worldOfRotButton.render(evt.getGuiGraphics(), xPos - 3, yPos - 3, evt.getMouseX(), evt.getMouseY());
-            if (worldOfRotButton.isMouseOver(evt.getMouseX(), evt.getMouseY()))
-                worldOfRotButton.renderTooltip(evt.getGuiGraphics(), evt.getMouseX(), evt.getMouseY());
-        }
-    }
-
-    @SubscribeEvent
-    public static void onMousePress(ScreenEvent.MouseButtonPressed.Post evt) {
-        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1)
-            bloodMoonButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), true);
-        else if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_2)
-            bloodMoonButton.checkClicked((int) evt.getMouseX(), (int) evt.getMouseY(), false);
     }
 }
