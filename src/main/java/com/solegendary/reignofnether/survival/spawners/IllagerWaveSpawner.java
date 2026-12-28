@@ -13,6 +13,7 @@ import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.RavagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.VindicatorUnit;
 import com.solegendary.reignofnether.faction.Factions;
+import com.solegendary.reignofnether.survival.special.Run;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
@@ -83,7 +84,7 @@ public class IllagerWaveSpawner {
 
     public static EntityType<? extends Mob> getRandomUnitOfTier(int tier) {
         List<EntityType<? extends Mob>> units = ILLAGER_UNITS.get(tier);
-        return units.get(random.nextInt(units.size()));
+        return Run.illager(units.get(random.nextInt(units.size())));
     }
 
     public static void checkAndApplyUpgrades(int tier) {

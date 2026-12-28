@@ -2,6 +2,7 @@ package com.solegendary.reignofnether.resources;
 
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.config.ReignOfNetherCommonConfigs;
+import com.solegendary.reignofnether.survival.special.BeaconTime;
 import net.minecraft.util.FormattedCharSequence;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
@@ -216,7 +217,7 @@ public class ResourceCosts {
         return fcsIcons("\uE003  " + resCost.population);
     }
     public static FormattedCharSequence getFormattedTime(ResourceCost resCost) {
-        return fcsIcons("\uE004  " + resCost.ticks/ResourceCost.TICKS_PER_SECOND + "s");
+        return fcsIcons("\uE004  " + BeaconTime.shown(resCost).ticks/ResourceCost.TICKS_PER_SECOND + "s");
     }
 
     public static final int REPLANT_WOOD_COST = 1;

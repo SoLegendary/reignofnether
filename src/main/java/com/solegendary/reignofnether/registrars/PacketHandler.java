@@ -52,6 +52,7 @@ import com.solegendary.reignofnether.tutorial.TutorialServerboundPacket;
 import com.solegendary.reignofnether.unit.packets.*;
 import com.solegendary.reignofnether.debug.RtsDebugChunksClientboundPacket;
 import com.solegendary.reignofnether.debug.RtsDebugStatsClientboundPacket;
+import com.solegendary.reignofnether.survival.special.RunPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.NetworkDirection;
@@ -447,6 +448,12 @@ public final class PacketHandler {
                 .encoder(ItemShopClientboundPacket::encode)
                 .decoder(ItemShopClientboundPacket::new)
                 .consumerMainThread(ItemShopClientboundPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(RunPacket.class, index++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RunPacket::encode)
+                .decoder(RunPacket::new)
+                .consumerMainThread(RunPacket::handle)
                 .add();
     }
 }

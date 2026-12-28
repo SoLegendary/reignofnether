@@ -332,6 +332,12 @@ public class HoglinUnit extends Hoglin implements Unit, AttackerUnit, Convertabl
     public void setupEquipmentAndUpgradesServer() {
     }
 
+    // riders sit higher on an enlarged hoglin
+    @Override
+    public double getPassengersRidingOffset() {
+        return super.getPassengersRidingOffset() * getScaleAttribute();
+    }
+
     @Override
     public boolean fireImmune() {
         BuildingPlacement bpl = BuildingUtils.findBuilding(level().isClientSide(), getOnPos());

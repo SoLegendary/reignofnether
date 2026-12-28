@@ -65,7 +65,7 @@ public class CallToArmsUnit extends Ability {
 
         if (!level.isClientSide()) {
             SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, ((Mob) unitUsing).getOnPos(), 0.5f);
-            CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS).execute(() -> {
+            CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, ((Mob) unitUsing).getOnPos(), 0.5f);
             });
         }

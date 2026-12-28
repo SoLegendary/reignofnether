@@ -17,7 +17,7 @@ import com.solegendary.reignofnether.resources.ResourceSource;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesClientboundPacket;
-import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.survival.special.Run;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -156,7 +156,7 @@ public class PortalPlacement extends ProductionPlacement {
             }
             if (food > 0 || wood > 0 || ore > 0) {
                 Resources res = new Resources(ownerName, food, wood, ore);
-                ResourcesServerEvents.addSubtractResources(res);
+                Run.gather(res);
                 ResourcesClientboundPacket.showFloatingText(res, textPos);
             }
         }

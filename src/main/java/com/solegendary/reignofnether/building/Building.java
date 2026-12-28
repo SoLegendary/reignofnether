@@ -7,6 +7,7 @@ import com.solegendary.reignofnether.faction.Factions;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.faction.Faction;
+import com.solegendary.reignofnether.survival.special.Run;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -60,7 +61,7 @@ public abstract class Building {
     public final static double DEFAULT_HEALTH_PER_BLOCK = 2.0d;
 
     public double getMaxHealth(BuildingPlacement placement) {
-        return maxHealth + (getUpgradeLevel(placement) * maxHealthBonusPerUpgradeLevel);
+        return Run.maxHealth(maxHealth + (getUpgradeLevel(placement) * maxHealthBonusPerUpgradeLevel), placement);
     }
 
     public boolean isUsingSetHealth(BuildingPlacement placement) {

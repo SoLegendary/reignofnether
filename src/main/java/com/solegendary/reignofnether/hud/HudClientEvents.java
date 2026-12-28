@@ -53,6 +53,7 @@ import com.solegendary.reignofnether.scenario.ScenarioClientEvents;
 import com.solegendary.reignofnether.startpos.StartPos;
 import com.solegendary.reignofnether.startpos.StartPosClientEvents;
 import com.solegendary.reignofnether.survival.SurvivalClientEvents;
+import com.solegendary.reignofnether.survival.special.WaveButton;
 import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
 import com.solegendary.reignofnether.tutorial.TutorialStage;
 import com.solegendary.reignofnether.unit.NonUnitClientEvents;
@@ -1727,6 +1728,7 @@ public class HudClientEvents {
             }
         }
         else if (SurvivalClientEvents.isEnabled) {
+            WaveButton.draw(evt, renderedButtons);
             Button nextWaveButton = SurvivalClientEvents.getNextWaveButton();
             if (!nextWaveButton.isHidden.get()) {
                 nextWaveButton.tooltipOffsetY = 15;

@@ -474,7 +474,7 @@ public class UnitItems {
                             break;
                     }
                     for (int i = 0; i < Math.max(1, numAffectedUnits); i++) {
-                        CompletableFuture.delayedExecutor(300 * i, TimeUnit.MILLISECONDS).execute(() -> {
+                        CompletableFuture.delayedExecutor(300 * i, TimeUnit.MILLISECONDS, le.level().getServer()).execute(() -> {
                             SoundClientboundPacket.playSoundAtPos(SoundAction.WINDCALLER_LIFT, le.blockPosition(), 1.5f);
                         });
                     }
@@ -626,7 +626,7 @@ public class UnitItems {
                 LivingEntity le = (LivingEntity) unit;
                 if (!le.level().isClientSide()) {
                     SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, le.blockPosition());
-                    CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS).execute(() -> {
+                    CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS, le.level().getServer()).execute(() -> {
                         SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, le.blockPosition());
                     });
                     le.addEffect(new MobEffectInstance(MobEffectRegistrar.VILLAGER_INSPIRATION.get(), 30, 0, true, false));

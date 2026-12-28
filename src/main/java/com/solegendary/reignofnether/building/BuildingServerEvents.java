@@ -800,8 +800,8 @@ public class BuildingServerEvents {
             return;
         }
         MinecraftServer server = evt.getEntity().level().getServer();
-        if (server == null || !server.isDedicatedServer()) {
-            CompletableFuture.delayedExecutor(1000, TimeUnit.MILLISECONDS).execute(BuildingServerEvents::placeBuildingsClientside);
+        if (server != null && !server.isDedicatedServer()) {
+            CompletableFuture.delayedExecutor(1000, TimeUnit.MILLISECONDS, server).execute(BuildingServerEvents::placeBuildingsClientside);
         } else {
             placeBuildingsClientside();
         }

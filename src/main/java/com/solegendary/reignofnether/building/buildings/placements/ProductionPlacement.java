@@ -180,7 +180,7 @@ public class ProductionPlacement extends BuildingPlacement {
 
         if (rallyEntity != null && rallyEntity.isAlive()) {
             if (isRallyEntityAttackable()) {
-                CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                     if (!fRallyPoints.isEmpty()) {
                         UnitServerEvents.addActionItem(
                                 this.ownerName,
@@ -193,7 +193,7 @@ public class ProductionPlacement extends BuildingPlacement {
                     }
                 });
             } else {
-                CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                     if (!fRallyPoints.isEmpty()) {
                         UnitServerEvents.addActionItem(
                                 this.ownerName,
@@ -209,7 +209,7 @@ public class ProductionPlacement extends BuildingPlacement {
         } else {
             for (int i = 0; i < fRallyPoints.size(); i++) {
                 final int fi = i;
-                CompletableFuture.delayedExecutor(500L * fi, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(500L * fi, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                     if (fRallyPoints.size() > fi)
                         UnitServerEvents.addActionItem(
                                 this.ownerName,
@@ -221,7 +221,7 @@ public class ProductionPlacement extends BuildingPlacement {
                                 fi > 0
                         );
                 });
-                CompletableFuture.delayedExecutor(750, TimeUnit.MILLISECONDS).execute(() -> {
+                CompletableFuture.delayedExecutor(750, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                     if (!attackRally && unit instanceof WorkerUnit workerUnit)
                         if (rallyResourceName != ResourceName.NONE)
                             workerUnit.getGatherResourceGoal().setTargetResourceName(rallyResourceName);

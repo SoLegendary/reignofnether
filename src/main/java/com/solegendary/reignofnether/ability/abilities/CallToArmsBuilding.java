@@ -80,7 +80,7 @@ public class CallToArmsBuilding extends Ability {
 
         if (!level.isClientSide()) {
             SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, buildingUsing.centrePos);
-            CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS).execute(() -> {
+            CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS, level.getServer()).execute(() -> {
                 SoundClientboundPacket.playSoundAtPos(SoundAction.BELL, buildingUsing.centrePos);
             });
         }

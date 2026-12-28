@@ -47,6 +47,7 @@ import com.solegendary.reignofnether.resources.ResourceName;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.sandbox.SandboxClientEvents;
+import com.solegendary.reignofnether.survival.special.SafeUnitList;
 import com.solegendary.reignofnether.tutorial.TutorialClientEvents;
 import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.*;
@@ -127,13 +128,13 @@ public class UnitClientEvents {
     public static final ArrayList<Integer> idleWorkerIds = new ArrayList<>();
 
     // units moused over or inside a box select
-    private static final ArrayList<LivingEntity> preselectedUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> preselectedUnits = new SafeUnitList<>();
     // units selected by click or box select
-    private static final ArrayList<LivingEntity> selectedUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> selectedUnits = new SafeUnitList<>();
     private static ArrayList<LivingEntity> sortedSelectedUnits = new ArrayList<>();
     private static boolean sortedSelectedUnitsChanged = true;
     // tracking of all existing units
-    private static final ArrayList<LivingEntity> allUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> allUnits = new SafeUnitList<>();
 
     public static final Map<Integer, HashMap<MobEffect, MobEffectIcon>> mobEffectIcons = new ConcurrentHashMap<>();
 

@@ -90,8 +90,8 @@ public class ScenarioServerEvents {
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent evt) {
         MinecraftServer server = evt.getEntity().level().getServer();
-        if (server == null || !server.isDedicatedServer()) {
-            CompletableFuture.delayedExecutor(1000,  TimeUnit.MILLISECONDS).execute(() -> syncScenarioRoles());
+        if (server != null && !server.isDedicatedServer()) {
+            CompletableFuture.delayedExecutor(1000, TimeUnit.MILLISECONDS, server).execute(() -> syncScenarioRoles());
         } else {
             syncScenarioRoles();
         }

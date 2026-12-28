@@ -35,6 +35,7 @@ import com.solegendary.reignofnether.resources.*;
 import com.solegendary.reignofnether.sandbox.SandboxServer;
 import com.solegendary.reignofnether.sounds.SoundAction;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.survival.special.SafeUnitList;
 import com.solegendary.reignofnether.unit.interfaces.*;
 import com.solegendary.reignofnether.unit.packets.*;
 import com.solegendary.reignofnether.unit.units.monsters.*;
@@ -120,7 +121,7 @@ public class UnitServerEvents {
 
     public static List<UnitActionItem> getUnitActionSlowQueue() { return unitActionSlowQueue; }
 
-    private static final ArrayList<LivingEntity> allUnits = new ArrayList<>();
+    private static final ArrayList<LivingEntity> allUnits = new SafeUnitList<>();
 
     private static final Random RANDOM = new Random();
 
