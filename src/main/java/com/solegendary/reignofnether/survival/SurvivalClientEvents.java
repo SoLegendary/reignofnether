@@ -129,7 +129,7 @@ public class SurvivalClientEvents {
     }
 
     private static String faction(Faction faction) {
-        return Factions.CLASSIC_FACTIONS.contains(faction.key) ? faction.getName() : I18n.get("hud.faction.reignofnether.random");
+        return Factions.CLASSIC_FACTIONS.contains(faction.key) ? I18n.get("hud.faction.reignofnether." + faction.getName()) : I18n.get("hud.faction.reignofnether.random");
     }
 
     public static List<FormattedCharSequence> getWaveTooltip() {

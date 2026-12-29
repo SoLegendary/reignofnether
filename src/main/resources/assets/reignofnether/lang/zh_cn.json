@@ -2024,7 +2024,7 @@
   "survival.reignofnether.failed_spawn_portals": "有 %s 座传送门未能生成！",
   "survival.reignofnether.no_spawn_locations": "警告：找不到任何有效的刷怪位置！",
 
-  "survival.reignofnether.next_wave": "下一波次：%d（等级 %d 的 %s）",
+  "survival.reignofnether.next_wave": "下一波次：第 %d 波（等级 %d 的%s派系）",
 
   "block.reignofnether.decayable_nether_wart_block": "可腐烂的的下界疣块",
   "block.reignofnether.decayable_warped_wart_block": "可腐烂的的扭曲疣块",
