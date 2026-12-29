@@ -140,7 +140,7 @@ public class SurvivalClientEvents {
                 wave.number, wave.highestUnitTier, faction(wave.faction)), true));
 
         tooltip.add(fcs(I18n.get("hud.gamemode.reignofnether.survival5",
-                SurvivalClientEvents.difficulty, SurvivalClientEvents.getMinutesPerDay())));
+                SurvivalClientEvents.difficulty.getI18nName(), SurvivalClientEvents.getMinutesPerDay())));
 
         tooltip.add(fcs(""));
 

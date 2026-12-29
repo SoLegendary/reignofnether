@@ -2094,6 +2094,12 @@
   "color.reignofnether.white": "白色",
   "color.reignofnether.yellow": "黄色",
 
+  "hud.reignofnether.wave_difficulty.beginner": "萌新",
+  "hud.reignofnether.wave_difficulty.easy": "简单",
+  "hud.reignofnether.wave_difficulty.medium": "中等",
+  "hud.reignofnether.wave_difficulty.hard": "困难",
+  "hud.reignofnether.wave_difficulty.extreme": "传奇",
+
   "hud.gamemode.reignofnether.classic1": "经典模式",
   "hud.gamemode.reignofnether.classic2": "经典的即时战略游戏体验。",
   "hud.gamemode.reignofnether.classic3": "通过摧毁敌方建筑以击败对手。",
@@ -2104,7 +2110,7 @@
   "hud.gamemode.reignofnether.survival2": "在日渐强力的敌人冲击下生存下来，",
   "hud.gamemode.reignofnether.survival3": "既可单人挑战也可携友结盟游玩。",
   "hud.gamemode.reignofnether.survival4": "建造升级并守卫一座信标以取胜",
-  "hud.gamemode.reignofnether.survival5": "%s（每白天 %s 分钟）",
+  "hud.gamemode.reignofnether.survival5": "难度%s（白天时长 %s 分钟）",
   "hud.gamemode.reignofnether.survival6": "鼠标左击以调整难度",
   "hud.gamemode.reignofnether.sandbox1": "沙盒模式",
   "hud.gamemode.reignofnether.sandbox2": "自定义独属于你的游戏体验与地图，",

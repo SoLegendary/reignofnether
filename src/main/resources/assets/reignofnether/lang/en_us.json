@@ -2094,6 +2094,12 @@
     "color.reignofnether.white": "White",
     "color.reignofnether.yellow": "Yellow",
 
+    "hud.reignofnether.wave_difficulty.beginner": "BEGINNER",
+    "hud.reignofnether.wave_difficulty.easy": "EASY",
+    "hud.reignofnether.wave_difficulty.medium": "MEDIUM",
+    "hud.reignofnether.wave_difficulty.hard": "HARD",
+    "hud.reignofnether.wave_difficulty.extreme": "EXTREME",
+
     "hud.gamemode.reignofnether.classic1": "CLASSIC",
     "hud.gamemode.reignofnether.classic2": "The classic RTS experience. Defeat opponents ",
     "hud.gamemode.reignofnether.classic3": "by destroying all of their buildings.",
