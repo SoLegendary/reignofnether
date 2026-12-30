@@ -1580,7 +1580,7 @@
     "entity.reignofnether.royal_guard_unit.revive": "Revive el Guardia Real (Nivel %d)",
     "entity.reignofnether.enchanter_unit": "Enchanter",
     "entity.reignofnether.enchanter_unit.tooltip1": "A wise illager dedicated to the art of enchanting, able",
-    "entity.reignofnether.enchanter_unit.tooltip2": "to enhance the abilities of both workers and soldiers.",
+    "entity.reignofnether.enchanter_unit.tooltip2": "to enhance the abilities of soldiers in a variety of ways.",
     "entity.reignofnether.enchanter_unit.revive": "Revive the Enchanter (Level %d)",
 
     "entity.reignofnether.enderman_unit": "Enderman",

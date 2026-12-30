@@ -80,7 +80,7 @@ public class Possess extends Ability {
 
     @Override
     public void use(Level level, Unit unitUsing, LivingEntity targetEntity) {
-        if (targetEntity instanceof HeroUnit || targetEntity instanceof CobbleColossusUnit ||
+        if (targetEntity instanceof HeroUnit ||
             !(targetEntity instanceof Unit unit) || unit.getOwnerName().equals(unitUsing.getOwnerName())) {
             if (level.isClientSide())
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.possess.error"));

@@ -271,6 +271,9 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     // clientside: commands are ignored mid-slam, so show the checkpoint that the held command would have made
     // like a shift-queued one, except that a new command replaces the previous held command's checkpoint
     private Checkpoint pendingCheckpoint = null;
+    // checkpoints of the commands that the held command replaces, cleared once it starts when the slam ends
+    private final List<Checkpoint> replacedCheckpoints = new ArrayList<>();
+    private boolean wasAttackLocked = false;
 
     public void showPendingCheckpoint(UnitAction action, @Nullable LivingEntity target, BlockPos bp) {
         Checkpoint checkpoint = switch (action) {
@@ -283,11 +286,30 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         if (checkpoint == null)
             return;
         boolean queueing = Keybindings.shiftMod.isDown();
-        if (!queueing)
+        if (!queueing) {
             checkpoints.remove(pendingCheckpoint);
+            replacedCheckpoints.clear();
+            replacedCheckpoints.addAll(checkpoints);
+        }
         checkpoints.add(checkpoint);
         if (!queueing)
             pendingCheckpoint = checkpoint;
+    }
+
+    // clientside: the slam ended, so the held command (if it wasn't cancelled) has started and replaced the old ones
+    private void onSlamEndedClient() {
+        if (pendingCheckpoint == null)
+            return;
+        if (hasEffect(MobEffectRegistrar.STUN.get()) || hasEffect(MobEffectRegistrar.FREEZE.get()))
+            checkpoints.remove(pendingCheckpoint);
+        else
+            checkpoints.removeAll(replacedCheckpoints);
+        clearPendingCheckpoint();
+    }
+
+    private void clearPendingCheckpoint() {
+        pendingCheckpoint = null;
+        replacedCheckpoints.clear();
     }
 
     // not idle (so no auto-aggro or retaliating) while slamming or attack-grounding
@@ -306,6 +328,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     public void resetBehaviours() {
         attackGoal.setGroundTarget(null); // a slam that's already in progress still finishes
         pendingAction = null;
+        clearPendingCheckpoint();
     }
 
     public float turnTowards(double x, double z) {
@@ -614,6 +637,11 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         if (level().isClientSide()) {
             if (animateTicks > 0)
                 animateTicks -= 1;
+
+            boolean attackLocked = isAttackLocked();
+            if (wasAttackLocked && !attackLocked)
+                onSlamEndedClient();
+            wasAttackLocked = attackLocked;
 
             if (isSlamWindingUp()) {
                 windingUpSlams.add(this);

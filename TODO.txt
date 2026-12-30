@@ -107,7 +107,7 @@ Quality of Life
 [✅] When a match begins all neutral units are now fully healed
 [✅] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
-[✅] Summoned units with 0 cost are now considered to have their original cost for abilities, bounty and experience logic
+[🟡] Summoned units with 0 cost are now considered to have their original cost for abilities, bounty and experience logic
     - This affects things like wraith possession, greedy tridents and soul siphon
 
 Bugfixes
@@ -122,6 +122,8 @@ Bugfixes
 
 
 
+TEST POSSESSION ON COLOSSUS!
+
 
 [✅] Fixed item stock numbers being swapped with restock ticks in custom shops
 
@@ -129,6 +131,7 @@ Bugfixes
 [✅] Withering Mark now slows the affected unit by 36% (20% on heroes)
 
 [✅] Cobble Colossus is now immune to all forms of crowd control and levitation
+[✅] Cobble Colossus can now be possessed by wraiths, requiring 5 wraiths and 20s channel time
 [✅] Ranking up plank golems now automatically upgrades all existing plank golems
 [✅] Handy Hero now adds 30s to the lifespan of cobble golems
 [🟡] Cobble Colossus now has 0 population cost when created by a Golem Smith

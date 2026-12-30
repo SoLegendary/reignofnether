@@ -235,7 +235,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry PLANK_GOLEM = ResourceCostConfigEntry.Unit(0,100,0,25,1, ResourceCosts.PLANK_GOLEM, "Plank Golem Config");
         public static final ResourceCostConfigEntry COBBLE_GOLEM = ResourceCostConfigEntry.Unit(0,0,100,25,1, ResourceCosts.COBBLE_GOLEM, "Cobble Golem Config");
-        public static final ResourceCostConfigEntry COBBLE_COLOSSUS = ResourceCostConfigEntry.Unit(0,0,1000,90,10, ResourceCosts.COBBLE_COLOSSUS, "Cobble Colossus Config");
+        public static final ResourceCostConfigEntry COBBLE_COLOSSUS = ResourceCostConfigEntry.Unit(0,0,1000,90,12, ResourceCosts.COBBLE_COLOSSUS, "Cobble Colossus Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
         public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
