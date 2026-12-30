@@ -624,7 +624,13 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
 
     @Override
     public Set<MobEffect> getImmuneEffects() {
-        return Set.of(MobEffects.LEVITATION);
+        return Set.of(
+                MobEffects.LEVITATION,
+                MobEffectRegistrar.FEARFUL.get(),
+                MobEffectRegistrar.UNCONTROLLABLE.get(),
+                MobEffectRegistrar.FREEZE.get(),
+                MobEffectRegistrar.STUN.get()
+        );
     }
 
     public void tick() {
