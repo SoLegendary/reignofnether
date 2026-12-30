@@ -43,6 +43,8 @@ public class CobbleColossusBuilding extends ProductionBuilding {
 
         this.buildTimeModifier = 4.0f;
 
+        this.maxHealth = 200f;
+
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
     }
 

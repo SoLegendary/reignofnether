@@ -83,8 +83,9 @@ public class BuildCobbleColossus extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip3")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip3"))
+                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip4"))
         );
     }
 
@@ -96,8 +97,9 @@ public class BuildCobbleColossus extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip3")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip3"))
+                fcs(I18n.get("abilities.reignofnether.cobble_colossus.tooltip4"))
         );
     }
 }

@@ -696,9 +696,10 @@
     "abilities.reignofnether.pocket_golems.rank3": "Rank 3: %d damage, %d health, max %d charges",
     "abilities.reignofnether.cobble_colossus": "Cobble Colossus",
     "abilities.reignofnether.cobble_colossus.stats": "\uE004  %ds   \uE008  %d",
-    "abilities.reignofnether.cobble_colossus.tooltip1": "Build the Golem Smith's magnum opus, a gigantic golem",
-    "abilities.reignofnether.cobble_colossus.tooltip2": "of stone with a slow but devastating slam attack.",
-    "abilities.reignofnether.cobble_colossus.tooltip3": "Cooldown does not progress while a colossus exists.",
+    "abilities.reignofnether.cobble_colossus.tooltip1": "Build the Golem Smith's magnum opus, a gigantic stone ",
+    "abilities.reignofnether.cobble_colossus.tooltip2": "golem with a cumbersome but devastating slam attack.",
+    "abilities.reignofnether.cobble_colossus.tooltip3": "The colossus is immune to most non-damaging harmful effects.",
+    "abilities.reignofnether.cobble_colossus.tooltip4": "Cooldown does not progress while a colossus exists.",
 
     "abilities.reignofnether.level_req": "[Requires Level %d]",
     "abilities.reignofnether.rank_up_menu": "Level up (%d)",
