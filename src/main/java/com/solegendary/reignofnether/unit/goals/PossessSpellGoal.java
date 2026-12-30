@@ -7,6 +7,7 @@ import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.monsters.WraithUnit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -26,10 +27,13 @@ public class PossessSpellGoal extends GenericTargetedSpellGoal {
         this.wraithUnit = wraith;
         this.bonusWindupRange = Possess.BONUS_WINDUP_RANGE;
         this.setOnStartWindup((castPos) -> {
-            if (targetEntity instanceof Unit unit) {
-                int ticks = Possess.BASE_WINDUP_TICKS + (unit.getOriginalCost().population *Possess.WINDUP_TICKS_PER_POP_COST);
+            if (targetEntity instanceof CobbleColossusUnit) {
+                this.windupTicksMax = Possess.COBBLE_COLOSSUS_MAX_WINDUP_TICKS;
+            } else if (targetEntity instanceof Unit unit) {
+                int ticks = Possess.BASE_WINDUP_TICKS + (unit.getOriginalCost().population * Possess.WINDUP_TICKS_PER_POP_COST);
                 this.windupTicksMax = Math.min(Possess.MAX_WINDUP_TICKS, ticks);
             }
+
             if (!wraithUnit.level().isClientSide()) {
                 SoundClientboundPacket.playFadeableLoopingSoundAtPos(
                         SoundAction.WRAITH_POSSESS_CHANNEL,

@@ -131,7 +131,7 @@ TEST POSSESSION ON COLOSSUS!
 [✅] Withering Mark now slows the affected unit by 36% (20% on heroes)
 
 [✅] Cobble Colossus is now immune to all forms of crowd control and levitation
-[✅] Cobble Colossus can now be possessed by wraiths, requiring 5 wraiths and 20s channel time
+[✅] Cobble Colossus can now be possessed by wraiths, requiring 5 wraiths and 12s channel time
 [✅] Ranking up plank golems now automatically upgrades all existing plank golems
 [✅] Handy Hero now adds 30s to the lifespan of cobble golems
 [🟡] Cobble Colossus now has 0 population cost when created by a Golem Smith
@@ -142,6 +142,8 @@ TEST POSSESSION ON COLOSSUS!
 [✅] Martial and Fortifying Enchantments now have 50 mana cost and 20s cooldown and 3 charges at all levels, but now enchant 1/2/3 targets at a time
 [✅] The Enchanter basic attack is now ranged, with a range of 12
 [✅] Enchanter attack speed reduced from 0.5 to 0.35
+
+[✅] The Wretched Wraith's blizzard now causes enemies to become immune and untargetable by ranged attacks
 
 [❌] Solution for 200 pop automation on old maps
     - Timestamp detection on maps?

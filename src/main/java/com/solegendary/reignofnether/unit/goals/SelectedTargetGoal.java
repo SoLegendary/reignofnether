@@ -47,6 +47,8 @@ public class SelectedTargetGoal<T extends LivingEntity> extends TargetGoal {
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && target.getId() == this.mob.getId())
             return;
+        if (this.mob instanceof AttackerUnit attackerUnit && !attackerUnit.canTargetUnit(target))
+            return;
         this.target = target;
         this.start();
 

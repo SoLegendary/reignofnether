@@ -165,8 +165,20 @@ public interface AttackerUnit {
     public EnemySearchBehaviour getEnemySearchBehaviour(); // not necessarily the same goal, eg. could be melee or ranged
     public void setEnemySearchBehaviour(EnemySearchBehaviour behaviour);
 
+    public default boolean isRangedAttacker() {
+        Goal attackGoal = getAttackGoal();
+        return attackGoal != null && !(attackGoal instanceof AbstractMeleeAttackUnitGoal);
+    }
+
+    // frozen units have 100% ranged armour and can't be targeted by ranged attackers, directly or by searching
+    public default boolean canTargetUnit(@Nullable LivingEntity target) {
+        return target == null || !target.hasEffect(MobEffectRegistrar.FREEZE.get()) || !isRangedAttacker();
+    }
+
     // chase and attack the target ignoring all else until it is dead or out of sight
     public default void setUnitAttackTarget(@Nullable LivingEntity target) {
+        if (!canTargetUnit(target))
+            return;
         if (target != null) {
             MiscUtil.addUnitCheckpoint(((Unit) this), target.getId(), false);
             Goal attackBuildingGoal = this.getAttackBuildingGoal();
@@ -180,6 +192,8 @@ public interface AttackerUnit {
 
     // chase and attack the target ignoring all else until it is dead or out of sight
     public default void setUnitAttackTargetForced(@Nullable LivingEntity target) {
+        if (!canTargetUnit(target))
+            return;
         setUnitAttackTarget(target);
         if (target != null) {
             Goal attackBuildingGoal = this.getAttackBuildingGoal();
@@ -297,6 +311,10 @@ public interface AttackerUnit {
             // channeling units are locked in: no retaliating or searching for new targets
             if (unit.isChanneling())
                 return;
+
+            // drop a target that got frozen since we picked it
+            if (!attackerUnit.canTargetUnit(unitMob.getTarget()))
+                unit.getTargetGoal().setTarget(null);
 
             boolean isAttackingBuilding = isAttackingBuilding(attackerUnit);
 
