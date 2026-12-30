@@ -38,8 +38,8 @@ public class WitheringMark extends WitherbornAbility {
     public static final int CAST_TICKS = 20;
     public static final int DURATION_SECONDS = 20;
     public static final int DURATION_TICKS = DURATION_SECONDS * ResourceCost.TICKS_PER_SECOND;
-    public static final int LIFESTEAL_RANK_1 = 10;
-    public static final int LIFESTEAL_RANK_2 = 15;
+    public static final int LIFESTEAL_RANK_1 = 15;
+    public static final int LIFESTEAL_RANK_2 = 20;
     public static final int LIFESTEAL_RANK_3 = 25;
 
     public static final int TRANSFER_RANGE = 8;
