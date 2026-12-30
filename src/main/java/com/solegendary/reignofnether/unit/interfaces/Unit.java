@@ -223,6 +223,9 @@ public interface Unit {
 
     public ResourceCost getCost();
 
+    // summoned units are free (see getCost()), so this is what they would have cost if produced normally
+    public default ResourceCost getOriginalCost() { return getCost(); }
+
     LivingEntity getFollowTarget();
     boolean getHoldPosition();
     void setHoldPosition(boolean holdPosition);
@@ -1074,6 +1077,11 @@ public interface Unit {
 
     default boolean uninterruptable() {
         return false;
+    }
+
+    // mob effects that can never be applied to this unit (see UnitServerEvents.onMobEffectApplicable)
+    default Set<MobEffect> getImmuneEffects() {
+        return Set.of();
     }
 
     default boolean hasLineOfSight(Vec3 pos) {

@@ -27,7 +27,7 @@ public class PossessSpellGoal extends GenericTargetedSpellGoal {
         this.bonusWindupRange = Possess.BONUS_WINDUP_RANGE;
         this.setOnStartWindup((castPos) -> {
             if (targetEntity instanceof Unit unit) {
-                int ticks = Possess.BASE_WINDUP_TICKS + (unit.getCost().population * Possess.WINDUP_TICKS_PER_POP_COST);
+                int ticks = Possess.BASE_WINDUP_TICKS + (unit.getOriginalCost().population *Possess.WINDUP_TICKS_PER_POP_COST);
                 this.windupTicksMax = Math.min(Possess.MAX_WINDUP_TICKS, ticks);
             }
             if (!wraithUnit.level().isClientSide()) {

@@ -17,10 +17,11 @@ public class SandboxServerboundPacket {
     public String unitName;
     public BlockPos blockPos;
     public int[] entityIds;
+    public int rank;
 
-    public static void spawnUnit(SandboxAction sandboxAction, String playerName, String unitName, BlockPos blockPos) {
+    public static void spawnUnit(SandboxAction sandboxAction, String playerName, String unitName, BlockPos blockPos, int rank) {
         if (!unitName.isBlank())
-            PacketHandler.INSTANCE.sendToServer(new SandboxServerboundPacket(sandboxAction, playerName, unitName, blockPos,  new int[]{}));
+            PacketHandler.INSTANCE.sendToServer(new SandboxServerboundPacket(sandboxAction, playerName, unitName, blockPos, new int[]{}, rank));
     }
     public static void setAnchor(BlockPos blockPos, int[] entityIds) {
         PacketHandler.INSTANCE.sendToServer(new SandboxServerboundPacket(SandboxAction.SET_ANCHOR, "", "", blockPos, entityIds));
@@ -42,11 +43,16 @@ public class SandboxServerboundPacket {
     }
 
     public SandboxServerboundPacket(SandboxAction sandboxAction, String playerName, String unitName, BlockPos blockPos, int[] entityIds) {
+        this(sandboxAction, playerName, unitName, blockPos, entityIds, 1);
+    }
+
+    public SandboxServerboundPacket(SandboxAction sandboxAction, String playerName, String unitName, BlockPos blockPos, int[] entityIds, int rank) {
         this.sandboxAction = sandboxAction;
         this.playerName = playerName;
         this.unitName = unitName;
         this.blockPos = blockPos;
         this.entityIds = entityIds;
+        this.rank = rank;
     }
 
     public SandboxServerboundPacket(FriendlyByteBuf buffer) {
@@ -55,6 +61,7 @@ public class SandboxServerboundPacket {
         this.unitName = buffer.readUtf();
         this.blockPos = buffer.readBlockPos();
         this.entityIds = buffer.readVarIntArray();
+        this.rank = buffer.readVarInt();
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -63,6 +70,7 @@ public class SandboxServerboundPacket {
         buffer.writeUtf(this.unitName);
         buffer.writeBlockPos(this.blockPos);
         buffer.writeVarIntArray(this.entityIds);
+        buffer.writeVarInt(this.rank);
     }
 
     // server-side packet-consuming functions
@@ -83,7 +91,7 @@ public class SandboxServerboundPacket {
             }
 
             switch (sandboxAction) {
-                case SPAWN_UNIT -> SandboxServer.spawnUnit(this.playerName, this.unitName, this.blockPos);
+                case SPAWN_UNIT -> SandboxServer.spawnUnit(this.playerName, this.unitName, this.blockPos, this.rank);
                 case SET_ANCHOR -> SandboxServer.setAnchor(this.entityIds, this.blockPos);
                 case RESET_TO_ANCHOR -> SandboxServer.resetToAnchor(this.entityIds);
                 case REMOVE_ANCHOR -> SandboxServer.removeAnchor(this.entityIds);

@@ -65,6 +65,11 @@ Items
     - Opponents can see a floating eye and how much time is left
     - Cannot be killed or removed once launched
 
+[❌] NEW: Scroll of Recall (Uncommon)
+    - Target a friendly capitol building and channel for 5s to teleport your hero and all units in a 10-block radius to it
+    - While channeling, the hero is uninterruptable and cannot be knocked back or pushed
+    - A visual effect shows that a capitol is being teleported to
+
 [❌] NEW: Portable Spawner (Epic)
     - Places a spawner entity that continuously spawns random friendly units of your faction for 3mins
     - The spawner itself can be killed, but it has 200hp and 50% ranged/magic resist
@@ -73,6 +78,7 @@ Items
     - Monster spawners create a zombie or skeleton every 18s (10 total)
     - All types immediately spawn a unit shortly after placement
     - All units have a 3min lifespan
+    - You can set a rally point from the spawner
 
 [✅] Mana potion restoration amount increased from 50 to 60
 
@@ -101,6 +107,8 @@ Quality of Life
 [✅] When a match begins all neutral units are now fully healed
 [✅] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
     - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
+[✅] Summoned units with 0 cost are now considered to have their original cost for abilities, bounty and experience logic
+    - This affects things like wraith possession, greedy tridents and soul siphon
 
 Bugfixes
 --------
@@ -108,18 +116,25 @@ Bugfixes
 [✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
 [✅] Fixed an issue where Essence Drain could be cast on the ground
 [✅] Fixed iron golems attacking allies randomly (again)
+[✅] Fixed item stock numbers being swapped with restock ticks in custom shops
 [❌] Fixed workers sometimes being unable to gather beenests directly
 
-[✅] Cobble Colossus damage increased from 10 to 25
-[✅] Cobble Colossus building damage bonus reduced from 3x to 2x
-[✅] Cobble Colossus now has 30% magic resist
-[✅] Cobble Colossus build time reduced from 35s to 30s
-[✅] Units in danger of a cobble colossus hit are now highlighted in red
-[✅] Unit range against buildings is now calculated from building edge rather than centre
-[✅] Fixed Golem Smith not being able to use ctrl+QWER to rank up abilities
-[✅] Fixed movement issues when ground targeting with Pocket Golems
-[✅] Handy Hero now highlights valid targets and can be used by right-clicking a golem
-[✅] Handy Hero cooldown is now 10s at all levels
+
+[✅] Wither Skeletons no longer autocast Death Clouds automatically
+[✅] Withering Mark now slows the affected unit by 36% (20% on heroes)
+[✅] Cobble Colossus is now immune to all forms of crowd control and levitation
+[✅] Fixed item stock numbers being swapped with restock ticks in custom shops
+[✅] Ranking up plank golems now automatically upgrades all existing plank golems
+[✅] Handy Hero now adds 30s to the lifespan of cobble golems
+[🟡] Cobble Colossus now has 0 population cost when created by a Golem Smith
+[✅] Plank and cobble golems can now be right-clicked in the creative menu to adjust their rank
+[✅] Enchanted Tether now causes militia to not revert into villagers
+[✅] Martial and Fortifying Enchantments now have 50 mana cost and 20s cooldown and 3 charges at all levels, but now enchant 1/2/3 targets at a time
+[✅] The Enchanter basic attack is now ranged, with a range of 12
+[✅] Enchanter attack speed reduced from 0.5 to 0.35
+[❌]
+[❌] Solution for 200 pop automation on old maps
+    - Timestamp detection on maps?
 
 Languages
 ---------

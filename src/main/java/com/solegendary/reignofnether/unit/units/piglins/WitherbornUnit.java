@@ -51,6 +51,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -800,6 +801,10 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             int amplifier = Math.max(0, mark.getRank(this) - 1);
 
             target.addEffect(new MobEffectInstance(MobEffectRegistrar.WITHERING_MARK.get(), WitheringMark.DURATION_TICKS, amplifier, true, false));
+            if (target instanceof HeroUnit)
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, WitheringMark.DURATION_TICKS, 0, true, false));
+            else
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, WitheringMark.DURATION_TICKS, 1, true, false));
             witheringMarkTarget = target;
             SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_WITHERING_MARK, target.blockPosition());
         }

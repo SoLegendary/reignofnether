@@ -151,6 +151,7 @@ public class MobEffectRegistrar {
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE));
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||
+                mobEffect == FEARFUL.get() ||
                 mobEffect == UNCONTROLLABLE.get() ||
                 mobEffect == FREEZE.get();
     }

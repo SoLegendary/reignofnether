@@ -9,6 +9,8 @@ import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.packets.UnitSyncClientboundPacket;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleGolemUnit;
+import com.solegendary.reignofnether.unit.units.villagers.PlankGolemUnit;
 import com.solegendary.reignofnether.faction.Factions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,7 +66,9 @@ public class SandboxServer {
     }
 
 
-    public static void spawnUnit(String playerName, String unitName, BlockPos blockPos) {
+    public static final int MAX_SPAWN_RANK = 3;
+
+    public static void spawnUnit(String playerName, String unitName, BlockPos blockPos, int rank) {
         if (serverLevel == null)
             return;
 
@@ -75,6 +79,11 @@ public class SandboxServer {
             if (entity instanceof Unit unit && (playerName.isEmpty() || playerName.equals("Enemy"))) {
                 unit.setAnchor(blockPos);
             }
+            int clampedRank = Math.max(1, Math.min(MAX_SPAWN_RANK, rank));
+            if (entity instanceof PlankGolemUnit golem)
+                golem.upgradeToRank(clampedRank);
+            else if (entity instanceof CobbleGolemUnit golem)
+                golem.upgradeToRank(clampedRank);
         }
     }
 

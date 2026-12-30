@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.building.buildings.villagers.TownCentre;
 import com.solegendary.reignofnether.items.UnitInventory;
 import com.solegendary.reignofnether.items.UnitItems;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.packets.UnitConvertClientboundPacket;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +30,7 @@ public class TemporaryMilitiaUnit extends MilitiaUnit {
         if (!shouldDiscard() && !isDeadOrDying()) {
             if (!this.isCaptain && this.tickCount > 100 && this.tickCount % 10 == 0 && !converted &&
                     !level().isClientSide()) {
-                if (!inRangeOfTownCentre() && !inRangeOfBellHolder())
+                if (!inRangeOfTownCentre() && !inRangeOfBellHolder() && !hasEffectWithDuration(MobEffectRegistrar.ENCHANTED_TETHER.get()))
                     convertToVillager();
             }
         }

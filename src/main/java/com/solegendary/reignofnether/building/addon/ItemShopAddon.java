@@ -42,9 +42,9 @@ public interface ItemShopAddon extends BuildingAddon {
                                 tag.getInt("buyCost"),
                                 tag.getInt("maxStock"),
                                 tag.getInt("stock"),
+                                tag.getInt("startingStock"),
                                 tag.getInt("maxRestockTicks"),
-                                tag.getInt("restockTicks"),
-                                tag.getInt("startingStock")
+                                tag.getInt("restockTicks")
                         );
                         stockedItems.add(stock);
                     }

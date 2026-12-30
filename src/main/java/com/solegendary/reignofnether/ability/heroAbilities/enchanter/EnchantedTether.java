@@ -111,11 +111,13 @@ public class EnchantedTether extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", cooldownMax / 20, getManaCost())),
+                fcsIcons(I18n.get("abilities.reignofnether.enchanted_tether.stats", (int) (cooldownMax / 20), getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip2", DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip3")),
+                fcs(""),
+                fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip4")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.charges", maxCharges))
         );
@@ -129,6 +131,8 @@ public class EnchantedTether extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip2", DURATION_SECONDS)),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip3")),
+                fcs(""),
+                fcs(I18n.get("abilities.reignofnether.enchanted_tether.tooltip4")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.rank1", CHARGES_RANK_1, CD_RANK_1), getRank(hero) == 0),
                 fcs(I18n.get("abilities.reignofnether.enchanted_tether.rank2", CHARGES_RANK_2, CD_RANK_2), getRank(hero) == 1),

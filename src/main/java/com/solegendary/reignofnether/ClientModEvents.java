@@ -180,6 +180,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.MOLTEN_BOMB_PROJECTILE.get(), (ctx) -> new ThrownItemRenderer<>(ctx, 3.0F, true));
         evt.registerEntityRenderer(EntityRegistrar.HAMMER_PROJECTILE.get(), HammerProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCK_PROJECTILE.get(), RockProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ENCHANTER_BOOK_PROJECTILE.get(), EnchanterBookProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.HOVERING_ENDER_EYE.get(), (ctx) -> new VisionEnderEyeRenderer(ctx, 1.5F));
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_REGENERATION.get(), TotemOfRegenerationRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_CASTING.get(), TotemOfCastingRenderer::new);
@@ -274,6 +275,7 @@ public class ClientModEvents {
         event.registerLayerDefinition(CobbleColossusModel.LAYER_LOCATION, CobbleColossusModel::createBodyLayer);
         event.registerLayerDefinition(HammerProjectileModel.LAYER_LOCATION, HammerProjectileModel::createBodyLayer);
         event.registerLayerDefinition(RockProjectileModel.LAYER_LOCATION, RockProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(EnchanterBookProjectileModel.LAYER_LOCATION, EnchanterBookProjectileModel::createBodyLayer);
         event.registerLayerDefinition(ArmouredHoglinUnitModel.LAYER_LOCATION, ArmouredHoglinUnitModel::createBodyLayer);
         event.registerLayerDefinition(MagicProjectileModel.LAYER_LOCATION, MagicProjectileModel::createBodyLayer);
         event.registerLayerDefinition(EnchanterModel.LAYER_LOCATION, EnchanterModel::createBodyLayer);
@@ -295,6 +297,14 @@ public class ClientModEvents {
         evt.registerSpriteSet(
                 ParticleRegistrar.BIG_ENCHANT.get(),
                 BigEnchantParticle.Provider::new
+        );
+        evt.registerSpriteSet(
+                ParticleRegistrar.BIG_ENCHANT_FAST.get(),
+                BigEnchantParticle.FastProvider::new
+        );
+        evt.registerSpecial(
+                ParticleRegistrar.NONE.get(),
+                (type, level, x, y, z, xSpeed, ySpeed, zSpeed) -> null
         );
         evt.registerSpriteSet(
                 ParticleRegistrar.BIG_SOUL_FLAME.get(),

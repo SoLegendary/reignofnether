@@ -41,6 +41,15 @@ public class ParticleRegistrar {
             PARTICLES.register("big_enchant",
                     () -> new SimpleParticleType(false));
 
+    public static final RegistryObject<SimpleParticleType> BIG_ENCHANT_FAST =
+            PARTICLES.register("big_enchant_fast",
+                    () -> new SimpleParticleType(false));
+
+    // never spawns anything (its provider returns null), for when a particle is required but none should show
+    public static final RegistryObject<SimpleParticleType> NONE =
+            PARTICLES.register("none",
+                    () -> new SimpleParticleType(false));
+
     public static final RegistryObject<SimpleParticleType> BIG_SOUL_FLAME =
             PARTICLES.register("big_soul_flame",
                     () -> new SimpleParticleType(false));

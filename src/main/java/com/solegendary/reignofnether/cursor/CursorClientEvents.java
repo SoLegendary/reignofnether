@@ -321,7 +321,7 @@ public class CursorClientEvents {
             if (le instanceof Unit unit) {
                 priority += 1;
                 priority += unit.getAbilities().get().size();
-                priority += unit.getCost().population;
+                priority += unit.getOriginalCost().population;
             }
             return -priority;
         }));

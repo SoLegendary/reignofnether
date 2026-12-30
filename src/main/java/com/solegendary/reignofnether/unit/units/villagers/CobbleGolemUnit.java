@@ -116,6 +116,9 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         if (ownerDataAccessor.equals(accessor)) {
             cachedOwnerName = this.entityData.get(ownerDataAccessor);
         }
+        if (level().isClientSide() && (rankDataAccessor.equals(accessor) || isSummonedDataAccessor.equals(accessor))) {
+            setupEquipmentAndUpgradesClient();
+        }
         super.onSyncedDataUpdated(accessor);
     }
     public void setOwnerName(String name) { this.entityData.set(ownerDataAccessor, name); }
@@ -145,6 +148,9 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
     public static final EntityDataAccessor<Boolean> isSummonedDataAccessor =
         SynchedEntityData.defineId(CobbleGolemUnit.class, EntityDataSerializers.BOOLEAN);
 
+    // extra lifetime from Handy Hero, only tracked server-side as that is where the golem is killed
+    private int bonusLifetimeTicks = 0;
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -162,17 +168,44 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
     public ResourceCost getCost() {
         return isSummoned() ? ResourceCost.Unit(0,0,0,0,0) : ResourceCosts.COBBLE_GOLEM;
     }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.COBBLE_GOLEM; }
 
-    // sets the texture rank along with the attack damage and max health that go with it
-    public void applyRank(int rank, float rankAttackDamage, float rankMaxHealth) {
-        setRank(rank);
+    // summoned golems (and sandbox-spawned ones above rank 1) take their attack damage and max health from their rank
+    private void applyRankStats() {
+        if (!isSummoned() && getRank() <= 1)
+            return;
+        float rankAttackDamage = PocketGolems.getAttackDamageForRank(getRank());
+        float rankMaxHealth = PocketGolems.getHealthForRank(getRank());
         if (getAttribute(Attributes.ATTACK_DAMAGE) != null)
             getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(rankAttackDamage);
         if (getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()) != null)
             getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(rankAttackDamage);
         if (getAttribute(Attributes.MAX_HEALTH) != null)
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(rankMaxHealth);
-        setHealth(rankMaxHealth);
+    }
+
+    // rank changes after spawning (eg. sandbox spawning): grow current health along with max health
+    public void upgradeToRank(int rank) {
+        float oldMaxHealth = getMaxHealth();
+        setRank(rank);
+        applyRankStats();
+        setHealth(getHealth() + Math.max(0, getMaxHealth() - oldMaxHealth));
+    }
+
+    @Override
+    public void setupEquipmentAndUpgradesServer() {
+        float oldMaxHealth = getMaxHealth();
+        applyRankStats();
+        // a fresh golem spawns at full health, but keep the health of a damaged one that is reloaded
+        if (getHealth() >= oldMaxHealth)
+            setHealth(getMaxHealth());
+    }
+
+    // rank and summoned state are synced after the entity joins, so also refresh when they arrive
+    @Override
+    public void setupEquipmentAndUpgradesClient() {
+        applyRankStats();
     }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public Goal getAttackGoal() { return attackGoal; }
@@ -182,14 +215,14 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
 
     // endregion
 
-    // placeholder stats, to be tuned
-    final static public float attackDamage = 2.0f;
+    // damage and health default to rank 1, which is what summoned golems of rank 1 get
+    final static public float attackDamage = PocketGolems.getAttackDamageForRank(1);
     final static public float attacksPerSecond = 0.5f;
     final static public float attackRange = 2.0f; // only used by ranged units or melee building attackers
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
-    final static public float maxHealth = 30.0f;
+    final static public float maxHealth = PocketGolems.getHealthForRank(1);
     final static public float armorValue = 2.0f;
     final static public float movementSpeed = 0.25f;
     final static public float rangedDamageResist = 0.2f;
@@ -289,10 +322,22 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
             animateTicks -= 1;
         }
 
-        if (isSummoned() && !hasEffectWithDuration(MobEffectRegistrar.LIMITED_LIFESPAN.get()) && tickCount < PocketGolems.GOLEM_LIFETIME_TICKS)
-            this.addEffect(new MobEffectInstance(MobEffectRegistrar.LIMITED_LIFESPAN.get(), PocketGolems.GOLEM_LIFETIME_TICKS, 0, true, false));
-        if (isSummoned() && tickCount > PocketGolems.GOLEM_LIFETIME_TICKS && !isDeadOrDying() && !isRemoved())
+        if (isSummoned() && !hasEffectWithDuration(MobEffectRegistrar.LIMITED_LIFESPAN.get()) && tickCount < getLifetimeTicks())
+            this.addEffect(new MobEffectInstance(MobEffectRegistrar.LIMITED_LIFESPAN.get(), getLifetimeTicks(), 0, true, false));
+        if (isSummoned() && tickCount > getLifetimeTicks() && !isDeadOrDying() && !isRemoved())
             kill();
+    }
+
+    public int getLifetimeTicks() {
+        return PocketGolems.GOLEM_LIFETIME_TICKS + bonusLifetimeTicks;
+    }
+
+    // lengthens both the kill timer and the visible Limited Lifespan effect
+    public void extendLifetime(int ticks) {
+        bonusLifetimeTicks += ticks;
+        MobEffectInstance lifespan = getEffect(MobEffectRegistrar.LIMITED_LIFESPAN.get());
+        if (lifespan != null)
+            this.addEffect(new MobEffectInstance(MobEffectRegistrar.LIMITED_LIFESPAN.get(), lifespan.getDuration() + ticks, 0, true, false));
     }
 
     @Override
@@ -307,6 +352,7 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
         this.addUnitSaveData(pCompound);
         pCompound.putInt("rank", getRank());
         pCompound.putBoolean("isSummoned", isSummoned());
+        pCompound.putInt("bonusLifetimeTicks", bonusLifetimeTicks);
     }
 
     @Override
@@ -317,6 +363,8 @@ public class CobbleGolemUnit extends PathfinderMob implements Unit, AttackerUnit
             setRank(pCompound.getInt("rank"));
         if (pCompound.contains("isSummoned"))
             setSummoned(pCompound.getBoolean("isSummoned"));
+        if (pCompound.contains("bonusLifetimeTicks"))
+            bonusLifetimeTicks = pCompound.getInt("bonusLifetimeTicks");
     }
 
     public void initialiseGoals() {

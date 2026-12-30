@@ -8,15 +8,19 @@ import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.goals.SummonGolemFromBlockGoal;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import com.solegendary.reignofnether.unit.units.villagers.PlankGolemUnit;
+import com.solegendary.reignofnether.util.ParticleUtil;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -45,6 +49,24 @@ public class ConstructSidekick extends HeroAbility {
     public static float getAttackDamageForRank(int rank) { return ATTACK_DAMAGE_BY_RANK[rankIndex(rank)]; }
     public static int getHealthForRank(int rank) { return HEALTH_BY_RANK[rankIndex(rank)]; }
     public static int getMaxSummonedForRank(int rank) { return MAX_SUMMONED_BY_RANK[rankIndex(rank)]; }
+
+    // also upgrades all of the owner's existing summoned plank golems to the new rank
+    @Override
+    public boolean rankUp(HeroUnit hero) {
+        if (!super.rankUp(hero))
+            return false;
+        if (!((LivingEntity) hero).level().isClientSide()) {
+            String ownerName = ((Unit) hero).getOwnerName();
+            for (LivingEntity entity : UnitServerEvents.getAllUnits()) {
+                if (entity instanceof PlankGolemUnit golem && golem.isSummoned() && golem.isAlive() &&
+                    golem.getOwnerName().equals(ownerName)) {
+                    golem.upgradeToRank(getRank(hero));
+                    ParticleUtil.addParticleExplosion(ParticleTypes.POOF, 8, golem.level(), golem.position().add(0, golem.getBbHeight() / 2, 0), 0.05f);
+                }
+            }
+        }
+        return true;
+    }
 
     @Override
     public boolean isCasting(Unit unit) {

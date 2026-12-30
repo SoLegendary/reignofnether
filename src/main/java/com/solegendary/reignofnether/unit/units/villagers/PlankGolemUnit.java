@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.unit.units.villagers;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
+import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.ConstructSidekick;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
@@ -120,6 +121,9 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (ownerDataAccessor.equals(accessor)) {
             cachedOwnerName = this.entityData.get(ownerDataAccessor);
         }
+        if (level().isClientSide() && (rankDataAccessor.equals(accessor) || isSummonedDataAccessor.equals(accessor))) {
+            setupEquipmentAndUpgradesClient();
+        }
         super.onSyncedDataUpdated(accessor);
     }
     public void setOwnerName(String name) { this.entityData.set(ownerDataAccessor, name); }
@@ -166,6 +170,8 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
     public ResourceCost getCost() {
         return isSummoned() ? ResourceCost.Unit(0,0,0,0,0) : ResourceCosts.PLANK_GOLEM;
     }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.PLANK_GOLEM; }
 
     public static int getSummonedCount(boolean isClientSide, String ownerName) {
         List<LivingEntity> units = isClientSide ? UnitClientEvents.getAllUnits() : UnitServerEvents.getAllUnits();
@@ -178,16 +184,41 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
         return count;
     }
 
-    // sets the texture rank along with the attack damage and max health that go with it
-    public void applyRank(int rank, float rankAttackDamage, float rankMaxHealth) {
-        setRank(rank);
+    // summoned golems (and sandbox-spawned ones above rank 1) take their attack damage and max health from their rank
+    private void applyRankStats() {
+        if (!isSummoned() && getRank() <= 1)
+            return;
+        float rankAttackDamage = ConstructSidekick.getAttackDamageForRank(getRank());
+        float rankMaxHealth = ConstructSidekick.getHealthForRank(getRank());
         if (getAttribute(Attributes.ATTACK_DAMAGE) != null)
             getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(rankAttackDamage);
         if (getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()) != null)
             getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(rankAttackDamage);
         if (getAttribute(Attributes.MAX_HEALTH) != null)
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(rankMaxHealth);
-        setHealth(rankMaxHealth);
+    }
+
+    // rank changes after spawning (eg. Construct Sidekick being ranked up): grow current health along with max health
+    public void upgradeToRank(int rank) {
+        float oldMaxHealth = getMaxHealth();
+        setRank(rank);
+        applyRankStats();
+        setHealth(getHealth() + Math.max(0, getMaxHealth() - oldMaxHealth));
+    }
+
+    @Override
+    public void setupEquipmentAndUpgradesServer() {
+        float oldMaxHealth = getMaxHealth();
+        applyRankStats();
+        // a fresh golem spawns at full health, but keep the health of a damaged one that is reloaded
+        if (getHealth() >= oldMaxHealth)
+            setHealth(getMaxHealth());
+    }
+
+    // rank and summoned state are synced after the entity joins, so also refresh when they arrive
+    @Override
+    public void setupEquipmentAndUpgradesClient() {
+        applyRankStats();
     }
     public boolean canAttackBuildings() {return false;}
     public Goal getAttackGoal() { return attackGoal; }
@@ -201,13 +232,14 @@ public class PlankGolemUnit extends PathfinderMob implements Unit, AttackerUnit,
 
     // endregion
 
-    final static public float attackDamage = 3.0f;
+    // damage and health default to rank 1, which is what summoned golems of rank 1 get
+    final static public float attackDamage = ConstructSidekick.getAttackDamageForRank(1);
     final static public float attacksPerSecond = 0.5f;
     final static public float attackRange = 12.0f;
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true;
     final static public boolean aggressiveWhenIdle = true;
-    final static public float maxHealth = 40.0f;
+    final static public float maxHealth = ConstructSidekick.getHealthForRank(1);
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.25f;
     final static public float rangedDamageResist = 0.0f;

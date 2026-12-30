@@ -1,6 +1,5 @@
 package com.solegendary.reignofnether.entities;
 
-import com.solegendary.reignofnether.ability.heroAbilities.golemsmith.PocketGolems;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
@@ -121,7 +120,7 @@ public class RockProjectile extends ThrowableProjectile {
         if (entity instanceof CobbleGolemUnit golem) {
             golem.setOwnerName(golemOwnerName);
             golem.setSummoned(true);
-            golem.applyRank(rank, PocketGolems.getAttackDamageForRank(rank), PocketGolems.getHealthForRank(rank));
+            golem.setRank(rank);
             golem.setupEquipmentAndUpgradesServer();
         }
         discard();

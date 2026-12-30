@@ -477,6 +477,8 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         target.heal(healAmount);
         if (overheal > 0)
             target.setAbsorptionAmount(target.getAbsorptionAmount() + overheal);
+        if (target instanceof CobbleGolemUnit cobbleGolem && cobbleGolem.isSummoned())
+            cobbleGolem.extendLifetime(HandyHero.LIFETIME_EXTENSION_TICKS);
 
         SoundClientboundPacket.playSoundAtPos(SoundAction.HANDY_HERO, target.blockPosition());
         ParticleUtil.addParticleExplosion(ParticleRegistrar.LEVEL_UP.get(), 10, target.level(), target.getEyePosition());
@@ -500,7 +502,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
         if (entity instanceof PlankGolemUnit golem) {
             golem.setOwnerName(getOwnerName());
             golem.setSummoned(true);
-            golem.applyRank(rank, ConstructSidekick.getAttackDamageForRank(rank), ConstructSidekick.getHealthForRank(rank));
+            golem.setRank(rank);
             golem.setupEquipmentAndUpgradesServer();
         }
     }

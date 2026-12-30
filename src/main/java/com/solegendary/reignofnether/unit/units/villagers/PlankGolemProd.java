@@ -5,6 +5,7 @@ import com.solegendary.reignofnether.building.buildings.placements.ProductionPla
 import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.building.production.StopProductionButton;
 import com.solegendary.reignofnether.building.production.IUnitProductionItem;
+import com.solegendary.reignofnether.hud.buttons.RankedUnitSpawnButton;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
@@ -15,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -39,14 +39,11 @@ public class PlankGolemProd extends ProductionItem implements IUnitProductionIte
     }
 
     public UnitSpawnButton getPlaceButton() {
-        return new UnitSpawnButton(
+        return new RankedUnitSpawnButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/plank_golem.png"),
-                List.of(
-                        Component.translatable("entity.reignofnether.plank_golem_unit").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
-                        FormattedCharSequence.EMPTY,
-                        Component.translatable("entity.reignofnether.plank_golem_unit.tooltip1").getVisualOrderText()
-                )
+                Component.translatable("entity.reignofnether.plank_golem_unit"),
+                List.of(Component.translatable("entity.reignofnether.plank_golem_unit.tooltip1").getVisualOrderText())
         );
     }
 

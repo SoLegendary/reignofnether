@@ -502,7 +502,7 @@ public class WraithUnit extends Monster implements Unit, AttackerUnit, KeyframeA
         float health = getHealth();
         kill();
         // full possession
-        if (targetEntity instanceof Unit unit && unit.getCost().population <= (amp + 1) * Possess.POP_PER_WRAITH) {
+        if (targetEntity instanceof Unit unit && unit.getOriginalCost().population <= (amp + 1) * Possess.POP_PER_WRAITH) {
             targetEntity.removeEffect(MobEffectRegistrar.PARTIALLY_POSSESSED.get());
             unit.setOwnerName(this.getOwnerName());
             unit.setAnchor(new BlockPos(0,0,0));

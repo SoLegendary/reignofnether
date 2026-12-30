@@ -40,7 +40,9 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
@@ -57,6 +59,18 @@ public class SandboxClientEvents {
     public static Faction getFaction() { return faction; }
 
     public static String spawnUnitName = "";
+
+    // rank each rankable unit spawn button will spawn its unit at, keyed by button name (absent == rank 1)
+    private static final Map<String, Integer> spawnUnitRanks = new HashMap<>();
+
+    public static int getSpawnRank(String unitName) {
+        return spawnUnitRanks.getOrDefault(unitName, 1);
+    }
+
+    public static void cycleSpawnRank(String unitName) {
+        int nextRank = getSpawnRank(unitName) + 1;
+        spawnUnitRanks.put(unitName, nextRank > SandboxServer.MAX_SPAWN_RANK ? 1 : nextRank);
+    }
 
     public static boolean isSandboxPlayer(String playerName) {
         return MC.player != null && playerName.equals(MC.player.getName().getString()) &&
@@ -437,7 +451,7 @@ public class SandboxClientEvents {
             };
 
             switch (sandboxAction) {
-                case SPAWN_UNIT -> SandboxServerboundPacket.spawnUnit(CursorClientEvents.getLeftClickSandboxAction(), ownerName, spawnUnitName, CursorClientEvents.getPreselectedBlockPos());
+                case SPAWN_UNIT -> SandboxServerboundPacket.spawnUnit(CursorClientEvents.getLeftClickSandboxAction(), ownerName, spawnUnitName, CursorClientEvents.getPreselectedBlockPos(), getSpawnRank(spawnUnitName));
                 case SET_ANCHOR -> SandboxServerboundPacket.setAnchor(CursorClientEvents.getPreselectedBlockPos(), ArrayUtil.livingEntityListToIdArray(UnitClientEvents.getSelectedUnits()));
             }
 

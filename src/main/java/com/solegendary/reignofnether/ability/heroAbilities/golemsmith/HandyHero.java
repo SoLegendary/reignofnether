@@ -40,6 +40,7 @@ public class HandyHero extends HeroAbility {
 
     public static final int MANA_COST = 50;
     public static final int AUTOCAST_ORE_COST = 75;
+    public static final int LIFETIME_EXTENSION_TICKS = 30 * ResourceCost.TICKS_PER_SECOND;
 
     public HandyHero() {
         super(3, MANA_COST, UnitAction.HANDY_HERO, 10 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
@@ -129,6 +130,7 @@ public class HandyHero extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip3")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.toggle_hint"))
         );
@@ -142,6 +144,7 @@ public class HandyHero extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip2")),
+                fcs(I18n.get("abilities.reignofnether.handy_hero.tooltip3")),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.handy_hero.toggle_hint")),
                 fcs(""),

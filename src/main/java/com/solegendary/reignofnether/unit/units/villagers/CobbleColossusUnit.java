@@ -13,6 +13,7 @@ import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
 import com.solegendary.reignofnether.registrars.SoundRegistrar;
 import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
 import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitActionItem;
 import com.solegendary.reignofnether.unit.controls.CobbleColossusMoveControl;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -43,6 +44,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -153,12 +156,20 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
         SynchedEntityData.defineId(CobbleColossusUnit.class, EntityDataSerializers.STRING);
 
+    // built by the Golem Smith's Cobble Colossus building: costs no population
+    // synced so the client sees the zero population cost too
+    public boolean isSummoned() { return this.entityData.get(isSummonedDataAccessor); }
+    public void setSummoned(boolean summoned) { this.entityData.set(isSummonedDataAccessor, summoned); }
+    public static final EntityDataAccessor<Boolean> isSummonedDataAccessor =
+        SynchedEntityData.defineId(CobbleColossusUnit.class, EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
+        this.entityData.define(isSummonedDataAccessor, false);
     }
 
     public boolean getWillRetaliate() {return willRetaliate;}
@@ -176,7 +187,11 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     }
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.COBBLE_COLOSSUS;}
+    public ResourceCost getCost() {
+        return isSummoned() ? ResourceCost.Unit(0,0,0,0,0) : ResourceCosts.COBBLE_COLOSSUS;
+    }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.COBBLE_COLOSSUS; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public CobbleColossusAttackGoal getAttackGoal() { return attackGoal; }
     public CobbleColossusAttackBuildingGoal getAttackBuildingGoal() { return attackBuildingGoal; }
@@ -248,6 +263,33 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         return attackTicksLeft > 0;
     }
 
+    // the latest command given during a slam, run as soon as it finishes (serverside only)
+    private UnitActionItem pendingAction = null;
+
+    public void setPendingAction(UnitActionItem action) { pendingAction = action; }
+
+    // clientside: commands are ignored mid-slam, so show the checkpoint that the held command would have made
+    // like a shift-queued one, except that a new command replaces the previous held command's checkpoint
+    private Checkpoint pendingCheckpoint = null;
+
+    public void showPendingCheckpoint(UnitAction action, @Nullable LivingEntity target, BlockPos bp) {
+        Checkpoint checkpoint = switch (action) {
+            case MOVE -> new Checkpoint(bp, true);
+            case ATTACK_MOVE, ATTACK_BUILDING, ATTACK_GROUND -> new Checkpoint(bp, false);
+            case ATTACK -> target != null ? new Checkpoint(target, false) : null;
+            case FOLLOW -> target != null ? new Checkpoint(target, true) : null;
+            default -> null;
+        };
+        if (checkpoint == null)
+            return;
+        boolean queueing = Keybindings.shiftMod.isDown();
+        if (!queueing)
+            checkpoints.remove(pendingCheckpoint);
+        checkpoints.add(checkpoint);
+        if (!queueing)
+            pendingCheckpoint = checkpoint;
+    }
+
     // not idle (so no auto-aggro or retaliating) while slamming or attack-grounding
     @Override
     public boolean isChanneling() {
@@ -263,6 +305,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     @Override
     public void resetBehaviours() {
         attackGoal.setGroundTarget(null); // a slam that's already in progress still finishes
+        pendingAction = null;
     }
 
     public float turnTowards(double x, double z) {
@@ -287,6 +330,7 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         if (hasEffect(MobEffectRegistrar.STUN.get()) || hasEffect(MobEffectRegistrar.FREEZE.get())) {
             attackTicksLeft = 0;
             attackBuilding = null;
+            pendingAction = null;
             UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.STOP, this);
             return;
         }
@@ -302,6 +346,12 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
         attackTicksLeft -= 1;
         if (attackTicksLeft == ATTACK_TOTAL_TICKS - ATTACK_HIT_TICKS)
             onAttackHit();
+
+        if (attackTicksLeft == 0 && pendingAction != null) {
+            UnitActionItem action = pendingAction;
+            pendingAction = null;
+            action.action(level());
+        }
     }
 
     private void onAttackHit() {
@@ -544,6 +594,16 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     @Override
     public void push(double x, double y, double z) { }
 
+    @Override
+    public boolean uninterruptable() {
+        return true;
+    }
+
+    @Override
+    public Set<MobEffect> getImmuneEffects() {
+        return Set.of(MobEffects.LEVITATION);
+    }
+
     public void tick() {
         this.setCanPickUpLoot(true);
         super.tick();
@@ -589,12 +649,15 @@ public class CobbleColossusUnit extends PathfinderMob implements Unit, AttackerU
     public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
         this.addUnitSaveData(pCompound);
+        pCompound.putBoolean("isSummoned", isSummoned());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         this.readUnitSaveData(pCompound);
+        if (pCompound.contains("isSummoned"))
+            setSummoned(pCompound.getBoolean("isSummoned"));
     }
 
     public void initialiseGoals() {

@@ -165,6 +165,8 @@ public class ZombieUnit extends Zombie implements Unit, AttackerUnit, Convertabl
                 ResourceCost.Unit(0,0, 0, 0,0) :
                 ResourceCosts.ZOMBIE;
     }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.ZOMBIE; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
 
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }

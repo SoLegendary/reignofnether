@@ -13,6 +13,7 @@ import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -88,6 +89,9 @@ public class CobbleColossusBuilding extends ProductionBuilding {
             );
             if (entity instanceof Unit unit) {
                 unit.setOwnerName(placement.ownerName);
+            }
+            if (entity instanceof CobbleColossusUnit colossus) {
+                colossus.setSummoned(true);
             }
         }
     }

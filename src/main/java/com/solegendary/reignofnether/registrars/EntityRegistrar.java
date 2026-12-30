@@ -457,6 +457,14 @@ public class EntityRegistrar {
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hammer_projectile").toString()));
 
+    public static final RegistryObject<EntityType<EnchanterBookProjectile>> ENCHANTER_BOOK_PROJECTILE = ENTITIES.register("enchanter_book_projectile",
+            () -> EntityType.Builder.<EnchanterBookProjectile>of(EnchanterBookProjectile::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "enchanter_book_projectile").toString()));
+
     public static final RegistryObject<EntityType<RockProjectile>> ROCK_PROJECTILE = ENTITIES.register("rock_projectile",
             () -> EntityType.Builder.<RockProjectile>of(RockProjectile::new, MobCategory.MISC)
                     .fireImmune()

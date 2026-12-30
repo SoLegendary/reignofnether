@@ -9,6 +9,7 @@ import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.util.ParticleUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.EntityType;
@@ -20,18 +21,27 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-// thrown by the Golem Smith; flies straight (never calls setTarget, so AbstractMagicProjectile's
-// homing never kicks in, unlike NecromancerProjectile/WindcallerProjectile) and knocks its target back on impact
+// thrown by the Golem Smith (and by the Enchanter, see EnchanterBookProjectile); flies straight (never calls setTarget,
+// so AbstractMagicProjectile's homing never kicks in, unlike NecromancerProjectile/WindcallerProjectile) and knocks its target back on impact
 public class HammerProjectile extends AbstractMagicProjectile {
 
     private static final double KNOCKBACK_STRENGTH = 0.6d;
 
     public HammerProjectile(EntityType<? extends AbstractHurtingProjectile> pEntityType, Level pLevel) {
-        super(pEntityType, pLevel, ParticleTypes.CRIT);
+        this(pEntityType, pLevel, ParticleTypes.CRIT);
     }
 
     public HammerProjectile(Level pLevel, LivingEntity pShooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityRegistrar.HAMMER_PROJECTILE.get(), pShooter, offsetX, offsetY, offsetZ, pLevel, ParticleTypes.CRIT);
+        this(EntityRegistrar.HAMMER_PROJECTILE.get(), pShooter, offsetX, offsetY, offsetZ, pLevel, ParticleTypes.CRIT);
+    }
+
+    protected HammerProjectile(EntityType<? extends AbstractHurtingProjectile> pEntityType, Level pLevel, SimpleParticleType particleType) {
+        super(pEntityType, pLevel, particleType);
+    }
+
+    protected HammerProjectile(EntityType<? extends AbstractHurtingProjectile> pEntityType, LivingEntity pShooter,
+                               double offsetX, double offsetY, double offsetZ, Level pLevel, SimpleParticleType particleType) {
+        super(pEntityType, pShooter, offsetX, offsetY, offsetZ, pLevel, particleType);
     }
 
     @Override
@@ -43,7 +53,7 @@ public class HammerProjectile extends AbstractMagicProjectile {
             //if (knockback.lengthSqr() > 0)
             //    pResult.getEntity().push(knockback.x, 0.1, knockback.z);
 
-            ParticleUtil.addParticleExplosion(ParticleTypes.CRIT, 10, level(), position());
+            ParticleUtil.addParticleExplosion(getParticleType(), 10, level(), position());
             discard();
         }
     }
@@ -73,7 +83,7 @@ public class HammerProjectile extends AbstractMagicProjectile {
         SoundType soundType = level().getBlockState(pResult.getBlockPos()).getSoundType();
         level().playSound(null, pResult.getBlockPos(), soundType.getBreakSound(), SoundSource.BLOCKS,
                 (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-        ParticleUtil.addParticleExplosion(ParticleTypes.CRIT, 10, level(), position());
+        ParticleUtil.addParticleExplosion(getParticleType(), 10, level(), position());
         discard();
     }
 }
