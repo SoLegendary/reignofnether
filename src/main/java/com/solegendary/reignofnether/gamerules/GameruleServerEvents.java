@@ -1,5 +1,7 @@
 package com.solegendary.reignofnether.gamerules;
 
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.startpos.StartPosServerEvents;
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.ParsedCommandNode;
@@ -10,15 +12,44 @@ import com.solegendary.reignofnether.unit.pathfinding.PathfinderWorkerPool;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.CommandEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.List;
 import java.util.Map;
 
 public class GameruleServerEvents {
+
+    private static final int MIGRATION_VERSION = 1; // bump when adding a new one-time migration below
+    private static final int LEGACY_MAX_POPULATION = 150;
+
+    // one-time per world: maps made before the default changed have the old default saved in level.dat
+    @SubscribeEvent
+    public static void migrateGamerules(ServerStartedEvent evt) {
+        ServerLevel level = evt.getServer().getLevel(Level.OVERWORLD);
+        if (level == null)
+            return;
+
+        GameruleSaveData data = GameruleSaveData.getInstance(level);
+        if (data.migrationVersion >= MIGRATION_VERSION)
+            return;
+
+        GameRules gameRules = evt.getServer().getGameRules();
+        if (data.migrationVersion < 1 && gameRules.getInt(GameRuleRegistrar.MAX_POPULATION) == LEGACY_MAX_POPULATION) {
+            gameRules.getRule(GameRuleRegistrar.MAX_POPULATION).set(ResourceCosts.DEFAULT_MAX_POPULATION, evt.getServer());
+            UnitServerEvents.maxPopulation = ResourceCosts.DEFAULT_MAX_POPULATION;
+            ReignOfNether.LOGGER.info("Migrated maxPopulation gamerule from " + LEGACY_MAX_POPULATION + " to " +
+                ResourceCosts.DEFAULT_MAX_POPULATION);
+        }
+        data.migrationVersion = MIGRATION_VERSION;
+        data.save();
+    }
 
     @SubscribeEvent
     public static void onCommandUsed(CommandEvent evt) {
