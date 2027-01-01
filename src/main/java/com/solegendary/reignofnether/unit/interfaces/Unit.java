@@ -186,6 +186,10 @@ public interface Unit {
 
     // note that attackGoal is specific to unit types
     MoveToTargetBlockGoal getMoveGoal();
+
+    // overridden by units that can build/repair (eg. golem smiths, otherwise only WorkerUnit) a restricted
+    // set of buildings; returns null if this unit can't build/repair anything
+    default BuildRepairGoal getBuildRepairGoal() { return null; }
     SelectedTargetGoal<?> getTargetGoal();
     ReturnResourcesGoal getReturnResourcesGoal();
 
@@ -218,6 +222,9 @@ public interface Unit {
     }
 
     public ResourceCost getCost();
+
+    // summoned units are free (see getCost()), so this is what they would have cost if produced normally
+    public default ResourceCost getOriginalCost() { return getCost(); }
 
     LivingEntity getFollowTarget();
     boolean getHoldPosition();
@@ -268,6 +275,8 @@ public interface Unit {
 
     // SOURCE: inherent unit stats and abilities
     default double getUnitRangedArmorPercentage() {
+        if (((LivingEntity) this).hasEffect(MobEffectRegistrar.FREEZE.get()))
+            return 1;
         AttributeInstance attr = ((LivingEntity) this).getAttribute(AttributeRegistrar.RANGED_DAMAGE_RESIST.get());
         return (float) (attr != null ?  attr.getValue() : AttributeRegistrar.RANGED_DAMAGE_RESIST.get().getDefaultValue());
     }
@@ -315,6 +324,8 @@ public interface Unit {
 
         // only existing keys are put() in this loop, which doesn't structurally modify the map
         for (Ability ability : cooldowns.keySet()) {
+            if (ability.isCooldownPaused(unit))
+                continue;
             float cooldown = cooldowns.get(ability);
 
             if (cooldown <= 0 && unit.getAbilityCharges(ability) >= ability.maxCharges)
@@ -1068,6 +1079,11 @@ public interface Unit {
 
     default boolean uninterruptable() {
         return false;
+    }
+
+    // mob effects that can never be applied to this unit (see UnitServerEvents.onMobEffectApplicable)
+    default Set<MobEffect> getImmuneEffects() {
+        return Set.of();
     }
 
     default boolean hasLineOfSight(Vec3 pos) {

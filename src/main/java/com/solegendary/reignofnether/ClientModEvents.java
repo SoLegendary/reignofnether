@@ -129,6 +129,10 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.IRON_GOLEM_UNIT.get(), IronGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.GOLEM_SMITH_UNIT.get(), GolemSmithRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.COBBLE_GOLEM_UNIT.get(), CobbleGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.PLANK_GOLEM_UNIT.get(), PlankGolemRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.COBBLE_COLOSSUS_UNIT.get(), CobbleColossusRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WITCH_UNIT.get(), WitchRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.EVOKER_UNIT.get(), EvokerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ENDERMAN_UNIT.get(), EndermanRenderer::new);
@@ -174,6 +178,10 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_PROJECTILE.get(), WindcallerProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WRAITH_SNOWBALL.get(), ThrownItemRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MOLTEN_BOMB_PROJECTILE.get(), (ctx) -> new ThrownItemRenderer<>(ctx, 3.0F, true));
+        evt.registerEntityRenderer(EntityRegistrar.HAMMER_PROJECTILE.get(), HammerProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ROCK_PROJECTILE.get(), RockProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ENCHANTER_BOOK_PROJECTILE.get(), EnchanterBookProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.HOVERING_ENDER_EYE.get(), (ctx) -> new VisionEnderEyeRenderer(ctx, 1.5F));
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_REGENERATION.get(), TotemOfRegenerationRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_CASTING.get(), TotemOfCastingRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TOTEM_OF_PROTECTION.get(), TotemOfProtectionRenderer::new);
@@ -261,6 +269,13 @@ public class ClientModEvents {
         event.registerLayerDefinition(WitherbornModel.LAYER_LOCATION, WitherbornModel::createBodyLayer);
         event.registerLayerDefinition(SkeletonVanguardModel.LAYER_LOCATION, SkeletonVanguardModel::createBodyLayer);
         event.registerLayerDefinition(MarauderModel.LAYER_LOCATION, MarauderModel::createBodyLayer);
+        event.registerLayerDefinition(GolemSmithModel.LAYER_LOCATION, GolemSmithModel::createBodyLayer);
+        event.registerLayerDefinition(CobbleGolemModel.LAYER_LOCATION, CobbleGolemModel::createBodyLayer);
+        event.registerLayerDefinition(PlankGolemModel.LAYER_LOCATION, PlankGolemModel::createBodyLayer);
+        event.registerLayerDefinition(CobbleColossusModel.LAYER_LOCATION, CobbleColossusModel::createBodyLayer);
+        event.registerLayerDefinition(HammerProjectileModel.LAYER_LOCATION, HammerProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(RockProjectileModel.LAYER_LOCATION, RockProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(EnchanterBookProjectileModel.LAYER_LOCATION, EnchanterBookProjectileModel::createBodyLayer);
         event.registerLayerDefinition(ArmouredHoglinUnitModel.LAYER_LOCATION, ArmouredHoglinUnitModel::createBodyLayer);
         event.registerLayerDefinition(MagicProjectileModel.LAYER_LOCATION, MagicProjectileModel::createBodyLayer);
         event.registerLayerDefinition(EnchanterModel.LAYER_LOCATION, EnchanterModel::createBodyLayer);
@@ -282,6 +297,14 @@ public class ClientModEvents {
         evt.registerSpriteSet(
                 ParticleRegistrar.BIG_ENCHANT.get(),
                 BigEnchantParticle.Provider::new
+        );
+        evt.registerSpriteSet(
+                ParticleRegistrar.BIG_ENCHANT_FAST.get(),
+                BigEnchantParticle.FastProvider::new
+        );
+        evt.registerSpecial(
+                ParticleRegistrar.NONE.get(),
+                (type, level, x, y, z, xSpeed, ySpeed, zSpeed) -> null
         );
         evt.registerSpriteSet(
                 ParticleRegistrar.BIG_SOUL_FLAME.get(),
@@ -306,6 +329,10 @@ public class ClientModEvents {
         evt.registerSpriteSet(
                 ParticleRegistrar.GREEN_WITCH.get(),
                 GreenWitchParticle.Provider::new
+        );
+        evt.registerSpriteSet(
+                ParticleRegistrar.BLACK_WITCH.get(),
+                BlackWitchParticle.Provider::new
         );
         evt.registerSpriteSet(
                 ParticleRegistrar.BIG_VIBRATION.get(),

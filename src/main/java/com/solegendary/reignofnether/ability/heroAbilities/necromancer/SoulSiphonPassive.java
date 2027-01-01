@@ -169,7 +169,7 @@ public class SoulSiphonPassive extends HeroAbility {
     public void checkAndGainSouls(LivingEntity entityKilled, int splitAmount, NecromancerUnit necro) {
         if (soulsMax > 0) {
             if (entityKilled instanceof Unit unit && !unit.getOwnerName().equals(necro.getOwnerName()))
-                necro.souls += (unit.getCost().population / splitAmount);
+                necro.souls += (unit.getOriginalCost().population / splitAmount);
         }
         if (necro.souls > soulsMax)
             necro.souls = soulsMax;

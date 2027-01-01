@@ -292,6 +292,74 @@ public class SoundRegistrar {
             SOUND_EVENTS.register("enchanters_tome", () ->
                     SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "enchanters_tome")));
 
+    public static final RegistryObject<SoundEvent> GOLEMSMITH_IDLE =
+            SOUND_EVENTS.register("golemsmith_idle", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golemsmith_idle")));
+
+    public static final RegistryObject<SoundEvent> GOLEMSMITH_HURT =
+            SOUND_EVENTS.register("golemsmith_hurt", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golemsmith_hurt")));
+
+    public static final RegistryObject<SoundEvent> GOLEMSMITH_DEATH =
+            SOUND_EVENTS.register("golemsmith_death", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "golemsmith_death")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_COLOSSUS_IDLE =
+            SOUND_EVENTS.register("cobble_colossus_idle", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_idle")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_COLOSSUS_HURT =
+            SOUND_EVENTS.register("cobble_colossus_hurt", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_hurt")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_COLOSSUS_DEATH =
+            SOUND_EVENTS.register("cobble_colossus_death", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_death")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_COLOSSUS_ATTACK =
+            SOUND_EVENTS.register("cobble_colossus_attack", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_attack")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_COLOSSUS_BREATHE =
+            SOUND_EVENTS.register("cobble_colossus_breathe", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_breathe")));
+
+    public static final RegistryObject<SoundEvent> CONSTRUCT_SIDEKICK_HAMMER =
+            SOUND_EVENTS.register("construct_sidekick_hammer", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "construct_sidekick_hammer")));
+
+    public static final RegistryObject<SoundEvent> HANDY_HERO =
+            SOUND_EVENTS.register("handy_hero", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "handy_hero")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_GOLEM_IDLE =
+            SOUND_EVENTS.register("cobble_golem_idle", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_idle")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_GOLEM_HURT =
+            SOUND_EVENTS.register("cobble_golem_hurt", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_hurt")));
+
+    public static final RegistryObject<SoundEvent> COBBLE_GOLEM_DEATH =
+            SOUND_EVENTS.register("cobble_golem_death", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_golem_death")));
+
+    public static final RegistryObject<SoundEvent> PLANK_GOLEM_IDLE =
+            SOUND_EVENTS.register("plank_golem_idle", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_idle")));
+
+    public static final RegistryObject<SoundEvent> PLANK_GOLEM_HURT =
+            SOUND_EVENTS.register("plank_golem_hurt", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_hurt")));
+
+    public static final RegistryObject<SoundEvent> PLANK_GOLEM_DEATH =
+            SOUND_EVENTS.register("plank_golem_death", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_death")));
+
+    public static final RegistryObject<SoundEvent> PLANK_GOLEM_ATTACK =
+            SOUND_EVENTS.register("plank_golem_attack", () ->
+                    SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plank_golem_attack")));
+
     public static void init(FMLJavaModLoadingContext context) {
         SOUND_EVENTS.register(context.getModEventBus());
     }

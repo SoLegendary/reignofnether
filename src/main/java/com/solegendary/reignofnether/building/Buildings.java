@@ -49,6 +49,7 @@ public class Buildings {
     public static final Library LIBRARY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "library"), new Library());
     public static final Castle CASTLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "castle"), new Castle());
     public static final IronGolemBuilding IRON_GOLEM_BUILDING = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem_building"), new IronGolemBuilding());
+    public static final CobbleColossusBuilding COBBLE_COLOSSUS_BUILDING = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cobble_colossus_building"), new CobbleColossusBuilding());
     public static final OakBridge OAK_BRIDGE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "oak_bridge"), new OakBridge());
     public static final Beacon BEACON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "beacon"), new Beacon());
     public static final CapturableBeacon CAPTURABLE_BEACON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "capturable_beacon"), new CapturableBeacon());

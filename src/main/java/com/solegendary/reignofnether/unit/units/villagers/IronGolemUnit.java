@@ -179,7 +179,7 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
         updateAbilityButtons();
     }
 
-    final static public float rangedDamageResist = 0.4f;
+    final static public float rangedDamageResist = 0.5f;
 
     @Override
     public boolean removeWhenFarAway(double d) { return false; }
@@ -205,11 +205,15 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
                 .add(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get(), 1.0);
     }
 
+    // the entity most recently given by a forced attack command; only this entity is exempt from the friendly target check
+    @Nullable
+    private LivingEntity forcedTarget = null;
+
     // due to vanilla AI, iron golems like to attack friendly illagers, so reject them as targets unless it was intentional
     private boolean isUnintendedFriendlyTarget(@Nullable LivingEntity target) {
         return target instanceof Unit unit &&
                 targetGoal != null &&
-                !targetGoal.forced &&
+                !(targetGoal.forced && target == forcedTarget) &&
                 !level().isClientSide() &&
                 AlliancesServerEvents.isAlliedOrOwned(unit.getOwnerName(), getOwnerName());
     }
@@ -217,8 +221,10 @@ public class IronGolemUnit extends IronGolem implements Unit, AttackerUnit {
     // AttackerUnit sets forced only after the target is applied, so set it first to let the checks above see the command
     @Override
     public void setUnitAttackTargetForced(@Nullable LivingEntity target) {
-        if (target != null)
+        if (target != null) {
+            forcedTarget = target;
             getTargetGoal().forced = true;
+        }
         AttackerUnit.super.setUnitAttackTargetForced(target);
     }
 

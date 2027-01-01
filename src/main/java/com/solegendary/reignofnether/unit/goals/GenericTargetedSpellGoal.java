@@ -248,10 +248,14 @@ public class GenericTargetedSpellGoal extends MoveToTargetBlockGoal {
         }
     }
     public void stopCasting() {
+        // only an interrupted cast (one that had actually started) needs a stop-animation packet; checking
+        // windupTicks after resetting it below made this always true, spamming STOP packets - and resetting
+        // the walk animation state - on every tick a unit merely walks towards its target without casting yet
+        boolean wasCasting = this.isCasting && this.windupTicks < getWindupTicksMax();
         this.isCasting = false;
         this.windupTicks = 0;
         this.castTarget = null;
-        if (!this.mob.level().isClientSide() && windupTicks < getWindupTicksMax()) {
+        if (!this.mob.level().isClientSide() && wasCasting) {
             if (!hasKeyframeAnimations) {
                 UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.NON_KEYFRAME_STOP, this.mob);
             } else if (animationEnd != null) {

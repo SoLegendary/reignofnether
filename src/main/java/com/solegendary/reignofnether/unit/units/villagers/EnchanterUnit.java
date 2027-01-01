@@ -8,6 +8,8 @@ import com.solegendary.reignofnether.ability.abilities.PromoteIllager;
 import com.solegendary.reignofnether.ability.heroAbilities.enchanter.*;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
+import com.solegendary.reignofnether.entities.EnchanterBookProjectile;
+import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hero.HeroClientboundPacket;
 import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.hud.HudClientboundPacket;
@@ -28,6 +30,7 @@ import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.HeroUnit;
 import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
+import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.modelling.animations.EnchanterAnimations;
 import com.solegendary.reignofnether.util.MiscUtil;
@@ -74,7 +77,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit, KeyframeAnimated, RangeIndicator {
+public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAttackerUnit, HeroUnit, KeyframeAnimated, RangeIndicator {
     public final Abilities ABILITIES = new Abilities(
             List.of(
                     new Pair<>(new EnchantedTether(), Keybindings.abilitySlot1),
@@ -155,8 +158,8 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
     private MoveToTargetBlockGoal moveGoal;
     private SelectedTargetGoal<? extends LivingEntity> targetGoal;
     private ReturnResourcesGoal returnResourcesGoal;
-    private AbstractMeleeAttackUnitGoal attackGoal;
-    private MeleeAttackBuildingGoal attackBuildingGoal;
+    private UnitRangedAttackGoal<? extends LivingEntity> attackGoal;
+    private RangedAttackBuildingGoal<?> attackBuildingGoal;
 
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public LivingEntity getFollowTarget() { return followTarget; }
@@ -256,12 +259,12 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
 
     final static public float attackDamage = 4.0f;
     final static public float attackBonusPerLevel = 0.4f;
-    final static public float attacksPerSecond = 0.5f;
+    final static public float attacksPerSecond = 0.35f;
     final static public float maxHealth = 100.0f;
     final static public float maxHealthBonusPerLevel = 10.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.25f;
-    final static public float attackRange = 2; // only used by ranged units or melee building attackers
+    final static public float attackRange = 12; // only used by ranged units or melee building attackers
     final static public float aggroRange = 10;
     final static public double magicDamageResist = 0.3d;
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
@@ -281,10 +284,11 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
     public float getAgeInTicksOffset() { return ageInTicksOffset; }
     public void setAgeInTicksOffset(float ticks) { ageInTicksOffset = ticks; }
 
-    @Override
-    public int getAttackWindupTicks() {
-        return 12;
-    }
+    private static final int ATTACK_WINDUP_TICKS = 6;
+
+    private int fogRevealDuration = 0;
+    public int getFogRevealDuration() { return fogRevealDuration; }
+    public void setFogRevealDuration(int duration) { fogRevealDuration = duration; }
 
     private static final double KNOCKBACK_RESISTANCE = 0.5d;
     private static final float AUTOCAST_ENCHANT_RANGE = 15;
@@ -325,7 +329,7 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
         stopActiveAnimation = false;
         switch (animAction) {
             case ATTACK_UNIT, ATTACK_BUILDING -> {
-                activeAnimDef = EnchanterAnimations.ATTACK;
+                activeAnimDef = EnchanterAnimations.RANGED_ATTACK;
                 activeAnimState = attackAnimState;
                 startAnimation(activeAnimDef);
             }
@@ -703,11 +707,10 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
     public void initialiseGoals() {
         this.usePortalGoal = new UsePortalGoal(this);
         this.moveGoal = new MoveToTargetBlockGoal(this, false, 0);
-        this.targetGoal = new SelectedTargetGoal<>(this, true, true);
+        this.targetGoal = new SelectedTargetGoal<>(this, true, false);
         this.garrisonGoal = new GarrisonGoal(this);
         this.itemGoal = new UnitItemGoal(this);
-        this.attackGoal = new MeleeWindupAttackUnitGoal(this, false);
-        this.attackBuildingGoal = new MeleeWindupAttackBuildingGoal(this);
+        this.attackGoal = new UnitRangedAttackGoal<>(this, ATTACK_WINDUP_TICKS);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.castEnchantProtectiveGoal = new GenericTargetedSpellGoal(
                 this,
@@ -752,7 +755,6 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, attackGoal);
-        this.goalSelector.addGoal(2, attackBuildingGoal);
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.goalSelector.addGoal(2, garrisonGoal);
         this.goalSelector.addGoal(2, itemGoal);
@@ -771,6 +773,27 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
         this.castEnchantMilitaryGoal.stop();
         this.castEnchantProtectiveGoal.stop();
         this.castAuraGoal.stop();
+    }
+
+    @Override
+    public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
+        throwBook(pTarget.getX() - this.getX(),
+                pTarget.getY(0.3333333333333333) - this.getEyeY(),
+                pTarget.getZ() - this.getZ(),
+                pTarget);
+
+        if (!level().isClientSide() && pTarget instanceof Unit unit)
+            FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
+    }
+
+    // homes in on the target
+    private void throwBook(double dx, double dy, double dz, LivingEntity target) {
+        if (level().isClientSide())
+            return;
+        EnchanterBookProjectile book = new EnchanterBookProjectile(this.level(), this, dx, dy, dz);
+        book.setPos(this.getEyePosition());
+        book.setTarget(target);
+        this.level().addFreshEntity(book);
     }
 
     private void playEnchantSound() {
@@ -809,21 +832,49 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
             addExperience(ENCHANT_EXP);
     }
 
-    public void enchantMilitary(LivingEntity entity) {
-        Enchantment enchantment = MartialEnchantment.getEnchantmentForUnit(entity);
-        if (enchantment != null) {
-            entity.getMainHandItem().enchant(enchantment, 1);
-            if (entity instanceof MilitiaUnit militiaUnit) {
-                if (militiaUnit.isUsingBow())
-                    militiaUnit.bowEnchanted = true;
-                else
-                    militiaUnit.swordEnchanted = true;
-            }
-            if (entity instanceof WindcallerUnit windcallerUnit) {
-                windcallerUnit.updateFlyingStates(false);
-            }
-            if (entity instanceof PillagerUnit pillagerUnit) {
-                pillagerUnit.unloadCrossbow();
+    private List<LivingEntity> getEnchantTargets(Class<? extends AbstractEnchantment> abilityClass, LivingEntity primary) {
+        for (Ability ability : abilities.get()) {
+            if (abilityClass.isInstance(ability))
+                return ((AbstractEnchantment) ability).getTargets(this, primary);
+        }
+        return List.of(primary);
+    }
+
+    private void spawnEnchantParticles(LivingEntity target) {
+        if (!level().isClientSide()) return;
+        Vec3 targetPos = target.position().add(0, target.getBbHeight() / 2, 0);
+        Vec3 offset = position().add(0, getBbHeight() / 2, 0).subtract(targetPos);
+        for (int i = 0; i < 6; i++) {
+            level().addParticle(
+                    ParticleRegistrar.BIG_ENCHANT_FAST.get(),
+                    targetPos.x + (random.nextDouble() - 0.5) * 0.4,
+                    targetPos.y + (random.nextDouble() - 0.5) * 0.4,
+                    targetPos.z + (random.nextDouble() - 0.5) * 0.4,
+                    offset.x,
+                    offset.y,
+                    offset.z
+            );
+        }
+    }
+
+    public void enchantMilitary(LivingEntity primary) {
+        for (LivingEntity entity : getEnchantTargets(MartialEnchantment.class, primary)) {
+            spawnEnchantParticles(entity);
+            Enchantment enchantment = MartialEnchantment.getEnchantmentForUnit(entity);
+            if (enchantment != null) {
+                entity.getMainHandItem().enchant(enchantment, 1);
+                if (entity instanceof MilitiaUnit militiaUnit) {
+                    if (militiaUnit.isUsingBow())
+                        militiaUnit.bowEnchanted = true;
+                    else
+                        militiaUnit.swordEnchanted = true;
+                }
+                if (entity instanceof WindcallerUnit windcallerUnit) {
+                    windcallerUnit.updateFlyingStates(false);
+                }
+                if (entity instanceof PillagerUnit pillagerUnit) {
+                    pillagerUnit.unloadCrossbow();
+                }
             }
         }
         if (!level().isClientSide)
@@ -833,10 +884,14 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, HeroUnit,
         //    addExperience(ENCHANT_EXP);
     }
 
-    public void enchantArmour(LivingEntity entity) {
-        if (level().isClientSide) return;
-
-        entity.getItemBySlot(EquipmentSlot.CHEST).enchant(EnchantmentRegistrar.FORTYIFYING.get(), 1);
+    public void enchantArmour(LivingEntity primary) {
+        List<LivingEntity> targets = getEnchantTargets(ProtectiveEnchantment.class, primary);
+        if (level().isClientSide) {
+            targets.forEach(this::spawnEnchantParticles);
+            return;
+        }
+        for (LivingEntity entity : targets)
+            entity.getItemBySlot(EquipmentSlot.CHEST).enchant(EnchantmentRegistrar.FORTYIFYING.get(), 1);
         playEnchantSound();
 
         //if (getHeroLevel() < HeroUnit.MAX_NEUTRAL_EXP_LEVEL)

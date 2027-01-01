@@ -11,6 +11,7 @@ import com.solegendary.reignofnether.unit.goals.RangedAttackGroundGoal;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.RavagerUnit;
 import com.solegendary.reignofnether.util.LanguageUtil;
@@ -46,9 +47,11 @@ public class AttackGround extends Ability {
                 () -> {
                     boolean actionSelected = CursorClientEvents.getLeftClickAction() == UnitAction.ATTACK_GROUND;
                     boolean isGroundAttacking =
-                            unit instanceof RangedAttackerUnit rau &&
+                            (unit instanceof RangedAttackerUnit rau &&
                             rau.getRangedAttackGroundGoal() != null &&
-                            rau.getRangedAttackGroundGoal().getGroundTarget() != null;
+                            rau.getRangedAttackGroundGoal().getGroundTarget() != null) ||
+                            (unit instanceof CobbleColossusUnit colossus &&
+                            colossus.getAttackGoal().getGroundTarget() != null);
                     return actionSelected || isGroundAttacking;
                 },
                 () -> {
@@ -82,6 +85,8 @@ public class AttackGround extends Ability {
             RangedAttackGroundGoal<?> attackGroundGoal = rangedUnit.getRangedAttackGroundGoal();
             if (attackGroundGoal != null)
                 attackGroundGoal.setGroundTarget(targetBp);
+        } else if (unitUsing instanceof CobbleColossusUnit colossus) {
+            colossus.getAttackGoal().setGroundTarget(targetBp);
         }
     }
 }

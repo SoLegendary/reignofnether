@@ -36,7 +36,7 @@ public class WitherCloud extends Ability {
         );
         this.autocastEnableAction = UnitAction.WITHER_CLOUD_AUTOCAST_ENABLE;
         this.autocastDisableAction = UnitAction.WITHER_CLOUD_AUTOCAST_DISABLE;
-        this.setDefaultAutocast(true);
+        this.setDefaultAutocast(false);
     }
 
     @Override

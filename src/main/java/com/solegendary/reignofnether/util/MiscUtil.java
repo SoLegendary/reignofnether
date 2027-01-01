@@ -372,13 +372,16 @@ public class MiscUtil {
                 preferred,
                 entity -> attackTargetPenalty(entity, isMelee),
                 entity -> entity.getId() != unitMob.getId() &&
+                        !(entity instanceof PhantomSummon) && // can only be targeted directly
+                        !(entity instanceof Vex) && // can only be targeted directly
                         !(entity instanceof Player player && (player.isCreative() || player.isSpectator())) &&
                         !(isMelee && entity instanceof Unit unit && unit.isFlyingUnit()) &&
                         !(isNeutral && entity instanceof Unit scout && scout.isScout()) &&
                         entity.level().getWorldBorder().isWithinBounds(entity.blockPosition()) &&
                         hasLineOfSightForAttacks(unitMob, entity) &&
                         !(unitMob instanceof AttackerUnit attacker && attacker.isBelowMinAttackRange(entity)) &&
-                        !(entity instanceof Unit unit1 && unit1.isGarrisoned()));
+                        !(entity instanceof Unit unit1 && unit1.isGarrisoned()) &&
+                        !(unitMob instanceof AttackerUnit attacker1 && !attacker1.canTargetUnit(entity)));
     }
 
     // Owner/faction/type rules are evaluated once per group, before enumerating any of its entities.
@@ -395,7 +398,7 @@ public class MiscUtil {
     }
 
     private static double attackTargetPenalty(LivingEntity entity, boolean isMelee) {
-        return entity instanceof PhantomSummon || (entity instanceof Unit unit && unit.isScout()) ||
+        return (entity instanceof Unit unit && unit.isScout()) ||
                 (isMelee && entity instanceof Unit unit1 && unit1.isFlyingUnit()) || entity instanceof BeeUnit ||
                 entity.hasEffect(MobEffectRegistrar.PARTIALLY_POSSESSED.get()) ? 100 : 0;
     }

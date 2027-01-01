@@ -42,6 +42,9 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.SCOUT_DOG.define(BUILDER);
         UnitCosts.SCOUT_CAT.define(BUILDER);
         UnitCosts.MILITIA.define(BUILDER);
+        UnitCosts.PLANK_GOLEM.define(BUILDER);
+        UnitCosts.COBBLE_GOLEM.define(BUILDER);
+        UnitCosts.COBBLE_COLOSSUS.define(BUILDER);
         UnitCosts.IRON_GOLEM.define(BUILDER);
         UnitCosts.PILLAGER.define(BUILDER);
         UnitCosts.WINDCALLER.define(BUILDER);
@@ -51,6 +54,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.RAVAGER.define(BUILDER);
         UnitCosts.ROYAL_GUARD.define(BUILDER);
         UnitCosts.ENCHANTER.define(BUILDER);
+        UnitCosts.GOLEM_SMITH.define(BUILDER);
         //Piglins
         BUILDER.comment("Piglins");
         UnitCosts.GRUNT.define(BUILDER);
@@ -116,6 +120,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WATCHTOWER.define(BUILDER);
         BuildingCosts.CASTLE.define(BUILDER);
         BuildingCosts.IRON_GOLEM_BUILDING.define(BUILDER);
+        BuildingCosts.COBBLE_COLOSSUS_BUILDING.define(BUILDER);
         BuildingCosts.SHRINE_OF_PROSPERITY.define(BUILDER);
         BuildingCosts.VILLAGER_MARKET.define(BUILDER);
         //Piglins
@@ -166,7 +171,7 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_HOGLIN_CAVALRY.define(BUILDER);
         ResearchCosts.RESEARCH_HEAVY_TRIDENTS.define(BUILDER);
         ResearchCosts.RESEARCH_GREEDY_TRIDENTS.define(BUILDER);
-        ResearchCosts.RESEARCH_CLEAVING_FLAILS.define(BUILDER);
+        ResearchCosts.RESEARCH_HEAVY_FLAILS.define(BUILDER);
         ResearchCosts.RESEARCH_BLAZE_FIRE_WALL.define(BUILDER);
         ResearchCosts.RESEARCH_FIRE_RESISTANCE.define(BUILDER);
         ResearchCosts.RESEARCH_WITHER_CLOUDS.define(BUILDER);
@@ -177,6 +182,7 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_TRANSPORT_PORTAL.define(BUILDER);
         ResearchCosts.RESEARCH_CUBE_MAGMA.define(BUILDER);
         ResearchCosts.RESEARCH_SOUL_FIREBALLS.define(BUILDER);
+        ResearchCosts.RESEARCH_SEARING_SKIES.define(BUILDER);
         ResearchCosts.RESEARCH_BEACON_LEVEL1.define(BUILDER);
         ResearchCosts.RESEARCH_BEACON_LEVEL2.define(BUILDER);
         ResearchCosts.RESEARCH_BEACON_LEVEL3.define(BUILDER);
@@ -227,6 +233,9 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
+        public static final ResourceCostConfigEntry PLANK_GOLEM = ResourceCostConfigEntry.Unit(0,100,0,25,1, ResourceCosts.PLANK_GOLEM, "Plank Golem Config");
+        public static final ResourceCostConfigEntry COBBLE_GOLEM = ResourceCostConfigEntry.Unit(0,0,100,25,1, ResourceCosts.COBBLE_GOLEM, "Cobble Golem Config");
+        public static final ResourceCostConfigEntry COBBLE_COLOSSUS = ResourceCostConfigEntry.Unit(0,0,1000,90,12, ResourceCosts.COBBLE_COLOSSUS, "Cobble Colossus Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
         public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
@@ -236,6 +245,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RAVAGER = ResourceCostConfigEntry.Unit(400,50,150,60,7, ResourceCosts.RAVAGER, "Ravager Config");
         public static final ResourceCostConfigEntry ROYAL_GUARD = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ROYAL_GUARD, "Royal Guard Config");
         public static final ResourceCostConfigEntry ENCHANTER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ENCHANTER, "Enchanter Config");
+        public static final ResourceCostConfigEntry GOLEM_SMITH = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.GOLEM_SMITH, "Golem Smith Config");
 
         // Piglins
         public static final ResourceCostConfigEntry GRUNT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.GRUNT, "Grunt Config");
@@ -302,6 +312,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WATCHTOWER = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.WATCHTOWER, "Watchtower Config");
         public static final ResourceCostConfigEntry CASTLE = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.CASTLE, "Castle Config");
         public static final ResourceCostConfigEntry IRON_GOLEM_BUILDING = ResourceCostConfigEntry.Building(0,50,250, 0, ResourceCosts.IRON_GOLEM_BUILDING, "Iron Golem Building Config");
+        public static final ResourceCostConfigEntry COBBLE_COLOSSUS_BUILDING = ResourceCostConfigEntry.Building(0,0,0, 0, ResourceCosts.COBBLE_COLOSSUS_BUILDING, "Cobble Colossus Building Config");
         public static final ResourceCostConfigEntry SHRINE_OF_PROSPERITY = ResourceCostConfigEntry.Building(0,125,50, 0, ResourceCosts.SHRINE_OF_PROSPERITY, "Shrine of Prosperity Config");
         public static final ResourceCostConfigEntry VILLAGER_MARKET = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.VILLAGER_MARKET, "Villager Market Config");
 
@@ -340,8 +351,8 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_SLIME_CONVERSION = ResourceCostConfigEntry.Research(300,0,300, 140, ResourceCosts.RESEARCH_SLIME_CONVERSION, "Slime Conversion Research Config");
         public static final ResourceCostConfigEntry RESEARCH_LINGERING_POTIONS = ResourceCostConfigEntry.Research(0,250,250, 140, ResourceCosts.RESEARCH_LINGERING_POTIONS, "Extended Lingering Potion Research Config");
         public static final ResourceCostConfigEntry RESEARCH_HEALING_POTIONS = ResourceCostConfigEntry.Research(0,350,350, 180, ResourceCosts.RESEARCH_HEALING_POTIONS, "Healing Potion Research Config");
-        public static final ResourceCostConfigEntry RESEARCH_WATER_POTIONS = ResourceCostConfigEntry.Research(0,250,250, 140, ResourceCosts.RESEARCH_WATER_POTIONS, "Water Potion Research Config");
-        public static final ResourceCostConfigEntry RESEARCH_EVOKER_VEXES = ResourceCostConfigEntry.Research(500,0,300, 120, ResourceCosts.RESEARCH_EVOKER_VEXES, "Evoker Vex Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_WATER_POTIONS = ResourceCostConfigEntry.Research(0,200,200, 120, ResourceCosts.RESEARCH_WATER_POTIONS, "Water Potion Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_EVOKER_VEXES = ResourceCostConfigEntry.Research(500,0,300, 140, ResourceCosts.RESEARCH_EVOKER_VEXES, "Evoker Vex Research Config");
         public static final ResourceCostConfigEntry RESEARCH_CASTLE_FLAG = ResourceCostConfigEntry.Research(200,150,150, 90, ResourceCosts.RESEARCH_CASTLE_FLAG, "Captain Banner Research Config");
         public static final ResourceCostConfigEntry RESEARCH_GRAND_LIBRARY = ResourceCostConfigEntry.Research(0,200,100, 140, ResourceCosts.RESEARCH_GRAND_LIBRARY, "Grand Library Research Config");
         public static final ResourceCostConfigEntry RESEARCH_SILVERFISH = ResourceCostConfigEntry.Research(0,300,300, 120, ResourceCosts.RESEARCH_SILVERFISH, "Silverfish Research Config");
@@ -351,7 +362,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_HOGLIN_CAVALRY = ResourceCostConfigEntry.Research(400,350,0, 180, ResourceCosts.RESEARCH_HOGLIN_CAVALRY, "Hoglin Cavalry Research Config");
         public static final ResourceCostConfigEntry RESEARCH_HEAVY_TRIDENTS = ResourceCostConfigEntry.Research(0, 300, 300, 150, ResourceCosts.RESEARCH_HEAVY_TRIDENTS, "Heavy Tridents Research Config");
         public static final ResourceCostConfigEntry RESEARCH_GREEDY_TRIDENTS = ResourceCostConfigEntry.Research(0, 350, 350, 160, ResourceCosts.RESEARCH_GREEDY_TRIDENTS, "Greedy Tridents Research Config");
-        public static final ResourceCostConfigEntry RESEARCH_CLEAVING_FLAILS = ResourceCostConfigEntry.Research(0, 350, 350, 160, ResourceCosts.RESEARCH_CLEAVING_FLAILS, "Cleaving Flails Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_HEAVY_FLAILS = ResourceCostConfigEntry.Research(0, 350, 350, 160, ResourceCosts.RESEARCH_HEAVY_FLAILS, "Heavy Flails Research Config");
         public static final ResourceCostConfigEntry RESEARCH_BLAZE_FIRE_WALL = ResourceCostConfigEntry.Research(400, 0, 300, 150, ResourceCosts.RESEARCH_BLAZE_FIRE_WALL, "Blaze Fire Wall Research Config");
         public static final ResourceCostConfigEntry RESEARCH_FIRE_RESISTANCE = ResourceCostConfigEntry.Research(0, 125, 125, 60, ResourceCosts.RESEARCH_FIRE_RESISTANCE, "Fire Resistance Research Config");
         public static final ResourceCostConfigEntry RESEARCH_WITHER_CLOUDS = ResourceCostConfigEntry.Research(250, 0, 350, 150, ResourceCosts.RESEARCH_WITHER_CLOUDS, "Wither Clouds Research Config");
@@ -362,6 +373,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_TRANSPORT_PORTAL = ResourceCostConfigEntry.Research(0, 175, 0, 30, ResourceCosts.RESEARCH_TRANSPORT_PORTAL, "Transport Portal Research Config");
         public static final ResourceCostConfigEntry RESEARCH_CUBE_MAGMA = ResourceCostConfigEntry.Research(300, 0, 300, 140, ResourceCosts.RESEARCH_CUBE_MAGMA, "Cube Magma Research Config");
         public static final ResourceCostConfigEntry RESEARCH_SOUL_FIREBALLS = ResourceCostConfigEntry.Research(0, 250, 250, 120, ResourceCosts.RESEARCH_SOUL_FIREBALLS, "Soul Fireballs Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_SEARING_SKIES = ResourceCostConfigEntry.Research(0, 150, 150, 150, ResourceCosts.RESEARCH_SEARING_SKIES, "Searing Skies Research Config");
         public static final ResourceCostConfigEntry RESEARCH_UPGRADE_MARKET = ResourceCostConfigEntry.Research(0, 75, 75, 180, ResourceCosts.RESEARCH_UPGRADE_MARKET, "Market Upgrade Research Config");
 
         public static final ResourceCostConfigEntry RESEARCH_BEACON_LEVEL1 = ResourceCostConfigEntry.Research(0, 0, 200, 120, ResourceCosts.RESEARCH_BEACON_LEVEL1, "Beacon Level 1 Research Config");

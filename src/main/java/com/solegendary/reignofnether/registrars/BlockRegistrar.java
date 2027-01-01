@@ -112,6 +112,11 @@ public class BlockRegistrar {
                             .hasPostProcess(BlockRegistrar::always).emissiveRendering(BlockRegistrar::always)),
             CreativeModeTabs.BUILDING_BLOCKS);
 
+    // placed by the Golem Smith while it channels Summon Plank Golem; looks identical to oak planks
+    public static final RegistryObject<Block> PLANK_GOLEM_BLOCK = registerBlock("plank_golem_block", () ->
+                    new Block(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS)),
+            CreativeModeTabs.BUILDING_BLOCKS);
+
     public static final RegistryObject<Block> TEMPORARY_WALKABLE_MAGMA_BLOCK = registerBlock("temporary_walkable_magma_block", () ->
                     new TemporaryWalkableMagmaBlock(BlockBehaviour
                             .Properties.copy(Blocks.STONE).mapColor(MapColor.NETHER)

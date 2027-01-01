@@ -6,9 +6,12 @@ import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hud.HudClientboundPacket;
 import com.solegendary.reignofnether.registrars.MobEffectRegistrar;
+import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
+import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
 import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.packets.UnitAnimationClientboundPacket;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
@@ -26,6 +29,9 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
     private BlockPos blockTarget = null;
     private UnitBowAttackGoal<?> bowAttackGoal = null;
     private UnitCrossbowAttackGoal<?> cbowAttackGoal = null;
+    private UnitRangedAttackGoal<?> rangedAttackGoal = null;
+    private int rangedWindupTicksMax = 0;
+    private int rangedWindupTicksLeft = 0;
     private BuildingPlacement buildingTarget = null;
     public boolean forced = false;
 
@@ -51,6 +57,16 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
     public RangedAttackBuildingGoal(T mob, UnitCrossbowAttackGoal<?> cbowAttackGoal) {
         this.mob = mob;
         this.cbowAttackGoal = cbowAttackGoal;
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    // for units (eg. the Golem Smith) that use the windup-based UnitRangedAttackGoal rather than a bow/crossbow;
+    // windupTicksMax should match the same value passed into that UnitRangedAttackGoal
+    public RangedAttackBuildingGoal(T mob, UnitRangedAttackGoal<?> rangedAttackGoal, int windupTicksMax) {
+        this.mob = mob;
+        this.rangedAttackGoal = rangedAttackGoal;
+        this.rangedWindupTicksMax = windupTicksMax;
+        this.rangedWindupTicksLeft = windupTicksMax;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -149,19 +165,25 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
             float ty = blockTarget.getY() + 1.0f;
             float tz = blockTarget.getZ() + 0.5f;
 
+            BlockPos closestEdgeBp = buildingTarget.getClosestGroundPos(this.mob.getOnPos(), 0);
+            float bx = closestEdgeBp.getX() + 0.5f;
+            float by = closestEdgeBp.getY() + 1.0f;
+            float bz = closestEdgeBp.getZ() + 0.5f;
+
             this.mob.getLookControl().setLookAt(tx, ty, tz);
 
             if (this.mob.level().isClientSide())
                 return;
 
-            float attackRange = ((AttackerUnit) this.mob).getAttackRange();
+            // measure from 1 block into the building edge
+            float attackRange = ((AttackerUnit) this.mob).getAttackRange() - 1;
 
-            double distToTarget = Math.sqrt(this.mob.distanceToSqr(tx, ty, tz));
+            double distToTarget = Math.sqrt(this.mob.distanceToSqr(bx, by, bz));
 
             if ((distToTarget > attackRange - 1) &&
                 !((Unit) this.mob).getHoldPosition()) {
                 if (!mob.isPassenger())
-                    this.moveTo(this.blockTarget);
+                    this.moveTo(closestEdgeBp);
             } else {
                 if (!mob.isPassenger())
                     this.stopMoving();
@@ -177,7 +199,28 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
                         bowAttackGoal.setToMaxAttackCooldown();
                         setNextBlockTarget();
                     }
+                } else if (rangedAttackGoal != null) {
+                    if (rangedAttackGoal.getAttackCooldown() <= 0) {
+                        if (rangedWindupTicksLeft == rangedWindupTicksMax && mob instanceof KeyframeAnimated)
+                            UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.ATTACK_BUILDING, mob);
+
+                        rangedWindupTicksLeft -= 1;
+                        if (rangedWindupTicksLeft <= 0) {
+                            rangedWindupTicksLeft = rangedWindupTicksMax;
+                            rangedAttackGoal.setToMaxAttackCooldown();
+                            if (mob instanceof RangedAttackerUnit rangedAttackerUnit) {
+                                rangedAttackerUnit.performUnitRangedAttack(tx, ty, tz, 20);
+                                if (buildingTarget != null)
+                                    FogOfWarClientboundPacket.revealRangedUnit(buildingTarget.ownerName, mob.getId());
+                            }
+                            setNextBlockTarget();
+                        }
+                    } else {
+                        rangedWindupTicksLeft = rangedWindupTicksMax;
+                    }
                 }
+            } else if (rangedAttackGoal != null) {
+                rangedWindupTicksLeft = rangedWindupTicksMax;
             }
             // handle crossbow attacks (ie. pillagers attacking buildings) in UnitCrossbowAttackGoal
             // because we can't directly use mob.performUnitRangedAttack()
@@ -203,8 +246,13 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
 
     private void moveTo(BlockPos bp) {
         FlyingMoveToTargetGoal fmg = getFlyingMoveGoal();
-        if (fmg != null)
-            fmg.setMoveTarget(bp);
+        if (fmg != null) {
+            // FlyingMoveToTargetGoal ignores air targets, and the closest ground pos next to a building often is
+            BlockPos solidBp = bp;
+            for (int i = 0; i < 30 && this.mob.level().getBlockState(solidBp).isAir(); i++)
+                solidBp = solidBp.below();
+            fmg.setMoveTarget(solidBp);
+        }
         else
             this.mob.getNavigation().moveTo(bp.getX(), bp.getY(), bp.getZ(), 1.0f);
     }

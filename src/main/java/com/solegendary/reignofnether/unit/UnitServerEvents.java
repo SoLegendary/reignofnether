@@ -147,6 +147,13 @@ public class UnitServerEvents {
         return allUnits;
     }
 
+    public static void healAllNeutralUnits() {
+        for (LivingEntity le : allUnits) {
+            if (le instanceof Unit unit && unit.getOwnerName().isEmpty() && le.isAlive())
+                le.setHealth(le.getMaxHealth());
+        }
+    }
+
     public static final ArrayList<TargetResourcesSave> savedTargetResources = new ArrayList<>();
 
     private static boolean isServerStopping = false;
@@ -365,6 +372,22 @@ public class UnitServerEvents {
                 for (int actionableUnitId : unitIds)
                     unitActionSlowQueue.removeIf(uai -> uai.getUnitIds().length > 0 && uai.getUnitIds()[0] == actionableUnitId);
             }
+            // units locked into an attack ignore commands, so hold the latest one (replacing any older) to run once it ends
+            if (action != UnitAction.STOP) {
+                for (LivingEntity entity : getAllUnits()) {
+                    if (entity instanceof CobbleColossusUnit colossus && colossus.isAttackLocked() &&
+                        Arrays.stream(unitIds).anyMatch(id -> id == colossus.getId())) {
+                        colossus.setPendingAction(new UnitActionItem(ownerName,
+                                action,
+                                unitId,
+                                new int[] {colossus.getId()},
+                                preselectedBlockPos,
+                                selectedBuildingPos,
+                                groupMove
+                        ));
+                    }
+                }
+            }
             synchronized (unitActionFastQueue) {
                 UnitActionItem uai = new UnitActionItem(ownerName,
                         action,
@@ -579,7 +602,7 @@ public class UnitServerEvents {
         // enemies dying while rotting prolong the world of rot by their population
         if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Unit unit &&
                 evt.getEntity().hasEffect(MobEffectRegistrar.WORLD_OF_ROT.get())) {
-            int extendTicks = (unit.getCost().population * WorldOfRot.EXTEND_TICKS_PER_POP) + WorldOfRot.EXTEND_TICKS_BASE;
+            int extendTicks = (unit.getOriginalCost().population * WorldOfRot.EXTEND_TICKS_PER_POP) + WorldOfRot.EXTEND_TICKS_BASE;
             WorldEffectServerEvents.extendWorldOfRot(extendTicks);
         }
 
@@ -631,7 +654,7 @@ public class UnitServerEvents {
                     false
                 );
                 if (entity instanceof SlimeUnit sUnit && evt.getEntity() instanceof Unit originalEntity) {
-                    sUnit.setSize(Mth.clamp(originalEntity.getCost().population - 1, 1, 5), true);
+                    sUnit.setSize(Mth.clamp(originalEntity.getOriginalCost().population - 1, 1, 5), true);
                 }
                 if (entity instanceof Unit convertedUnit) {
                     convertedUnit.setOwnerName(unit.getOwnerName());
@@ -670,7 +693,7 @@ public class UnitServerEvents {
                 bountyPercent = lootingLevel * UNIT_BOUNTY_PERCENT_PER_LOOTING_LEVEL;
             }
             if (bountyPercent > 0) {
-                ResourceCost cost = unitKilled.getCost();
+                ResourceCost cost = unitKilled.getOriginalCost();
                 Resources resources;
                 int food = (int) (cost.food * bountyPercent);
                 int wood = (int) (cost.wood * bountyPercent);
@@ -740,7 +763,7 @@ public class UnitServerEvents {
         if (evt.getEntity() instanceof Unit unit) {
             for (Mob mob : MiscUtil.getEntitiesWithinRange(evt.getEntity().position(), UnitItems.SOUL_COLLECTOR_RADIUS, Mob.class, evt.getEntity().level())) {
                 if (mob instanceof HeroUnit heroUnit && mob instanceof UnitInventory inv && inv.isHolding(UnitItems.SOUL_COLLECTOR)) {
-                    float manaRestored = (unit.getCost().population * 2) + 3;
+                    float manaRestored = (unit.getOriginalCost().population * 2) + 3;
                     heroUnit.setMana(heroUnit.getMana() + manaRestored);
                     ParticleUtil.addParticleExplosion(ParticleRegistrar.MANA.get(), (int) (manaRestored / 3), mob.level(), mob.getEyePosition());
                 }
@@ -824,7 +847,7 @@ public class UnitServerEvents {
                     if (entity instanceof VillagerUnit vUnit && vUnit.isVeteran())
                         UnitSyncClientboundPacket.makeVillagerVeteran(vUnit);
                 }
-                if (entity instanceof WorkerUnit) {
+                if (entity instanceof WorkerUnit || (entity instanceof Unit u && u.getBuildRepairGoal() != null)) {
                     UnitSyncWorkerClientBoundPacket.sendSyncWorkerPacket(entity);
                 }
                 if (entity instanceof UnitInventory inv) {
@@ -970,6 +993,12 @@ public class UnitServerEvents {
             else if (arrow.getTags().contains(RangedAttackerUnit.MULTISHOT_ARROW_TAG) ||
                      arrow.getTags().contains(RangedAttackerUnit.DEALT_DAMAGE_ARROW_TAG))
                 evt.setAmount(evt.getAmount() / 2);
+        }
+
+        if (evt.getSource().getDirectEntity() instanceof BlazeUnitFireball &&
+                evt.getSource().getEntity() instanceof BlazeUnit blazeUnit && blazeUnit.hasSearingSkies() &&
+                evt.getEntity() instanceof Unit target && target.isFlyingUnit()) {
+            evt.setAmount(evt.getAmount() + BlazeUnit.SEARING_SKIES_FLYING_BONUS_DAMAGE);
         }
 
         if (evt.getEntity() instanceof WorkerUnit && evt.getSource().getEntity() instanceof AttackerUnit aUnit && aUnit.getWorkerDamageBonus() > 0) {
@@ -1137,6 +1166,8 @@ public class UnitServerEvents {
                 }
             }
         }
+
+        WitheringMark.doFrenzySplash(evt.getEntity(), Math.min(evt.getAmount(), evt.getEntity().getHealth()));
 
         if (evt.getEntity() instanceof UnitInventory inv && evt.getEntity() instanceof Unit unit && inv.isHolding(UnitItems.BEENEST_ARMOUR)) {
             // Overkill damage shouldn't count: cap at the wearer's current health
@@ -1320,8 +1351,12 @@ public class UnitServerEvents {
         }
         // uninterruptable units ignore stun, freeze, etc.
         if (evt.getEntity() instanceof Unit unit &&
-            MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) &&
-            unit.uninterruptable()) {
+                MobEffectRegistrar.isInterrupt(evt.getEffectInstance().getEffect()) &&
+                unit.uninterruptable()) {
+            evt.setResult(Event.Result.DENY);
+        }
+        if (evt.getEntity() instanceof Unit unit &&
+            unit.getImmuneEffects().contains(evt.getEffectInstance().getEffect())) {
             evt.setResult(Event.Result.DENY);
         }
     }

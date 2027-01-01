@@ -90,7 +90,7 @@ public class PlayerServerboundPacket {
                 CompletableFuture.delayedExecutor(2000, TimeUnit.MILLISECONDS).execute(() -> {
                     WaveDifficulty diff = SurvivalClientEvents.difficulty;
                     String diffMsg = I18n.get("hud.gamemode.reignofnether.survival5",
-                            diff, SurvivalClientEvents.getMinutesPerDay()).toLowerCase();
+                            diff.getI18nName(), SurvivalClientEvents.getMinutesPerDay()).toLowerCase();
                     diffMsg = diffMsg.substring(0,1).toUpperCase() + diffMsg.substring(1);
                     MC.player.sendSystemMessage(Component.literal(""));
                     MC.player.sendSystemMessage(Component.translatable("hud.gamemode.reignofnether.survival1")

@@ -1,8 +1,11 @@
 package com.solegendary.reignofnether.unit.goals;
 
+import com.solegendary.reignofnether.unit.UnitAnimationAction;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
+import com.solegendary.reignofnether.unit.interfaces.KeyframeAnimated;
 import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.packets.UnitAnimationClientboundPacket;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +21,9 @@ public class RangedAttackGroundGoal<T extends Mob> extends Goal {
     private BlockPos groundTarget = null;
     private UnitBowAttackGoal<?> bowAttackGoal = null;
     private UnitCrossbowAttackGoal<?> cbowAttackGoal = null;
+    private UnitRangedAttackGoal<?> rangedAttackGoal = null;
+    private int rangedWindupTicksMax = 0;
+    private int rangedWindupTicksLeft = 0;
     private final boolean attackWhileMoving;
     private boolean reachedTarget = false;
 
@@ -32,6 +38,18 @@ public class RangedAttackGroundGoal<T extends Mob> extends Goal {
         this.mob = mob;
         this.attackWhileMoving = attackWhileMoving;
         this.cbowAttackGoal = cbowAttackGoal;
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    // for units (eg. the Golem Smith) that use the windup-based UnitRangedAttackGoal rather than a bow/crossbow;
+    // windupTicksMax should match the same value passed into that UnitRangedAttackGoal, so ground-attacks take
+    // exactly as long per shot as regular attacks (no skipping the windup to attack faster)
+    public RangedAttackGroundGoal(T mob, boolean attackWhileMoving, UnitRangedAttackGoal<?> rangedAttackGoal, int windupTicksMax) {
+        this.mob = mob;
+        this.attackWhileMoving = attackWhileMoving;
+        this.rangedAttackGoal = rangedAttackGoal;
+        this.rangedWindupTicksMax = windupTicksMax;
+        this.rangedWindupTicksLeft = windupTicksMax;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -110,7 +128,25 @@ public class RangedAttackGroundGoal<T extends Mob> extends Goal {
                             rangedAttackerUnit.performUnitRangedAttack(tx, ty, tz, 20);
                         bowAttackGoal.setToMaxAttackCooldown();
                     }
+                } else if (rangedAttackGoal != null) {
+                    if (rangedAttackGoal.getAttackCooldown() <= 0) {
+                        if (rangedWindupTicksLeft == rangedWindupTicksMax &&
+                                mob instanceof KeyframeAnimated && !mob.level().isClientSide())
+                            UnitAnimationClientboundPacket.sendBasicPacket(UnitAnimationAction.ATTACK_UNIT, mob);
+
+                        rangedWindupTicksLeft -= 1;
+                        if (rangedWindupTicksLeft <= 0) {
+                            rangedWindupTicksLeft = rangedWindupTicksMax;
+                            rangedAttackGoal.setToMaxAttackCooldown();
+                            if (mob instanceof RangedAttackerUnit rangedAttackerUnit)
+                                rangedAttackerUnit.performUnitRangedAttack(tx, ty, tz, 20);
+                        }
+                    } else {
+                        rangedWindupTicksLeft = rangedWindupTicksMax;
+                    }
                 }
+            } else if (rangedAttackGoal != null) {
+                rangedWindupTicksLeft = rangedWindupTicksMax;
             }
             // handle crossbow attacks (ie. pillager artillery attacking grounding) in UnitCrossbowAttackGoal
             // because we can't directly use mob.performUnitRangedAttack()

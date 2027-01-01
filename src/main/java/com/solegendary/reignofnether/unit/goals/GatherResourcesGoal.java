@@ -9,6 +9,9 @@ import com.solegendary.reignofnether.registrars.BlockRegistrar;
 import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.resources.*;
 import com.solegendary.reignofnether.unit.TargetResourcesSave;
+import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitActionItem;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.unit.packets.UnitSyncClientboundPacket;
@@ -411,13 +414,23 @@ public class GatherResourcesGoal extends MoveToTargetBlockGoal {
         }
     }
 
+    // true if this worker has shift-queued commands waiting, other than drop-offs which are only part of the previous command
+    private boolean hasQueuedCommands() {
+        List<UnitActionItem> slowQueue = UnitServerEvents.getUnitActionSlowQueue();
+        synchronized (slowQueue) {
+            return slowQueue.stream().anyMatch(uai ->
+                    uai.getAction() != UnitAction.RETURN_RESOURCES_TO_CLOSEST &&
+                    uai.getUnitIds().length > 0 && uai.getUnitIds()[0] == mob.getId());
+        }
+    }
+
     public void saveAndReturnResources() {
         Unit unit = (Unit) mob;
         if (unit.getReturnResourcesGoal() != null) {
             if (data.hasData()) {
                 this.saveState();
-            } else if (!saveData.hasData() && permSaveData.hasData()) {
-                // not currently gathering (eg. idle, or already returning): resume the last known task instead
+            } else if (!saveData.hasData() && permSaveData.hasData() && !hasQueuedCommands()) {
+                // don't go back to old work if we're on a queued command (eg. to hunt multiple animals)
                 copyData(permSaveData, saveData);
             }
             unit.resetBehaviours();

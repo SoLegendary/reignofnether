@@ -132,7 +132,6 @@ public class MobEffectRegistrar {
 
     // gained by units attacking a withering marked unit; the real amounts are scaled by rank in WitheringFrenzyEffect
     public static final RegistryObject<MobEffect> WITHERING_FRENZY = MOB_EFFECTS.register("withering_frenzy", () -> new WitheringFrenzyEffect()
-            .addAttributeModifier(AttributeRegistrar.ATTACKS_PER_SECOND.get(), WitheringFrenzyEffect.ATTACKS_PER_SECOND_UUID.toString(), 0, AttributeModifier.Operation.MULTIPLY_BASE)
             .addAttributeModifier(AttributeRegistrar.LIFESTEAL.get(), WitheringFrenzyEffect.LIFESTEAL_UUID.toString(), 0, AttributeModifier.Operation.ADDITION));
 
     public static final RegistryObject<MobEffect> PIGLIN_FERVOR = MOB_EFFECTS.register("piglin_fervor", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0x000000)
@@ -152,6 +151,7 @@ public class MobEffectRegistrar {
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE));
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||
+                mobEffect == FEARFUL.get() ||
                 mobEffect == UNCONTROLLABLE.get() ||
                 mobEffect == FREEZE.get();
     }

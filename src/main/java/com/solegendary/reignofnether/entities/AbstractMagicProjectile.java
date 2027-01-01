@@ -107,6 +107,10 @@ public abstract class AbstractMagicProjectile extends AbstractHurtingProjectile 
         return false;
     }
 
+    protected SimpleParticleType getParticleType() {
+        return particleType;
+    }
+
     @Override
     protected ParticleOptions getTrailParticle() {
         return particleType;

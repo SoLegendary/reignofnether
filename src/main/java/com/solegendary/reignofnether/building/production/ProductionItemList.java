@@ -20,6 +20,8 @@ public class ProductionItemList {
 
     public void add(ProductionItem production, Keybinding keybind) {
         productions.put(production, keybind);
+        for (ProductionItem linkedItem : production.getLinkedItems())
+            productions.put(linkedItem, keybind);
     }
 
     public List<Button> getButtons(ProductionPlacement placement) {

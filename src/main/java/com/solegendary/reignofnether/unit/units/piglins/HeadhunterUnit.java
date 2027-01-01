@@ -187,7 +187,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
 
-    final static public float maxHealth = 40.0f;
+    final static public float maxHealth = 45.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.24f;
     public int maxResources = 100;

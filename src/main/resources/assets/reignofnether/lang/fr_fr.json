@@ -2089,7 +2089,7 @@
     "disconnect.reignofnether.illegal_packet": "Paquet illégal reçu, fermeture de la connexion",
     "disconnect.reignofnether.clear_failed": "Échec du nettoyage, fermeture de la connexion",
     "unitstats.reignofnether.attack_damage": "Dégâts d'attaque",
-    "unitstats.reignofnether.attack_damage_bonus_buildings": "%s aux bâtiments",
+    "unitstats.reignofnether.attack_damage_bonus_buildings": "+%s aux bâtiments",
     "unitstats.reignofnether.attack_damage_bonus_workers": "%s aux ouvriers",
     "unitstats.reignofnether.attack_damage_bonus_poison_damage": "+%d dégâts de poison sur %d secondes",
     "unitstats.reignofnether.attack_damage_bonus_fire_damage": "+%d dégâts de feu sur %d secondes",

@@ -31,49 +31,20 @@ public class ProtectiveEnchantment extends AbstractEnchantment {
 
     public static final float MAX_ABSORB_HP_PER_FORTIFYING_LEVEL = 20;
 
-    public static final int CHARGES_RANK_1 = 2;
-    public static final int CHARGES_RANK_2 = 3;
-    public static final int CHARGES_RANK_3 = 4;
-
-    public static final int CD_RANK_1 = 25;
-    public static final int CD_RANK_2 = 20;
-    public static final int CD_RANK_3 = 15;
-
-    public static final int MANA_COST_RANK_1 = 40;
-    public static final int MANA_COST_RANK_2 = 30;
-    public static final int MANA_COST_RANK_3 = 20;
+    public static final int CHARGES = 3;
+    public static final int CD = 20;
+    public static final int MANA_COST = 50;
 
     public ProtectiveEnchantment() {
-        super(3, MANA_COST_RANK_1, UnitAction.PROTECTIVE_ENCHANTMENT, CD_RANK_1 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
-        maxCharges = CHARGES_RANK_1;
+        super(3, MANA_COST, UnitAction.PROTECTIVE_ENCHANTMENT, CD * ResourceCost.TICKS_PER_SECOND, RANGE, 0, true);
+        maxCharges = CHARGES;
         this.autocastEnableAction = UnitAction.PROTECTIVE_ENCHANTMENT_AUTOCAST_ENABLE;
         this.autocastDisableAction = UnitAction.PROTECTIVE_ENCHANTMENT_AUTOCAST_DISABLE;
     }
 
     @Override
-    public boolean rankUp(HeroUnit hero) {
-        if (super.rankUp(hero)) {
-            updateStatsForRank(hero);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public void updateStatsForRank(HeroUnit hero) {
-        if (getRank(hero) == 1) {
-            maxCharges = CHARGES_RANK_1;
-            cooldownMax = CD_RANK_1 * ResourceCost.TICKS_PER_SECOND;
-            manaCost = MANA_COST_RANK_1;
-        } else if (getRank(hero) == 2) {
-            maxCharges = CHARGES_RANK_2;
-            cooldownMax = CD_RANK_2 * ResourceCost.TICKS_PER_SECOND;
-            manaCost = MANA_COST_RANK_2;
-        } else if (getRank(hero) == 3) {
-            maxCharges = CHARGES_RANK_3;
-            cooldownMax = CD_RANK_3 * ResourceCost.TICKS_PER_SECOND;
-            manaCost = MANA_COST_RANK_3;
-        }
+    public int getMaxTargets(HeroUnit hero) {
+        return getMaxTargetsForRank(hero);
     }
 
     @Override
@@ -109,7 +80,7 @@ public class ProtectiveEnchantment extends AbstractEnchantment {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.protective_enchantment.stats", cooldownMax / 20, getManaCost())),
+                fcsIcons(I18n.get("abilities.reignofnether.protective_enchantment.stats", (int) (cooldownMax / 20), getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip2", MAX_ABSORB_HP_PER_FORTIFYING_LEVEL)),
@@ -126,9 +97,9 @@ public class ProtectiveEnchantment extends AbstractEnchantment {
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.protective_enchantment.tooltip2", MAX_ABSORB_HP_PER_FORTIFYING_LEVEL)),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.protective_enchantment.rank1", CHARGES_RANK_1, CD_RANK_1), getRank(hero) == 0),
-                fcs(I18n.get("abilities.reignofnether.protective_enchantment.rank2", CHARGES_RANK_2, CD_RANK_2), getRank(hero) == 1),
-                fcs(I18n.get("abilities.reignofnether.protective_enchantment.rank3", CHARGES_RANK_3, CD_RANK_3), getRank(hero) == 2)
+                fcs(I18n.get("abilities.reignofnether.enchantment.rank1", MAX_TARGETS_RANK_1), getRank(hero) == 0),
+                fcs(I18n.get("abilities.reignofnether.enchantment.rank2", MAX_TARGETS_RANK_2), getRank(hero) == 1),
+                fcs(I18n.get("abilities.reignofnether.enchantment.rank3", MAX_TARGETS_RANK_3), getRank(hero) == 2)
         );
     }
 

@@ -16,6 +16,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -124,6 +126,34 @@ public class ItemUtil {
 
     public static boolean isNonStackableAttribute(Attribute attribute) {
         return getNonStackableAttributes().contains(attribute);
+    }
+
+    // gives a summon a fraction of its summoner's item attribute bonuses, except max health (heart medallion) and
+    // building damage (summoners that want that pass it on separately)
+    public static void grantInheritedItemBonuses(Mob summoner, Mob summon, float multiplier, String modifierName) {
+        if (!(summoner instanceof UnitInventory inv))
+            return;
+        Set<Attribute> appliedNonStackable = new HashSet<>();
+        for (ItemStack stack : inv.getAllItems()) {
+            UnitItem unitItem = getUnitItem(stack);
+            if (unitItem == null)
+                continue;
+            for (Map.Entry<Attribute, AttributeModifier> entry : unitItem.attributes.entrySet()) {
+                Attribute attribute = entry.getKey();
+                if (attribute == AttributeRegistrar.BUILDING_DAMAGE_BONUS.get() ||
+                    attribute == Attributes.MAX_HEALTH)
+                    continue;
+                if (isNonStackableAttribute(attribute) && !appliedNonStackable.add(attribute))
+                    continue;
+                AttributeInstance instance = summon.getAttribute(attribute);
+                if (instance == null)
+                    continue;
+                AttributeModifier modifier = entry.getValue();
+                instance.addPermanentModifier(new AttributeModifier(UUID.randomUUID(),
+                        modifierName + ":" + unitItem.descId,
+                        modifier.getAmount() * multiplier, modifier.getOperation()));
+            }
+        }
     }
 
     public static boolean isActive(ItemStack itemStack) {

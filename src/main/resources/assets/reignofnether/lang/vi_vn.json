@@ -1261,7 +1261,7 @@
     "startpos.reignofnether.ready_button.unready": "Chưa sẵn sàng",
 
     "unitstats.reignofnether.attack_damage": "Sát thương",
-    "unitstats.reignofnether.attack_damage_bonus_buildings": "tăng %s lên công trình",
+    "unitstats.reignofnether.attack_damage_bonus_buildings": "tăng +%s lên công trình",
     "unitstats.reignofnether.attack_damage_bonus_animals": "tăng %s lên động vật",
     "unitstats.reignofnether.attack_speed": "Đòn đánh mỗi giây",
     "unitstats.reignofnether.range": "Tầm đánh",

@@ -4,24 +4,23 @@ import com.solegendary.reignofnether.alliance.AlliancesClient;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.buildings.placements.ItemShopPlacement;
-import com.solegendary.reignofnether.building.buildings.shared.AbstractMarket;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
+import com.solegendary.reignofnether.entities.VisionEnderEye;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientEvents;
 import com.solegendary.reignofnether.guiscreen.TopdownGui;
 import com.solegendary.reignofnether.hud.HudClientEvents;
-import com.solegendary.reignofnether.hud.HudClientboundPacket;
 import com.solegendary.reignofnether.hud.RectZone;
 import com.solegendary.reignofnether.hud.buttons.AbstractUnitItemButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.hud.buttons.UnitItemInventoryButton;
 import com.solegendary.reignofnether.items.unititems.EmptyUnitItem;
+import com.solegendary.reignofnether.time.TimeClientEvents;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
 import com.solegendary.reignofnether.resources.ResourceSource;
 import com.solegendary.reignofnether.resources.ResourceSources;
 import com.solegendary.reignofnether.resources.Resources;
-import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.sandbox.SandboxClientEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.Relationship;
@@ -32,6 +31,7 @@ import com.solegendary.reignofnether.util.MyRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.*;
 import net.minecraft.world.entity.Entity;
@@ -46,6 +46,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
+
+import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class ItemClientEvents {
 
@@ -77,7 +79,16 @@ public class ItemClientEvents {
     private static final ArrayList<ItemEntity> preselectedItems = new ArrayList<>();
     private static final ArrayList<ItemEntity> renderedItems = new ArrayList<>();
 
+    // eye of ender moused over, shows its time remaining
+    private static VisionEnderEye preselectedEnderEye = null;
+
     public static ItemShopPlacement openItemShop = null;
+
+    public static void setPreselectedEnderEye(VisionEnderEye eye) {
+        preselectedEnderEye = eye;
+        if (eye != null)
+            eye.markHovered();
+    }
 
     public static void addPreselectedItem(ItemEntity itemEntity) {
         if (!FogOfWarClientEvents.isInBrightChunk(itemEntity))
@@ -404,6 +415,14 @@ public class ItemClientEvents {
                     MyRenderer.renderItemEntityTooltip(evt.getGuiGraphics(), unitItem, itemEntity.getItem(), evt.getMouseX(), evt.getMouseY());
                     break;
                 }
+            }
+            if (preselectedEnderEye != null && preselectedEnderEye.isAlive() && !HudClientEvents.isMouseOverAnyButtonOrHud()) {
+                long secondsLeft = Math.max(0, preselectedEnderEye.getExpiryTick() - TimeClientEvents.getClientTime()) / 20;
+                MyRenderer.renderTooltip(evt.getGuiGraphics(), List.of(
+                        fcs(preselectedEnderEye.getItem().getHoverName().getString(), true),
+                        fcs(I18n.get("item.reignofnether.ender_eye.time_left",
+                                String.format("%d:%02d", secondsLeft / 60, secondsLeft % 60)))
+                ), evt.getMouseX(), evt.getMouseY());
             }
             if (ENABLED && hasDragActionItem() && HudClientEvents.hudSelectedEntity instanceof Unit unit) {
                 actionableUnitItemDrag.getInventoryButton(0, new ItemStack(actionableUnitItemDrag.item), unit, null)

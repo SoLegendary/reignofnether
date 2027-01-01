@@ -51,7 +51,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -393,6 +395,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
     private static final int ESSENCE_DRAIN_RETARGET_TICKS = 10;
     private static final float ESSENCE_DRAIN_MAX_TURN_DEGREES = 10f; // per tick
     private int essenceDrainRetargetTicksLeft = 0; // server only; counts down while searching for a new target after the old one died
+    private boolean essenceDrainCastigated = false; // server only; whether castigation was active when the current drain started
     private int worldOfRotParticleTicksLeft = 0; // server only; counts down while spraying particles after casting world of rot
 
     public boolean isEssenceDrainInProgress() {
@@ -512,6 +515,13 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             clearWitheringMark();
         this.runOnDeathCommand(pReason);
         super.remove(pReason);
+    }
+
+    // can't be pushed while channelling
+    @Override
+    public void push(double x, double y, double z) {
+        if (!isEssenceDrainInProgress())
+            super.push(x,y,z);
     }
 
     private Set<BlockPos> highlightBps = new HashSet<>();
@@ -697,11 +707,18 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         lookAtEssenceDrainTarget();
 
         if (essenceDrainTicksLeft % 20 == 0) {
+            EssenceDrain essenceDrain = getHeroAbility(EssenceDrain.class);
+            float manaCost = essenceDrain.getManaCostPerSecond(this, essenceDrainCastigated);
+            if (getMana() < manaCost) {
+                breakEssenceDrain();
+                return;
+            }
+            setMana(getMana() - manaCost);
+
             // draining the marked unit heals more, by the same percent as the mark's lifesteal
             MobEffectInstance mark = essenceDrainTarget.getEffect(MobEffectRegistrar.WITHERING_MARK.get());
             float healMultiplier = 1f + (mark != null ? WitheringMark.getLifestealPercent(mark.getAmplifier()) / 100f : 0f);
 
-            EssenceDrain essenceDrain = getHeroAbility(EssenceDrain.class);
             float healthBefore = essenceDrainTarget.getHealth();
             essenceDrainTarget.invulnerableTime = 0;
             essenceDrainTarget.hurt(damageSources().indirectMagic(this, this), essenceDrain.getDamagePerSecond(this));
@@ -762,6 +779,7 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
         if (!level().isClientSide())
             getHeroAbility(EssenceDrain.class).applyHealthCost(this);
         if (!level().isClientSide() && target != null && target.isAlive()) {
+            essenceDrainCastigated = isCastigationEnabled();
             essenceDrainTarget = target;
             essenceDrainRetargetTicksLeft = 0;
             essenceDrainTicksLeft = EssenceDrain.CHANNEL_SECONDS * 20;
@@ -783,6 +801,10 @@ public class WitherbornUnit extends WitherSkeleton implements Unit, AttackerUnit
             int amplifier = Math.max(0, mark.getRank(this) - 1);
 
             target.addEffect(new MobEffectInstance(MobEffectRegistrar.WITHERING_MARK.get(), WitheringMark.DURATION_TICKS, amplifier, true, false));
+            if (target instanceof HeroUnit)
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, WitheringMark.DURATION_TICKS, 0, true, false));
+            else
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, WitheringMark.DURATION_TICKS, 1, true, false));
             witheringMarkTarget = target;
             SoundClientboundPacket.playSoundAtPos(SoundAction.WITHERBORN_WITHERING_MARK, target.blockPosition());
         }

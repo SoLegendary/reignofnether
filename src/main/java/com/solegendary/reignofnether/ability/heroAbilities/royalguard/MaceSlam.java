@@ -106,7 +106,7 @@ public class MaceSlam extends HeroAbility {
     public List<FormattedCharSequence> getTooltipLines(HeroUnit hero) {
         return List.of(
                 fcs(I18n.get("abilities.reignofnether.mace_slam") + " " + rankString(hero), true),
-                fcsIcons(I18n.get("abilities.reignofnether.mace_slam.stats", damage, cooldownMax / 20, getManaCost())),
+                fcsIcons(I18n.get("abilities.reignofnether.mace_slam.stats", damage, (int) (cooldownMax / 20), getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.mace_slam.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.mace_slam.tooltip2", stunDuration / 20))

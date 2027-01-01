@@ -3,6 +3,9 @@ package com.solegendary.reignofnether.unit.units.piglins;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.AttackGround;
+import com.solegendary.reignofnether.blocks.RangeIndicator;
+import com.solegendary.reignofnether.cursor.CursorClientEvents;
+import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.entities.GhastUnitFireball;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hud.TooltipColours;
@@ -59,12 +62,14 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-public class GhastUnit extends Ghast implements Unit, AttackerUnit, RangedAttackerUnit {
+public class GhastUnit extends Ghast implements Unit, AttackerUnit, RangedAttackerUnit, RangeIndicator {
     final static public float attackRange = 30; // only used by ranged units or melee building attackers
 
     public static final Abilities ABILITIES = new Abilities();
@@ -299,7 +304,22 @@ public class GhastUnit extends Ghast implements Unit, AttackerUnit, RangedAttack
             shootingFaceTicksLeft -= 1;
 
         updateRotation();
+
+        if (level().isClientSide() && HudClientEvents.hudSelectedEntity == this) {
+            if (!lastOnPos.equals(getOnPos()) || !lastCursorPos.equals(CursorClientEvents.getPreselectedBlockPos())) {
+                updateHighlightBps(level());
+            }
+            lastOnPos = getOnPos();
+            lastCursorPos = CursorClientEvents.getPreselectedBlockPos();
+        }
     }
+
+    private Set<BlockPos> highlightBps = new HashSet<>();
+    private BlockPos lastOnPos = new BlockPos(0,0,0);
+    private BlockPos lastCursorPos = new BlockPos(0,0,0);
+
+    @Override public Set<BlockPos> getHighlightBps() { return highlightBps; }
+    @Override public void setHighlightBps(Set<BlockPos> bps) { highlightBps = bps; }
 
     @Override
     public void remove(@NotNull RemovalReason pReason) {

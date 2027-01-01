@@ -32,6 +32,7 @@ Minecraft Forge mod that adds RTS gameplay (units, buildings, abilities, researc
 - Prefer to reuse existing code as much as possible and use `util/` package functions where appropriate. Consider adding a new util function if there are 3 or more use cases.
 - Prefer builder classes where available (for example `ButtonBuilder` for HUD buttons, `UnitItemBuilder` for unit items) over constructing the objects by hand.
 - Match the style of the surrounding code (naming, comment density, formatting).
+- Do not add comments that referenced removed or changed code, only what is actually in the codebase (unless otherwise directed to)
 - Strings shown to players go in `lang/en_us.json`
 - Static state tied to a world or match must be cleared in its class's `ServerStoppedEvent` handler (client: `PlayerClientEvents.resetAll()`), never only in `resetRTS()`. Every world opened in one game launch shares the same statics.
 - When adding features/fixing bugs, in order of preference:

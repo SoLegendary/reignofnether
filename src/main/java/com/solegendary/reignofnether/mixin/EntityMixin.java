@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.unit.targeting.EntityTargetIndex;
 import com.solegendary.reignofnether.resources.ResourcesClientEvents;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -162,6 +163,10 @@ public abstract class EntityMixin {
                 ((Object) this) instanceof ItemEntity ie && ItemUtil.isUnitItem(ie)) {
             cir.setReturnValue(true);
         }
+        // warn of everything in the path of a cobble colossus slam that hasn't landed yet
+        if (level.isClientSide() && (Object) this instanceof LivingEntity le && CobbleColossusUnit.isAtRiskOfSlam(le)) {
+            cir.setReturnValue(true);
+        }
     }
 
     // glow colour is the only per-entity data that reaches the outline buffer (alpha is always 255), so tag
@@ -175,6 +180,10 @@ public abstract class EntityMixin {
     private void getTeamColor(CallbackInfoReturnable<Integer> cir) {
         if (ron$isHighlightedAnimal()) {
             cir.setReturnValue(0xFFFFFE);
+        }
+        // red outline for units about to be hit by a cobble colossus slam (see isCurrentlyGlowing)
+        if (level.isClientSide() && (Object) this instanceof LivingEntity le && CobbleColossusUnit.isAtRiskOfSlam(le)) {
+            cir.setReturnValue(0xFF0000);
         }
     }
 

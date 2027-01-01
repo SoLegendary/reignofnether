@@ -148,7 +148,7 @@ public class ClientGameModeHelper {
                             fcs(I18n.get("hud.gamemode.reignofnether.survival1") +
                                     getLockedString(), true),
                             fcs(I18n.get("hud.gamemode.reignofnether.survival5",
-                                    SurvivalClientEvents.difficulty, SurvivalClientEvents.getMinutesPerDay())),
+                                    SurvivalClientEvents.difficulty.getI18nName(), SurvivalClientEvents.getMinutesPerDay())),
                             fcs(""),
                             fcs(I18n.get("hud.gamemode.reignofnether.survival2")),
                             fcs(I18n.get("hud.gamemode.reignofnether.survival3")),
