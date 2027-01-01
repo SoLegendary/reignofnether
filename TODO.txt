@@ -1,5 +1,5 @@
 
-1.20.1-1.5.3-beta-3
+1.20.1-1.5.4
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
@@ -12,59 +12,25 @@ Balance
   - Activating it with multiple windcallers at the same time expands the area of effect
   - One windcaller's barrier is only large enough to protect itself
 
-[❌] Towers and bastions now come with a free ranged basic ranged unit
-    - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
-    - Added a blaze tower to Piglins which comes a blaze with +1 damage instead
-
 [❌] Wildfire passive reworked to Sweltering Sun
     - Creates an untargetable miniature sun at the target location which increases fire tick rate nearby
     - Grants bonus mana and health regen to the Wildfire based on nearby fires
     - Can be autocast to be created upon molten bomb impact
 
-[🟡] Default max population raised from 150 to 200
-    - Also automatically updated once for old maps using 150
+[❌] Towers and bastions now come with a free ranged basic ranged unit
+    - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
+    - If it leaves the tower for any reason, it will be unable to attack
+    - Not included in K military selection
 
-Villagers
-[✅] Vexes now seek out their own targets within range when their evoker has no target
-    - Vex targeting range is 20 blocks (30 when their evoker is garrisoned)
-
-[✅] Vexing Summons cost changed from (500 food, 300 ore, 120s) to (400 food, 200 ore, 140s)
-[✅] Water potions cost reduced from (250 wood, 250 ore) to (200 wood, 200 ore)
-
-[✅] Taunting Cry mana cost reduced from 75 to 60 and duration increased by 1
-[✅] Battle Rage max regen reduced from 1.2/1.8/2.4 to 1.0/1.5/2.0
-[✅] Avatar of War damage bonus reduced from 40% to 20%
-
-[✅] Enchanted Tether duration and cooldown increased by 10s at all ranks
-
-[✅] Iron Golem ranged armour increased from 40% to 50%
-
-[✅] Pillager health increased from 45 to 55
-[✅] Vindicator health increased from 65 to 75
-[✅] Evoker health increased from 40 to 45
-
-Piglins
-[✅] Brute health increased from 55 to 60
-[✅] Headhunter health increased from 40 to 45
-
-[✅] The Marauder upgrade Cleaving Flails is now Heavy Flails
-    - Grants stun and knockback to marauder flail attacks
-    - Marauders now always hit 3 targets on their heavy attacks
-
-[✅] Wildfire Molten bombs no longer ignite friendly units on impact
-    - Fire blocks and magma created still cause damage
-
-[✅] Added a new research to Blaze Sanctuary: Searing Skies
-    - Costs 150 wood, 150 ore, 150s
-    - Blazes become much more accurate against flying units and deal +1 damage to them
+[❌] Piglins can now build a Blaze tower which comes with a blaze unit (following the same rules)
+    - Garrisoned blazes are accurate against ground targets
+    - Costs 75 wood, 150 ore, 300 max health
+    - Blazes can use Fire Wall Shot from this tower
+    - Requires a Flame Sanctuary
 
 
 Items
 ---------
-[🟡] NEW: Eye of Ender (Uncommon)
-    - Creates an eye granting vision across a 16-block radius for 4mins
-    - Opponents can see a floating eye and how much time is left
-    - Cannot be killed or removed once launched
 
 [❌] NEW: Scroll of Recall (Uncommon)
     - Target a friendly capitol building and channel for 5s to teleport your hero and all units in a 10-block radius to it
@@ -81,43 +47,15 @@ Items
     - All units have a 3min lifespan
     - You can set a rally point from the spawner
 
-[✅] Mana potion restoration amount increased from 50 to 60
-
-[✅] Evocation Robes faster cooldowns reduced from 33% to 25%
-
-
-Witherborn
-----------
-[✅] Essence drain now drains mana over time instead of requiring an up front cost
-    - Castigation still reduces the mana cost
-[🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
-[✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
-[✅] Reworked Withering Mark:
-    - Withering Frenzy buff no longer grants attack speed
-    - Whenever the unit is hit, 20/30/40% of the damage is also dealt to nearby other allied units
-[✅] World of Rot mana cost decreased from 175 to 150
 
 Quality of Life
 ---------------
-[✅] Ghasts now show a range indicator when using attack ground
-[✅] Slimes and Magma Cubes can now be built directly at any size by right-clicking their button
-    - Cost and build time is scaled according to how many slimes it would normally take to attain that size through consumption
-[✅] Phantoms and vexes are no longer auto-targeted by units, even when attacked by them
-[✅] Default camera sensitivity increased from 10 to 15
-[✅] Selected flying units now show a line down to the ground (toggleable in the bottom right menu)
-[✅] When a match begins all neutral units are now fully healed
-[✅] Added a rtsmap.json field 'ignoreNetherConversion' to specify whether specific blocks ignore nether conversion
-    - eg. "ignoreNetherConversion": ["minecraft:orange_concrete"]
-[🟡] Summoned units with 0 cost are now considered to have their original cost for abilities, bounty and experience logic
-    - This affects things like wraith possession, greedy tridents and soul siphon
+
+
 
 Bugfixes
 --------
-[✅] Mace slam no longer friendly-fires units or buildings
-[✅] Workers queued to hunt animals no longer try to gather other resources after dropping off food
-[✅] Fixed an issue where Essence Drain could be cast on the ground
-[✅] Fixed iron golems attacking allies randomly (again)
-[✅] Fixed item stock numbers being swapped with restock ticks in custom shops
+[❌] Windcallers now maintain a 10-block altitude when chasing targets
 [❌] Fixed workers sometimes being unable to gather beenests directly
 
 

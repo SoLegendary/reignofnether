@@ -108,9 +108,9 @@ public class RaiseDead extends HeroAbility {
                 fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip2", getItemBonusPercent(getRank(hero)))),
                 fcs(I18n.get("abilities.reignofnether.raise_dead.tooltip3")),
                 fcs(""),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.rank1", getItemBonusPercent(1)), getRank(hero) == 0),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.rank2", getItemBonusPercent(2)), getRank(hero) == 1),
-                fcs(I18n.get("abilities.reignofnether.raise_dead.rank3", getItemBonusPercent(3)), getRank(hero) == 2)
+                fcs(I18n.get("abilities.reignofnether.raise_dead.rank1")),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.rank2")),
+                fcs(I18n.get("abilities.reignofnether.raise_dead.rank3"))
         );
     }
 
