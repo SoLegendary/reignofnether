@@ -36,10 +36,13 @@ public class ConstructSidekick extends HeroAbility {
     // indexed by rank - 1; the rank of the ability is also the rank (texture) of the golem it summons
     private static final float[] ATTACK_DAMAGE_BY_RANK = { 3, 4, 5 };
     private static final int[] HEALTH_BY_RANK = { 25, 30, 35 };
-    private static final int[] MAX_SUMMONED_BY_RANK = { 3, 4, 5 };
+    private static final int[] MAX_SUMMONED_BY_RANK = { 2, 3, 4 };
+
+    // fraction of the golem smith's item attribute bonuses inherited by summoned plank golems
+    public static final float ITEM_BONUS_MULTIPLIER = 0.3f;
 
     public ConstructSidekick() {
-        super(3, 50, UnitAction.CONSTRUCT_SIDEKICK, 20 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, false);
+        super(3, 60, UnitAction.CONSTRUCT_SIDEKICK, 25 * ResourceCost.TICKS_PER_SECOND, RANGE, 0, false);
     }
 
     private static int rankIndex(int rank) {
@@ -114,7 +117,8 @@ public class ConstructSidekick extends HeroAbility {
                 fcsIcons(I18n.get("abilities.reignofnether.construct_sidekick.stats", (int) cooldownMax / 20, getManaCost())),
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip1")),
-                fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip2", getMaxSummonedForRank(getRank(hero))))
+                fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip2", getMaxSummonedForRank(getRank(hero)))),
+                fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip3", Math.round(ITEM_BONUS_MULTIPLIER * 100)))
         );
     }
 
@@ -126,6 +130,7 @@ public class ConstructSidekick extends HeroAbility {
                 fcs(""),
                 fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip1")),
                 fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip2", getMaxSummonedForRank(getRank(hero) + 1))),
+                fcs(I18n.get("abilities.reignofnether.construct_sidekick.tooltip3", Math.round(ITEM_BONUS_MULTIPLIER * 100))),
                 fcs(""),
                 rankLine(1, hero),
                 rankLine(2, hero),

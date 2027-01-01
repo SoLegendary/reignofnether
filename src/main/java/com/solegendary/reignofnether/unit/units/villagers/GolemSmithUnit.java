@@ -15,6 +15,7 @@ import com.solegendary.reignofnether.entities.HammerProjectile;
 import com.solegendary.reignofnether.entities.RockProjectile;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hero.HeroClientboundPacket;
+import com.solegendary.reignofnether.items.ItemUtil;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
@@ -504,6 +505,7 @@ public class GolemSmithUnit extends PathfinderMob implements Unit, AttackerUnit,
             golem.setSummoned(true);
             golem.setRank(rank);
             golem.setupEquipmentAndUpgradesServer();
+            ItemUtil.grantInheritedItemBonuses(this, golem, ConstructSidekick.ITEM_BONUS_MULTIPLIER, "reignofnether:construct_sidekick");
         }
     }
 

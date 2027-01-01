@@ -33,7 +33,7 @@ public class RaiseDead extends HeroAbility {
     public static final int WINDUP_TICKS = 40;
     private static final int CD_MAX_SECONDS = 75 * ResourceCost.TICKS_PER_SECOND;
     public static final int ZOMBIE_TICKS_BEFORE_DECAY = 75 * ResourceCost.TICKS_PER_SECOND;
-    private static final float[] ITEM_BONUS_MULTIPLIER_PER_RANK = {0.20f, 0.35f, 0.50f};
+    private static final float[] ITEM_BONUS_MULTIPLIER_PER_RANK = {0.60f, 0.60f, 0.60f};
 
     // fraction of the necromancer's item attribute bonuses inherited by zombies
     public static float getItemBonusMultiplier(int rank) {

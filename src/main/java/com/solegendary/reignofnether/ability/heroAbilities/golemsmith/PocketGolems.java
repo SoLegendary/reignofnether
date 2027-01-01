@@ -33,12 +33,12 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcsIcons;
 public class PocketGolems extends HeroAbility {
 
     // indexed by rank - 1
-    private static final int[] CHARGES_BY_RANK = { 3, 4, 5 };
+    private static final int[] CHARGES_BY_RANK = { 2, 3, 4 };
     private static final int[] RECHARGE_SECONDS_BY_RANK = { 25, 25, 25 };
     private static final int[] ATTACK_DAMAGE_BY_RANK = { 2, 3, 4 }; // of the cobble golem
     private static final int[] HEALTH_BY_RANK = { 25, 35, 45 }; // of the cobble golem
 
-    public static final int MANA_COST = 10;
+    public static final int MANA_COST = 15;
     public static final int GOLEM_LIFETIME_TICKS = 30 * ResourceCost.TICKS_PER_SECOND;
 
     public PocketGolems() {

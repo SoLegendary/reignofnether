@@ -599,40 +599,13 @@ public class NecromancerUnit extends Skeleton implements Unit, AttackerUnit, Ran
                 if (soulRank >= 3)
                     zombieUnit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 
-                grantItemBonuses(zombieUnit, RaiseDead.getItemBonusMultiplier(raiseDeadRank));
+                // building damage is inherited separately below at 50% of our total
+                ItemUtil.grantInheritedItemBonuses(this, zombieUnit, RaiseDead.getItemBonusMultiplier(raiseDeadRank), "reignofnether:raise_dead");
 
                 AttributeInstance ai2 = zombieUnit.getAttribute(AttributeRegistrar.BUILDING_DAMAGE_BONUS.get());
                 if (ai2 != null) {
                     ai2.setBaseValue(getBuildingDamageBonus() * 0.5f);
                 }
-            }
-        }
-    }
-
-    // gives a summoned unit a fraction of this hero's item attribute bonuses, except max health (heart medallion)
-    private void grantItemBonuses(Mob summon, float multiplier) {
-        if (!(this instanceof UnitInventory inv))
-            return;
-        Set<Attribute> appliedNonStackable = new HashSet<>();
-        for (ItemStack stack : inv.getAllItems()) {
-            UnitItem unitItem = ItemUtil.getUnitItem(stack);
-            if (unitItem == null)
-                continue;
-            for (Map.Entry<Attribute, AttributeModifier> entry : unitItem.attributes.entrySet()) {
-                Attribute attribute = entry.getKey();
-                // building damage is already inherited at 50% from our total
-                if (attribute == AttributeRegistrar.BUILDING_DAMAGE_BONUS.get() ||
-                    attribute == Attributes.MAX_HEALTH)
-                    continue;
-                if (ItemUtil.isNonStackableAttribute(attribute) && !appliedNonStackable.add(attribute))
-                    continue;
-                AttributeInstance instance = summon.getAttribute(attribute);
-                if (instance == null)
-                    continue;
-                AttributeModifier modifier = entry.getValue();
-                instance.addPermanentModifier(new AttributeModifier(UUID.randomUUID(),
-                        "reignofnether:raise_dead:" + unitItem.descId,
-                        modifier.getAmount() * multiplier, modifier.getOperation()));
             }
         }
     }

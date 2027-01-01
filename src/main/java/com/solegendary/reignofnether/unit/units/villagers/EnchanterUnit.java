@@ -712,7 +712,6 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAtt
         this.garrisonGoal = new GarrisonGoal(this);
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new UnitRangedAttackGoal<>(this, ATTACK_WINDUP_TICKS);
-        this.attackBuildingGoal = new RangedAttackBuildingGoal<>(this, this.attackGoal, ATTACK_WINDUP_TICKS);
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
         this.castEnchantProtectiveGoal = new GenericTargetedSpellGoal(
                 this,
@@ -757,7 +756,6 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAtt
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, attackGoal);
-        this.goalSelector.addGoal(2, attackBuildingGoal);
         this.goalSelector.addGoal(2, returnResourcesGoal);
         this.goalSelector.addGoal(2, garrisonGoal);
         this.goalSelector.addGoal(2, itemGoal);
@@ -789,14 +787,8 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAtt
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 
-    // building attacks
-    @Override
-    public void performUnitRangedAttack(double x, double y, double z, float velocity) {
-        throwBook(x - this.getX(), y - this.getEyeY(), z - this.getZ(), null);
-    }
-
-    // homes in on the target if there is one (buildings don't move, so those are thrown straight)
-    private void throwBook(double dx, double dy, double dz, @Nullable LivingEntity target) {
+    // homes in on the target
+    private void throwBook(double dx, double dy, double dz, LivingEntity target) {
         if (level().isClientSide())
             return;
         EnchanterBookProjectile book = new EnchanterBookProjectile(this.level(), this, dx, dy, dz);
