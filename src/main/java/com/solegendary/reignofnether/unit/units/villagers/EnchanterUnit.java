@@ -284,8 +284,7 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAtt
     public float getAgeInTicksOffset() { return ageInTicksOffset; }
     public void setAgeInTicksOffset(float ticks) { ageInTicksOffset = ticks; }
 
-    // matched to the point in EnchanterAnimations.ATTACK where the book is flung forward
-    private static final int ATTACK_WINDUP_TICKS = 8;
+    private static final int ATTACK_WINDUP_TICKS = 6;
 
     private int fogRevealDuration = 0;
     public int getFogRevealDuration() { return fogRevealDuration; }
@@ -330,7 +329,7 @@ public class EnchanterUnit extends Vindicator implements AttackerUnit, RangedAtt
         stopActiveAnimation = false;
         switch (animAction) {
             case ATTACK_UNIT, ATTACK_BUILDING -> {
-                activeAnimDef = EnchanterAnimations.ATTACK;
+                activeAnimDef = EnchanterAnimations.RANGED_ATTACK;
                 activeAnimState = attackAnimState;
                 startAnimation(activeAnimDef);
             }

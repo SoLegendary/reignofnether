@@ -1,5 +1,5 @@
 
-1.20.1-1.5.3-beta-3
+1.20.1-1.5.3
 
 [✅] Done and tested
 [🟡] Partially done and/or needs testing
@@ -21,7 +21,7 @@ Balance
     - Grants bonus mana and health regen to the Wildfire based on nearby fires
     - Can be autocast to be created upon molten bomb impact
 
-[🟡] Default max population raised from 150 to 200
+[✅] Default max population raised from 150 to 200
     - Also automatically updated once for old maps using 150
 
 Villagers
@@ -61,7 +61,7 @@ Piglins
 
 Items
 ---------
-[🟡] NEW: Eye of Ender (Uncommon)
+[✅] NEW: Eye of Ender (Uncommon)
     - Creates an eye granting vision across a 16-block radius for 4mins
     - Opponents can see a floating eye and how much time is left
     - Cannot be killed or removed once launched
@@ -90,7 +90,7 @@ Witherborn
 ----------
 [✅] Essence drain now drains mana over time instead of requiring an up front cost
     - Castigation still reduces the mana cost
-[🟡] The Witherborn is now immune to pushing and knockback while channeling essence drain
+[✅] The Witherborn is now immune to pushing and knockback while channeling essence drain
 [✅] Essence drain damage/heal increased from 3/4.5/6 to 3/5/7
 [✅] Reworked Withering Mark:
     - Withering Frenzy buff no longer grants attack speed

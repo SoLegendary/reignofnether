@@ -21,6 +21,7 @@ public class EnchanterBookProjectileRenderer extends EntityRenderer<EnchanterBoo
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/enchanter_unit.png");
     private static final float SPIN_DEGREES_PER_TICK = 30.0F;
+    private static final float SCALE = 1.2F;
 
     private final EnchanterBookProjectileModel<EnchanterBookProjectile> model;
 
@@ -40,6 +41,7 @@ public class EnchanterBookProjectileRenderer extends EntityRenderer<EnchanterBoo
         poseStack.translate(0, entity.getBbHeight() / 2, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(age * SPIN_DEGREES_PER_TICK));
+        poseStack.scale(SCALE, SCALE, SCALE);
 
         VertexConsumer vertexConsumer = buffer.getBuffer(model.renderType(TEXTURE));
         model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
