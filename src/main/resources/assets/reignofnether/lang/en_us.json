@@ -672,7 +672,7 @@
     "abilities.reignofnether.construct_sidekick.stats": "\uE004  %ds   \uE008  %d",
     "abilities.reignofnether.construct_sidekick.tooltip1": "Creates a plank golem that shoots arrows at range.",
     "abilities.reignofnether.construct_sidekick.tooltip2": "You can only have %d active at a time.",
-    "abilities.reignofnether.construct_sidekick.tooltip3": "Plank golems inherit %d%% of item bonuses.",
+    "abilities.reignofnether.construct_sidekick.tooltip3": "Plank golems inherit %d%% of item bonuses (except max health)",
     "abilities.reignofnether.construct_sidekick.rank1": "Rank 1: %d damage, %d health, max %d golems",
     "abilities.reignofnether.construct_sidekick.rank2": "Rank 2: %d damage, %d health, max %d golems",
     "abilities.reignofnether.construct_sidekick.rank3": "Rank 3: %d damage, %d health, max %d golems",
