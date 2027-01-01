@@ -22,6 +22,7 @@ import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.entities.AdjustablePrimedTnt;
 import com.solegendary.reignofnether.entities.BlazeUnitFireball;
 import com.solegendary.reignofnether.entities.GhastUnitFireball;
+import com.solegendary.reignofnether.entities.SculkRootDrill;
 import com.solegendary.reignofnether.entities.WindcallerProjectile;
 import com.solegendary.reignofnether.hero.HeroServerEvents;
 import com.solegendary.reignofnether.items.ItemClientboundPacket;
@@ -932,6 +933,9 @@ public class UnitServerEvents {
         if (directEntity instanceof AbstractArrow)
             return true;
         if (directEntity instanceof WindcallerProjectile)
+            return true;
+        // the drill spawns inside its target, so vanilla would knock the target back in a random direction
+        if (directEntity instanceof SculkRootDrill)
             return true;
         if (directEntity instanceof BlazeUnitFireball)
             return true;

@@ -46,6 +46,9 @@ public class AltarOfDarkness extends ProductionBuilding {
         this.productions.add(ProductionItems.NECROMANCER_REVIVE, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.WRETCHED_WRAITH, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.WRETCHED_WRAITH_REVIVE, Keybindings.abilitySlot2);
+        // TEMPORARILY DISABLED: Sculk Grovetender production buttons
+        // this.productions.add(ProductionItems.SCULK_GROVETENDER, Keybindings.abilitySlot3);
+        // this.productions.add(ProductionItems.SCULK_GROVETENDER_REVIVE, Keybindings.abilitySlot3);
 
         this.maxHealth = 240d;
     }

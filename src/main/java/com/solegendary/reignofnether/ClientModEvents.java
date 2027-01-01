@@ -158,6 +158,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ENCHANTER_UNIT.get(), EnchanterRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.NECROMANCER_UNIT.get(), NecromancerRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), WretchedWraithRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SCULK_GROVETENDER_UNIT.get(), SculkGrovetenderRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.PIGLIN_MERCHANT_UNIT.get(), PiglinMerchantRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WILDFIRE_UNIT.get(), WildfireRenderer::new);
 
@@ -176,6 +177,8 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.THROWN_HERO_EXPERIENCE_BOTTLE.get(), ThrownItemRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.NECROMANCER_PROJECTILE.get(), NecromancerProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_PROJECTILE.get(), WindcallerProjectileRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SCULK_TURRET_BARB.get(), SculkTurretBarbRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SCULK_ROOT_DRILL.get(), SculkRootDrillRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WRAITH_SNOWBALL.get(), ThrownItemRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MOLTEN_BOMB_PROJECTILE.get(), (ctx) -> new ThrownItemRenderer<>(ctx, 3.0F, true));
         evt.registerEntityRenderer(EntityRegistrar.HAMMER_PROJECTILE.get(), HammerProjectileRenderer::new);
@@ -280,6 +283,9 @@ public class ClientModEvents {
         event.registerLayerDefinition(MagicProjectileModel.LAYER_LOCATION, MagicProjectileModel::createBodyLayer);
         event.registerLayerDefinition(EnchanterModel.LAYER_LOCATION, EnchanterModel::createBodyLayer);
         event.registerLayerDefinition(WretchedWraithModel.LAYER_LOCATION, WretchedWraithModel::createBodyLayer);
+        event.registerLayerDefinition(SculkGrovetenderModel.LAYER_LOCATION, SculkGrovetenderModel::createBodyLayer);
+        event.registerLayerDefinition(SculkRootDrillModel.LAYER_LOCATION, SculkRootDrillModel::createBodyLayer);
+        event.registerLayerDefinition(SculkTurretBarbModel.LAYER_LOCATION, SculkTurretBarbModel::createBodyLayer);
         event.registerLayerDefinition(WildfireModel.LAYER_LOCATION, WildfireModel::createBodyLayer);
         event.registerLayerDefinition(WindcallerModel.LAYER_LOCATION, WindcallerModel::createBodyLayer);
         event.registerLayerDefinition(WraithModel.LAYER_LOCATION, WraithModel::createBodyLayer);

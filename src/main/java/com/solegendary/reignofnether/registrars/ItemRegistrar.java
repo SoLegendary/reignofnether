@@ -244,6 +244,11 @@ public class ItemRegistrar {
             ITEMS.register("wretched_wraith_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.WRETCHED_WRAITH_UNIT,
                     0x9ca4a1, 0x15134e, new Item.Properties()));
 
+    // placeholder colours
+    public static final RegistryObject<ForgeSpawnEggItem> SCULK_GROVETENDER_UNIT_SPAWN_EGG =
+            ITEMS.register("sculk_grovetender_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.SCULK_GROVETENDER_UNIT,
+                    0x0d1b2a, 0x29dfeb, new Item.Properties()));
+
     public static final RegistryObject<ForgeSpawnEggItem> WILDFIRE_UNIT_SPAWN_EGG =
             ITEMS.register("wildfire_unit_spawn_egg", () -> new ForgeSpawnEggItem(EntityRegistrar.WILDFIRE_UNIT,
                     0xc58e01, 0xccc665, new Item.Properties()));

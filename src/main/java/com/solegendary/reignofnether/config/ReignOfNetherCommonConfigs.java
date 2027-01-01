@@ -36,6 +36,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.ZOGLIN.define(BUILDER);
         UnitCosts.NECROMANCER.define(BUILDER);
         UnitCosts.WRETCHED_WRAITH.define(BUILDER);
+        UnitCosts.SCULK_GROVETENDER.define(BUILDER);
         //VillagersFaction
         BUILDER.comment("VillagersFaction");
         UnitCosts.VILLAGER.define(BUILDER);
@@ -224,6 +225,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WARDEN = ResourceCostConfigEntry.Unit(275,0,125,50,5, ResourceCosts.WARDEN, "Warden Config");
         public static final ResourceCostConfigEntry NECROMANCER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.NECROMANCER, "Necromancer Config");
         public static final ResourceCostConfigEntry WRETCHED_WRAITH = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.WRETCHED_WRAITH, "Wretched Wraith Config");
+        public static final ResourceCostConfigEntry SCULK_GROVETENDER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.SCULK_GROVETENDER, "Sculk Grovetender Config");
 
         public static final ResourceCostConfigEntry ZOMBIE_PIGLIN = ResourceCostConfigEntry.Unit(75,0,0,18,1, ResourceCosts.ZOMBIE_PIGLIN, "Zombie Piglin Config");
         public static final ResourceCostConfigEntry ZOGLIN = ResourceCostConfigEntry.Unit(100,0,40,25,2, ResourceCosts.ZOGLIN, "Zoglin Config");

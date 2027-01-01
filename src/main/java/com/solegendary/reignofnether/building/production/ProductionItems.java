@@ -82,6 +82,8 @@ public class ProductionItems {
     public static final WretchedWraithReviveProd WRETCHED_WRAITH_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wretched_wraith_revive"), new WretchedWraithReviveProd());
     public static final PiglinMerchantProd PIGLIN_MERCHANT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_merchant"), new PiglinMerchantProd());
     public static final PiglinMerchantReviveProd PIGLIN_MERCHANT_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_merchant_revive"), new PiglinMerchantReviveProd());
+    public static final SculkGrovetenderProd SCULK_GROVETENDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "sculk_grovetender"), new SculkGrovetenderProd());
+    public static final SculkGrovetenderReviveProd SCULK_GROVETENDER_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "sculk_grovetender_revive"), new SculkGrovetenderReviveProd());
     public static final WildfireProd WILDFIRE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wildfire"), new WildfireProd());
     public static final WildfireReviveProd WILDFIRE_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wildfire_revive"), new WildfireReviveProd());
     public static final ZombiePiglinProd ZOMBIE_PIGLIN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_piglin"), new ZombiePiglinProd());
@@ -207,6 +209,8 @@ public class ProductionItems {
         NECROMANCER_REVIVE,
         WRETCHED_WRAITH,
         WRETCHED_WRAITH_REVIVE,
+        SCULK_GROVETENDER,
+        SCULK_GROVETENDER_REVIVE,
         PIGLIN_MERCHANT,
         PIGLIN_MERCHANT_REVIVE,
         WILDFIRE,

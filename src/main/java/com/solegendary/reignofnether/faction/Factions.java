@@ -127,6 +127,9 @@ public class Factions {
 		registerEntity(MONSTERS, EntityRegistrar.ZOGLIN_UNIT.get(), ProductionItems.ZOGLIN);
 		registerEntity(MONSTERS, EntityRegistrar.NECROMANCER_UNIT.get(), ProductionItems.NECROMANCER);
 		registerEntity(MONSTERS, EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), ProductionItems.WRETCHED_WRAITH);
+		// TEMPORARILY DISABLED: sandbox spawn button (the faction mapping is kept via the overload below)
+		// registerEntity(MONSTERS, EntityRegistrar.SCULK_GROVETENDER_UNIT.get(), ProductionItems.SCULK_GROVETENDER);
+		registerEntity(MONSTERS, EntityRegistrar.SCULK_GROVETENDER_UNIT.get());
 		registerEntity(MONSTERS, EntityRegistrar.SILVERFISH_UNIT.get());
 		
 		// Piglins

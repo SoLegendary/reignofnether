@@ -340,6 +340,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wretched_wraith_unit").toString()));
 
+    public static final RegistryObject<EntityType<SculkGrovetenderUnit>> SCULK_GROVETENDER_UNIT = ENTITIES.register("sculk_grovetender_unit",
+            () -> EntityType.Builder.of(SculkGrovetenderUnit::new, MobCategory.CREATURE)
+                    .sized(HERO_WIDTH, HERO_HEIGHT)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "sculk_grovetender_unit").toString()));
+
     public static final RegistryObject<EntityType<PiglinMerchantUnit>> PIGLIN_MERCHANT_UNIT = ENTITIES.register("piglin_merchant_unit",
             () -> EntityType.Builder.of(PiglinMerchantUnit::new, MobCategory.CREATURE)
                     .sized(HERO_WIDTH, HERO_HEIGHT)
@@ -440,6 +446,22 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "necromancer_projectile").toString()));
+
+    public static final RegistryObject<EntityType<SculkTurretBarb>> SCULK_TURRET_BARB = ENTITIES.register("sculk_turret_barb",
+            () -> EntityType.Builder.<SculkTurretBarb>of(SculkTurretBarb::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "sculk_turret_barb").toString()));
+
+    public static final RegistryObject<EntityType<SculkRootDrill>> SCULK_ROOT_DRILL = ENTITIES.register("sculk_root_drill",
+            () -> EntityType.Builder.<SculkRootDrill>of(SculkRootDrill::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.5f, 1.25f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(1) // follows its target while winding up, so sync its position every tick
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "sculk_root_drill").toString()));
 
     public static final RegistryObject<EntityType<WindcallerProjectile>> WINDCALLER_PROJECTILE = ENTITIES.register("windcaller_projectile",
             () -> EntityType.Builder.<WindcallerProjectile>of(WindcallerProjectile::new, MobCategory.MISC)
@@ -583,6 +605,7 @@ public class EntityRegistrar {
             case RoyalGuardProd.itemName -> EntityRegistrar.ROYAL_GUARD_UNIT.get();
             case EnchanterProd.itemName -> EntityRegistrar.ENCHANTER_UNIT.get();
             case WretchedWraithProd.itemName -> EntityRegistrar.WRETCHED_WRAITH_UNIT.get();
+            case SculkGrovetenderProd.itemName -> EntityRegistrar.SCULK_GROVETENDER_UNIT.get();
             case EndermanProd.itemName -> EntityRegistrar.ENDERMAN_UNIT.get();
             case ZombiePiglinProd.itemName -> EntityRegistrar.ZOMBIE_PIGLIN_UNIT.get();
             case ZoglinProd.itemName -> EntityRegistrar.ZOGLIN_UNIT.get();

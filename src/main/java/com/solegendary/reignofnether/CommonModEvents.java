@@ -88,6 +88,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.ENCHANTER_UNIT.get(), EnchanterUnit.createAttributes().build());
         evt.put(EntityRegistrar.NECROMANCER_UNIT.get(), NecromancerUnit.createAttributes().build());
         evt.put(EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), WretchedWraithUnit.createAttributes().build());
+        evt.put(EntityRegistrar.SCULK_GROVETENDER_UNIT.get(), SculkGrovetenderUnit.createAttributes().build());
         evt.put(EntityRegistrar.PIGLIN_MERCHANT_UNIT.get(), PiglinMerchantUnit.createAttributes().build());
         evt.put(EntityRegistrar.WILDFIRE_UNIT.get(), WildfireUnit.createAttributes().build());
         evt.put(EntityRegistrar.WITHERBORN_UNIT.get(), WitherbornUnit.createAttributes().build());
@@ -125,6 +126,7 @@ public class CommonModEvents {
             event.accept(ItemRegistrar.POISON_SPIDER_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.WRAITH_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.WRETCHED_WRAITH_UNIT_SPAWN_EGG);
+            event.accept(ItemRegistrar.SCULK_GROVETENDER_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.VILLAGER_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.MILITIA_UNIT_SPAWN_EGG);
             event.accept(ItemRegistrar.ZOMBIE_VILLAGER_UNIT_SPAWN_EGG);

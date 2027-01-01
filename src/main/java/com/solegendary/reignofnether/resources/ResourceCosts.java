@@ -61,6 +61,7 @@ public class ResourceCosts {
     public static final ResourceCost ROYAL_GUARD = new ResourceCost(ID, "ROYAL_GUARD");
     public static final ResourceCost PIGLIN_MERCHANT = new ResourceCost(ID, "PIGLIN_MERCHANT");
     public static final ResourceCost WRETCHED_WRAITH = new ResourceCost(ID, "WRETCHED_WRAITH");
+    public static final ResourceCost SCULK_GROVETENDER = new ResourceCost(ID, "SCULK_GROVETENDER");
     public static final ResourceCost ENCHANTER = new ResourceCost(ID, "ENCHANTER");
     public static final ResourceCost WILDFIRE = new ResourceCost(ID, "WILDFIRE");
     public static final ResourceCost HERO_BASE_REVIVE_COST = new ResourceCost(ID, "HERO_BASE_REVIVE_COST");
@@ -247,6 +248,7 @@ public class ResourceCosts {
         WARDEN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WARDEN);
         NECROMANCER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NECROMANCER);
         WRETCHED_WRAITH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WRETCHED_WRAITH);
+        SCULK_GROVETENDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCULK_GROVETENDER);
         ZOMBIE_PIGLIN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ZOMBIE_PIGLIN);
         ZOGLIN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ZOGLIN);
         // VillagersFaction
