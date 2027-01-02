@@ -47,6 +47,7 @@ public class BuildingClientboundPacket {
     public PortalPlacement.PortalType portalType;
     public BlockPos portalDestination;
     public double partialBlocksDestroyed = 0;
+    public int guardRespawnTicks = -1;
 
     // send only to players whose fog reveals at least one corner of this building
     private static void sendFiltered(BlockPos buildingPos, BuildingClientboundPacket packet) {
@@ -135,6 +136,12 @@ public class BuildingClientboundPacket {
                 new BlockPos(0,0,0)
         );
         packet.partialBlocksDestroyed = partialBlocksDestroyed;
+        sendFiltered(buildingPos, packet);
+    }
+
+    public static void syncGuardRespawn(BlockPos buildingPos, int guardRespawnTicks) {
+        BuildingClientboundPacket packet = new BuildingClientboundPacket(BuildingAction.SYNC_GUARD_RESPAWN, EMPTY, "", buildingPos);
+        packet.guardRespawnTicks = guardRespawnTicks;
         sendFiltered(buildingPos, packet);
     }
 
@@ -274,6 +281,7 @@ public class BuildingClientboundPacket {
         this.portalType = buffer.readEnum(PortalPlacement.PortalType.class);
         this.portalDestination = buffer.readBlockPos();
         this.partialBlocksDestroyed = buffer.readDouble();
+        this.guardRespawnTicks = buffer.readInt();
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -292,6 +300,7 @@ public class BuildingClientboundPacket {
         buffer.writeEnum(this.portalType);
         buffer.writeBlockPos(this.portalDestination);
         buffer.writeDouble(this.partialBlocksDestroyed);
+        buffer.writeInt(this.guardRespawnTicks);
     }
 
     // server-side packet-consuming functions
@@ -341,6 +350,9 @@ public class BuildingClientboundPacket {
                     );
                     case SYNC_BLOCKS_AND_OWNER -> {
                         BuildingClientEvents.syncBuilding(building, this.blocksPlaced, this.partialBlocksDestroyed, this.ownerName, this.scenarioRoleIndex);
+                    }
+                    case SYNC_GUARD_RESPAWN -> {
+                        building.guardRespawnTicks = this.guardRespawnTicks;
                     }
                     case CHANGE_PORTAL -> {
                         if (building instanceof PortalPlacement portal) {

@@ -12,6 +12,7 @@ import com.solegendary.reignofnether.building.buildings.monsters.SculkCatalyst;
 import com.solegendary.reignofnether.building.buildings.placements.SculkCatalystPlacement;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuilding;
 import com.solegendary.reignofnether.healthbars.HealthBarClientEvents;
+import com.solegendary.reignofnether.hud.effecticons.GuardRespawnIcon;
 import com.solegendary.reignofnether.player.PlayerColors;
 import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.util.LanguageUtil;
@@ -44,7 +45,7 @@ public class PortraitRendererBuilding {
     // - healthbar
     // - building name
     // Must be called from DrawScreenEvent
-    public RectZone render(GuiGraphics guiGraphics, int x, int y, BuildingPlacement building) {
+    public RectZone render(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, BuildingPlacement building) {
         Relationship rs = BuildingClientEvents.getPlayerToBuildingRelationship(building);
 
         String name = "";
@@ -69,11 +70,21 @@ public class PortraitRendererBuilding {
         if (building instanceof SculkCatalystPlacement sc && building.getBuilding().hasActiveAddon(NightSourceAddon.class) && building.isBuilt)
             name += " (" + I18n.get("hud.buildings.reignofnether.sculk_catalyst.range", building.getBuilding().getActiveAddon(NightSourceAddon.class).getNightRange(building), SculkCatalyst.MAX_NIGHT_RANGE) + ")";
 
+        // passive icons, in the same spot as a unit's enchantment and mob effect icons
+        int nameX = x;
+        if (building.isBuilt && building.guardRespawnTicks >= 0) {
+            GuardRespawnIcon respawnIcon = new GuardRespawnIcon(building);
+            respawnIcon.render(guiGraphics, x - 2, y - 16, mouseX, mouseY);
+            if (respawnIcon.isMouseOver(mouseX, mouseY))
+                respawnIcon.renderTooltip(guiGraphics, mouseX, mouseY);
+            nameX += GuardRespawnIcon.ICON_SIZE * 2 + GuardRespawnIcon.ICON_SIZE / 2;
+        }
+
         // draw name
         guiGraphics.drawString(
                 Minecraft.getInstance().font,
                 name,
-                x+4,y-9,
+                nameX+4,y-9,
                 0xFFFFFFFF
         );
         int bgCol = PlayerColors.getPlayerPortraitDisplayColorHex(building.ownerName);

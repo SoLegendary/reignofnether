@@ -1,16 +1,19 @@
 package com.solegendary.reignofnether.building.buildings.piglins;
 
+import com.solegendary.reignofnether.ability.abilities.SelectGuard;
 import com.solegendary.reignofnether.api.ReignOfNetherRegistries;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlaceButton;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.building.GuardedTowerAddon;
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.building.production.ProductionBuilding;
 import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.keybinds.Keybindings;
+import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
@@ -19,12 +22,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-public class Bastion extends ProductionBuilding implements GarrisonableBuildingAddon {
+public class Bastion extends ProductionBuilding implements GuardedTowerAddon {
     public final static int MAX_OCCUPANTS = 5;
 
     public final static String buildingName = "Bastion";
@@ -52,7 +58,19 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
         this.productions.add(ProductionItems.RESEARCH_GREEDY_TRIDENTS, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_HEAVY_FLAILS, Keybindings.abilitySlot3);
 
+        this.abilities.add(new SelectGuard(), Keybindings.abilitySlot4);
+
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
+    }
+
+    @Override
+    public EntityType<? extends Mob> getGuardEntityType() { return EntityRegistrar.HEADHUNTER_UNIT.get(); }
+
+    @Override
+    public void onBuilt(BuildingPlacement placement) {
+        super.onBuilt(placement);
+        if (placement.getLevel() instanceof ServerLevel serverLevel)
+            spawnGuard(serverLevel, placement);
     }
 
 

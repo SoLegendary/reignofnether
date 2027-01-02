@@ -92,6 +92,8 @@ public enum UnitAction {
     MILITIA_USE_SWORD,
     MILITIA_USE_BOW,
     ASSIGN_WORKER,
+    RETURN_TO_POST, // tower guards seek out and garrison their original tower
+    SELECT_GUARD, // clientside only: a tower selects its guard
 
     // hero abilities
     BLOOD_MOON,

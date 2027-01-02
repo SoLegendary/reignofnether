@@ -74,6 +74,10 @@ public class GameruleClient {
         private static final Minecraft MC = Minecraft.getInstance();
         private final String label;
         public GameruleBooleanButton(String label, boolean enabled, Runnable onLeftClick, String tooltip) {
+            this(label, enabled, onLeftClick, tooltip, false);
+        }
+        // nonOpsAllowed should match the rule being in GameruleServerboundPacket.NON_OP_ACTIONS
+        public GameruleBooleanButton(String label, boolean enabled, Runnable onLeftClick, String tooltip, boolean nonOpsAllowed) {
             super(
                     BOOLEAN_BUTTON_NAME,
                     8,
@@ -82,7 +86,7 @@ public class GameruleClient {
                     (Keybinding) null,
                     () -> false,
                     () -> false,
-                    () -> MC.player != null && MC.player.hasPermissions(4) && !StartPosClientEvents.isStarting,
+                    () -> MC.player != null && (nonOpsAllowed || MC.player.hasPermissions(4)) && !StartPosClientEvents.isStarting,
                     onLeftClick,
                     null,
                     List.of(fcs(tooltip))
@@ -183,6 +187,11 @@ public class GameruleClient {
         buttons.add(new GameruleBooleanButton("rtsPathfinding", rtsPathfinding,
                 () -> GameruleServerboundPacket.setRtsPathfinding(!rtsPathfinding),
                 I18n.get("commands.reignofnether.gamerule.rts_pathfinding")
+        ));
+        buttons.add(new GameruleBooleanButton("betaFeatures", betaFeatures,
+                () -> GameruleServerboundPacket.setBetaFeatures(!betaFeatures),
+                I18n.get("commands.reignofnether.gamerule.beta_features"),
+                GameruleServerboundPacket.NON_OP_ACTIONS.contains(GameruleAction.SET_BETA_FEATURES)
         ));
         buttons.add(new GameruleIntegerButton("allowedHeroes: " + Math.round(allowedHeroes),
             () -> {

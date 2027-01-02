@@ -41,7 +41,7 @@ public class CobbleColossusBuilding extends ProductionBuilding {
         this.portraitBlock = Blocks.COBBLESTONE;
         this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobblestone.png");
 
-        this.buildTimeModifier = 4.0f;
+        this.buildTimeModifier = 2.73f; // ~30s when built by a Golem Smith alone
 
         this.maxHealth = 200f;
 

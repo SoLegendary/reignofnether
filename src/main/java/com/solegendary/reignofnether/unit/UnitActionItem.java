@@ -23,6 +23,7 @@ import com.solegendary.reignofnether.unit.units.villagers.CobbleColossusUnit;
 import com.solegendary.reignofnether.unit.units.villagers.GolemSmithUnit;
 import com.solegendary.reignofnether.util.LanguageUtil;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -197,6 +198,8 @@ public class UnitActionItem {
                 continue;
             } else if (((LivingEntity) unit).getEffect(MobEffectRegistrar.UNCONTROLLABLE.get()) != null) {
                 continue;
+            } else if (action == UnitAction.UNGARRISON && unit.isTowerGuard()) {
+                continue;
             } else if (unit.ignoreNonStopCommands() && action != UnitAction.STOP) {
                 if (level.isClientSide() && unit instanceof CobbleColossusUnit colossus)
                     colossus.showPendingCheckpoint(action, targetEntity, preselectedBlockPos);
@@ -236,7 +239,7 @@ public class UnitActionItem {
                     boolean foundAbility = false;
                     boolean shouldResetBehaviours = true;
                     for (Ability ability : unit.getAbilities().get()) {
-                        if (ability.action == action) {
+                        if (ability.action == action && !TowerGuardUtil.isAbilityBlocked(unit, ability)) {
                             foundAbility = true;
                             shouldResetBehaviours = ability.shouldResetBehaviours();
                             break;
@@ -466,7 +469,8 @@ public class UnitActionItem {
                     for (Ability ability : unit.getAbilities().get()) {
                         if (ability.action == action &&
                             (ability.isOffCooldown(unit) || ability.canBypassCooldown(unit)) &&
-                            canAffordManaCost(ability, unit)
+                            canAffordManaCost(ability, unit) &&
+                            !TowerGuardUtil.isAbilityBlocked(unit, ability)
                         ) {
                             if (ability.canTargetEntities && this.unitId > 0) {
                                 if (targetEntity != null) {

@@ -19,6 +19,7 @@ import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.RavagerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import com.solegendary.reignofnether.util.MyMath;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -171,8 +172,13 @@ public interface AttackerUnit {
     }
 
     // frozen units have 100% ranged armour and can't be targeted by ranged attackers, directly or by searching
+    // derelict tower guards can't target anything
     public default boolean canTargetUnit(@Nullable LivingEntity target) {
-        return target == null || !target.hasEffect(MobEffectRegistrar.FREEZE.get()) || !isRangedAttacker();
+        if (target == null)
+            return true;
+        if (this instanceof Unit unit && TowerGuardUtil.isDerelict(unit))
+            return false;
+        return !target.hasEffect(MobEffectRegistrar.FREEZE.get()) || !isRangedAttacker();
     }
 
     // chase and attack the target ignoring all else until it is dead or out of sight
@@ -495,7 +501,7 @@ public interface AttackerUnit {
 
     public default float getAttackCooldownMultiplier() {
         MobEffectInstance disarm = ((LivingEntity) (this)).getEffect(MobEffectRegistrar.DISARM.get());
-        if (disarm != null) {
+        if (disarm != null || ((LivingEntity) (this)).hasEffect(MobEffectRegistrar.DERELICTION_OF_DUTY.get())) {
             return 999999;
         }
         MobEffectInstance attackSlowdown = ((LivingEntity) (this)).getEffect(MobEffectRegistrar.ATTACK_SLOWDOWN.get());

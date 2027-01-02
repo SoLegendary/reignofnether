@@ -1,13 +1,8 @@
 
-Misc
-----
-[❌] Static defense
-[❌] More cheese options?
 
 Fog of war
 ----------
 [❌] Add commands for revealing in fog, temporarily or permanently
-[❌] Eyes of ender reveal in fog (like wards)
 
 
 Bugfixes
@@ -21,11 +16,6 @@ Quality of Life
 ---------------
 
 [❌] Updated the main menu panoramas with modern units and buildings
-
-[❌] Adjustable slime/magma cube size on production buttons
-
-[❌] Add roof to dark watchtower
-[❌] Free attacking vexes?
 
 [❌] Handicap command
     - Makes all resource income lower

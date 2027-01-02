@@ -31,6 +31,7 @@ public class Buildings {
     public static final PortalTransport PORTAL_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "portal_transport"), new PortalTransport());
     public static final NetherwartFarm NETHERWART_FARM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "netherwart_farm"), new NetherwartFarm());
     public static final Bastion BASTION = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bastion"), new Bastion());
+    public static final BlazingWatchtower BLAZING_WATCHTOWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blazing_watchtower"), new BlazingWatchtower());
     public static final HoglinStables HOGLIN_STABLES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "hoglin_stables"), new HoglinStables());
     public static final FlameSanctuary FLAME_SANCTUARY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flame_sanctuary"), new FlameSanctuary());
     public static final WitherShrine WITHER_SHRINE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wither_shrine"), new WitherShrine());

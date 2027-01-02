@@ -270,6 +270,18 @@ public class MobEffectIcons {
             "world_of_rot"
     );
 
+    public static final MobEffectIcon DUTY_BOUND = new MobEffectIcon(
+            MobEffectRegistrar.DUTY_BOUND.get(),
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/iron_helmet.png"),
+            "duty_bound"
+    );
+
+    public static final MobEffectIcon DERELICTION_OF_DUTY = new MobEffectIcon(
+            MobEffectRegistrar.DERELICTION_OF_DUTY.get(),
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/mob_effect/weakness.png"),
+            "dereliction_of_duty"
+    );
+
     @Nullable
     public static MobEffectIcon getIcon(MobEffectInstance mei) {
         for (MobEffectIcon effectIcon : EFFECT_ICONS)
@@ -321,6 +333,8 @@ public class MobEffectIcons {
             PIGLIN_FERVOR,
             SOULFIRE_ASPECT,
             ENCHANTED_TETHER,
-            WORLD_OF_ROT
+            WORLD_OF_ROT,
+            DUTY_BOUND,
+            DERELICTION_OF_DUTY
     );
 }

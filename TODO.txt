@@ -17,47 +17,40 @@ Balance
     - Grants bonus mana and health regen to the Wildfire based on nearby fires
     - Can be autocast to be created upon molten bomb impact
 
-[❌] Towers and bastions now come with a free ranged basic ranged unit
-    - The unit can't be ungarrisoned, takes no population, has +50% damage, 50% ranged armour and respawns on death after 1min
+[🟡] Towers and bastions now come with a free ranged basic ranged unit
+    - The unit can't be ungarrisoned, takes no population, has 40% ranged armour and respawns on death after 1min
     - If it leaves the tower for any reason, it will be unable to attack
-    - Not included in K military selection
 
-[❌] Piglins can now build a Blaze tower which comes with a blaze unit (following the same rules)
+[🟡] Piglins can now build a Blaze tower which comes with a blaze unit (following the same rules)
     - Garrisoned blazes are accurate against ground targets
     - Costs 75 wood, 150 ore, 300 max health
     - Blazes can use Fire Wall Shot from this tower
     - Requires a Flame Sanctuary
 
+[❌] Piglins now have a new research at the Fortress: Nether Eternal
+    - Costs 500 wood, 500 ore
+    - Once completed, all nether terrain becomes permanent
 
 Items
----------
+-----
 
 [❌] NEW: Scroll of Recall (Uncommon)
     - Target a friendly capitol building and channel for 5s to teleport your hero and all units in a 10-block radius to it
     - While channeling, the hero is uninterruptable and cannot be knocked back or pushed
     - A visual effect shows that a capitol is being teleported to
 
-[❌] NEW: Portable Spawner (Epic)
-    - Places a spawner entity that continuously spawns random friendly units of your faction for 3mins
-    - The spawner itself can be killed, but it has 200hp and 50% ranged/magic resist
-    - Villager spawners creates a vindicator or pillager every 32s (6 total)
-    - Piglin spawners create a brute or headhunter every 25s (8 total)
-    - Monster spawners create a zombie or skeleton every 18s (10 total)
-    - All types immediately spawn a unit shortly after placement
-    - All units have a 3min lifespan
-    - You can set a rally point from the spawner
 
 
 Quality of Life
 ---------------
-
+[❌] Non-op players can now change the betaFeatures gamerule using the menu
 
 
 Bugfixes
 --------
 [❌] Windcallers now maintain a 10-block altitude when chasing targets
 [❌] Fixed workers sometimes being unable to gather beenests directly
-
+[❌] Cobble Colossus build time with a lone golem smith reduced from 40s to 30s (this was unintentionally slow)
 
 Languages
 ---------

@@ -134,6 +134,7 @@ public class HelperButtons {
                     var flag = false;
                     for (LivingEntity u : UnitClientEvents.getAllUnits()) {
                         if (!(u instanceof WorkerUnit) &&
+                            !((Unit) u).isTowerGuard() &&
                             GarrisonableBuildingAddon.getGarrison((Unit) u) == null &&
                             getPlayerToEntityRelationship(u) == Relationship.OWNED) {
                             flag = true;
@@ -153,6 +154,7 @@ public class HelperButtons {
                             if (u instanceof Unit unit &&
                                 !(u instanceof WorkerUnit) &&
                                 !(unit.isScout()) &&
+                                !unit.isTowerGuard() &&
                                 GarrisonableBuildingAddon.getGarrison(unit) == null &&
                                 getPlayerToEntityRelationship(u) == Relationship.OWNED) {
                                 militaryUnits.add(u);

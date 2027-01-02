@@ -1647,6 +1647,7 @@ public class UnitClientEvents {
                     !(entity instanceof WorkerUnit) &&
                     entity instanceof AttackerUnit &&
                     !unit.isScout() &&
+                    !unit.isTowerGuard() &&
                     GarrisonableBuildingAddon.getGarrison(unit) == null &&
                     getPlayerToEntityRelationship(entity) == Relationship.OWNED
             )

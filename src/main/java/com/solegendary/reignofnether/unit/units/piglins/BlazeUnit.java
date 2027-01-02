@@ -3,7 +3,10 @@ package com.solegendary.reignofnether.unit.units.piglins;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.FirewallShot;
+import com.solegendary.reignofnether.ability.abilities.ReturnToPost;
 import com.solegendary.reignofnether.blocks.RangeIndicator;
+import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.buildings.piglins.BlazingWatchtower;
 import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.entities.BlazeUnitFireball;
@@ -23,6 +26,7 @@ import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.util.MiscUtil;
 import com.solegendary.reignofnether.util.MyMath;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
@@ -47,6 +51,7 @@ import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -61,6 +66,7 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new FirewallShot(), Keybindings.abilitySlot1);
+        ABILITIES.add(new ReturnToPost(), Keybindings.abilitySlot2);
     }
 
     //region
@@ -147,18 +153,28 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
         SynchedEntityData.defineId(BlazeUnit.class, EntityDataSerializers.STRING);
 
+    @Override public BlockPos getTowerGuardHome() { return this.entityData.get(towerGuardHomeDataAccessor); }
+    @Override public void setTowerGuardHome(BlockPos pos) { this.entityData.set(towerGuardHomeDataAccessor, pos); }
+    public static final EntityDataAccessor<BlockPos> towerGuardHomeDataAccessor =
+            SynchedEntityData.defineId(BlazeUnit.class, EntityDataSerializers.BLOCK_POS);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
+        this.entityData.define(towerGuardHomeDataAccessor, BlockPos.ZERO);
     }
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.BLAZE;}
-    public boolean getWillRetaliate() {return willRetaliate;}
-    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
+    public ResourceCost getCost() {
+        return isTowerGuard() ? ResourceCost.Unit(0,0, 0, 0,0) : ResourceCosts.BLAZE;
+    }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.BLAZE; }
+    public boolean getWillRetaliate() {return willRetaliate && !TowerGuardUtil.isDerelict(this);}
+    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle() && !TowerGuardUtil.isDerelict(this);}
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
     public Goal getAttackGoal() { return attackGoal; }
@@ -309,7 +325,9 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
             double z = target.getZ() - this.getZ();
             double distSqr = this.distanceToSqr(target);
             double dist = Math.sqrt(Math.sqrt(distSqr)) * 0.5;
-            double spread = hasSearingSkies() && target instanceof Unit unit && unit.isFlyingUnit() ? 0 : 2.297 * dist;
+            boolean flyingTarget = target instanceof Unit targetUnit && targetUnit.isFlyingUnit();
+            boolean accurate = flyingTarget ? hasSearingSkies() : getBlazingWatchtower() != null;
+            double spread = accurate ? 0 : 2.297 * dist;
             BlazeUnitFireball fireball = new BlazeUnitFireball(this.level(), this,
                     this.getRandom().triangle(x, spread), y,
                     this.getRandom().triangle(z, spread), false);
@@ -326,12 +344,25 @@ public class BlazeUnit extends Blaze implements Unit, AttackerUnit, RangedAttack
         return ResearchServerEvents.playerHasResearch(getOwnerName(), ProductionItems.RESEARCH_SEARING_SKIES);
     }
 
+    // the tower we're garrisoned in if it's a Blazing Watchtower
+    @Nullable
+    private BuildingPlacement getBlazingWatchtower() {
+        BuildingPlacement garrison = getGarrison();
+        return garrison != null && garrison.getBuilding() instanceof BlazingWatchtower ? garrison : null;
+    }
+
     public void shootFirewallShot(BlockPos bp) {
-        double x = bp.getX() - this.getX();
-        double y = bp.getY() - this.getY(0.5) + 1.5f;
-        double z = bp.getZ() - this.getZ();
+        BuildingPlacement tower = getBlazingWatchtower();
+        // garrisoned blazes shoot from the base of the tower
+        Vec3 origin = tower != null && tower.getBuilding() instanceof BlazingWatchtower bw ?
+                Vec3.atCenterOf(bw.getFirewallShotOrigin(tower)) :
+                new Vec3(this.getX(), this.getY(0.5) + 0.5, this.getZ());
+        double x = bp.getX() - origin.x;
+        double y = bp.getY() - (tower != null ? origin.y : this.getY(0.5)) + 1.5f;
+        double z = bp.getZ() - origin.z;
         BlazeUnitFireball fireball = new BlazeUnitFireball(this.level(), this, x, y, z, true);
-        fireball.setPos(fireball.getX(), this.getY(0.5) + 0.5, fireball.getZ());
+        fireball.setFirewallTower(tower);
+        fireball.setPos(origin);
         this.playSound(SoundEvents.BLAZE_SHOOT, 3.0F, 1.0F);
         this.level().addFreshEntity(fireball);
     }

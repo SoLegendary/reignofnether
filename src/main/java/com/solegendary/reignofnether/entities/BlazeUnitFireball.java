@@ -23,11 +23,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class BlazeUnitFireball extends SmallFireball {
 
     boolean isFirewallShot;
+    // if set, this firewall shot was fired from the base of this tower and passes through its blocks without placing fire
+    @Nullable private BuildingPlacement firewallTower = null;
     private static final int MAX_TICKS = 60;
     private static final int MAX_TICKS_FIREWALL = (int) (FirewallShot.RANGE * 1.5f);
 
@@ -38,10 +41,18 @@ public class BlazeUnitFireball extends SmallFireball {
         this.isFirewallShot = isFirewallShot;
     }
 
+    public void setFirewallTower(@Nullable BuildingPlacement tower) {
+        this.firewallTower = tower;
+    }
+
+    private boolean isInsideFirewallTower() {
+        return firewallTower != null && firewallTower.isPosInsideBuilding(this.blockPosition());
+    }
+
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide() && isFirewallShot) {
+        if (!this.level().isClientSide() && isFirewallShot && !isInsideFirewallTower()) {
             BlockState fireState = Blocks.FIRE.defaultBlockState();
             if (getOwner() instanceof Blaze blaze && blaze.hasEffect(MobEffectRegistrar.SOULS_AFLAME.get())) {
                 fireState = BlockRegistrar.UNEXTINGUISHABLE_SOUL_FIRE.get().defaultBlockState();
@@ -132,6 +143,8 @@ public class BlazeUnitFireball extends SmallFireball {
     }
 
     public boolean isNoPhysics() {
+        if (isInsideFirewallTower())
+            return true;
         if (this.getOwner() instanceof Unit unit) {
             BuildingPlacement building = GarrisonableBuildingAddon.getGarrison(unit);
 

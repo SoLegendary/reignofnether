@@ -9,6 +9,7 @@ import com.solegendary.reignofnether.unit.units.piglins.GhastUnit;
 import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import com.solegendary.reignofnether.unit.units.villagers.WindcallerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -80,6 +81,9 @@ public class UnitCrossbowAttackGoal<T extends Monster & RangedAttackMob & Crossb
     }
 
     private boolean isValidTarget() {
+        // tower guards outside of their tower can't attack at all
+        if (this.mob instanceof Unit unit && TowerGuardUtil.isDerelict(unit))
+            return false;
         return (this.mob.getTarget() != null && this.mob.getTarget().isAlive()) ||
                 getBuildingTarget() != null ||
                 getGroundTarget() != null;

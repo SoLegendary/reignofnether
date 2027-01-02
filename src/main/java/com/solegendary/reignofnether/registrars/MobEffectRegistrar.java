@@ -149,6 +149,15 @@ public class MobEffectRegistrar {
     // armour is clamped at 0 by the vanilla armour attribute
     public static final RegistryObject<MobEffect> WORLD_OF_ROT = MOB_EFFECTS.register("world_of_rot", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x4B8B2A)
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, "5b7a9c3e-2f14-4d86-9a1b-7c3e5d8f0a21", -WorldOfRot.DEBUFF_PERCENT / 100d, AttributeModifier.Operation.MULTIPLY_BASE));
+
+    // applied to tower guards while garrisoned in their tower
+    public static final RegistryObject<MobEffect> DUTY_BOUND = MOB_EFFECTS.register("duty_bound", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 0xC0C0C0)
+            .addAttributeModifier(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), "a94d2e17-6b3c-4f85-8e0a-d17c5f2b9e46", 0.4, AttributeModifier.Operation.ADDITION));
+
+    // applied to tower guards while outside their tower; attack speed is handled in AttackerUnit.getAttackCooldownMultiplier
+    public static final RegistryObject<MobEffect> DERELICTION_OF_DUTY = MOB_EFFECTS.register("dereliction_of_duty", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x808080)
+            .addAttributeModifier(AttributeRegistrar.ATTACK_DAMAGE.get(), "7e05b3c9-21fa-4d68-b1a7-0c9e4f6a3d52", -1.0f, AttributeModifier.Operation.MULTIPLY_TOTAL));
+
     public static boolean isInterrupt(MobEffect mobEffect) {
         return mobEffect == STUN.get() ||
                 mobEffect == FEARFUL.get() ||

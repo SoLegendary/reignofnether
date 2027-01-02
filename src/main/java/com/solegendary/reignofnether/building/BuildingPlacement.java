@@ -17,6 +17,7 @@ import com.solegendary.reignofnether.attackwarnings.AttackWarningClientboundPack
 import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.building.addon.NetherConvertingAddon;
 import com.solegendary.reignofnether.building.buildings.piglins.CentralPortal;
+import com.solegendary.reignofnether.building.buildings.piglins.BlazingWatchtower;
 import com.solegendary.reignofnether.building.buildings.piglins.FlameSanctuary;
 import com.solegendary.reignofnether.building.buildings.piglins.Fortress;
 import com.solegendary.reignofnether.building.buildings.piglins.PortalBasic;
@@ -221,6 +222,8 @@ public class BuildingPlacement {
     }
 
     public Mob lastAttacker = null;
+    // ticks until a GuardedTower's missing guard respawns, or GuardedTower.NO_RESPAWN if it has one (synced to clients)
+    public int guardRespawnTicks = GuardedTowerAddon.NO_RESPAWN;
     public boolean allowProdWhileBuilding = false;
     public Ability autocast;
     private ArmorStand targetStand = null;
@@ -697,6 +700,8 @@ public class BuildingPlacement {
     // only explode a fraction of the blocks to avoid lag and sound spikes
     public void destroy(ServerLevel serverLevel) {
         this.forceChunk(false);
+        if (getBuilding() instanceof GuardedTowerAddon guardedTowerAddon)
+            guardedTowerAddon.killGuard(this);
 
         this.blocks.forEach((BuildingBlock block) -> {
             if ((!block.getBlockState().getFluidState().isEmpty() ||
@@ -990,9 +995,14 @@ public class BuildingPlacement {
         if (!blockPlaceQueue.isEmpty()) {
             blockPlaceQueue.remove(0);
         }
+        if (guardRespawnTicks > 0)
+            guardRespawnTicks -= 1;
     }
 
     private void handleServerTick(ServerLevel serverLevel, float blocksPlaced, float blocksTotal) {
+        if (getBuilding() instanceof GuardedTowerAddon guardedTowerAddon)
+            guardedTowerAddon.tickGuard(this, serverLevel);
+
         ArrayList<Unit> builderUnits = getBuilders();
         int builderCount = builderUnits.size();
 
@@ -1019,7 +1029,8 @@ public class BuildingPlacement {
             if (builderCount > 0) {
                 this.ticksToExtinguish += 1;
                 if (ticksToExtinguish >= ticksToExtinguishMax) {
-                    if (!(getBuilding() instanceof FlameSanctuary) && !(getBuilding() instanceof Fortress)) {
+                    if (!(getBuilding() instanceof FlameSanctuary) && !(getBuilding() instanceof Fortress) &&
+                        !(getBuilding() instanceof BlazingWatchtower)) {
                         extinguishFires(serverLevel);
                     }
                     ticksToExtinguish = 0;

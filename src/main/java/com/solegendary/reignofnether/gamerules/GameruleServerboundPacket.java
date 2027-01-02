@@ -11,10 +11,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 public class GameruleServerboundPacket {
+
+    // gamerules that any player (not just ops) may change through the gamerules menu
+    public static final Set<GameruleAction> NON_OP_ACTIONS = EnumSet.of(GameruleAction.SET_BETA_FEATURES);
 
     GameruleAction action;
     String playerName;
@@ -126,7 +131,7 @@ public class GameruleServerboundPacket {
                 success.set(false);
                 return;
             }
-            else if (!player.hasPermissions(4)) {
+            else if (!player.hasPermissions(4) && !NON_OP_ACTIONS.contains(action)) {
                 ReignOfNether.LOGGER.warn("GameruleServerboundPacket: Tried to process packet from " + player.getName() + " with insufficient permissions");
                 success.set(false);
                 return;

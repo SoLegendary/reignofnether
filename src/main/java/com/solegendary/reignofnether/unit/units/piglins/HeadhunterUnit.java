@@ -4,6 +4,7 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.Bloodlust;
 import com.solegendary.reignofnether.ability.abilities.MountHoglin;
+import com.solegendary.reignofnether.ability.abilities.ReturnToPost;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.buildings.piglins.BasaltSprings;
@@ -23,6 +24,7 @@ import com.solegendary.reignofnether.unit.goals.*;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.client.resources.language.I18n;
@@ -63,6 +65,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
     static {
         ABILITIES.add(new MountHoglin(), Keybindings.abilitySlot1);
         ABILITIES.add(new Bloodlust(), Keybindings.abilitySlot2);
+        ABILITIES.add(new ReturnToPost(), Keybindings.abilitySlot3);
     }
 
     //region
@@ -152,18 +155,28 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
         SynchedEntityData.defineId(HeadhunterUnit.class, EntityDataSerializers.STRING);
 
+    @Override public BlockPos getTowerGuardHome() { return this.entityData.get(towerGuardHomeDataAccessor); }
+    @Override public void setTowerGuardHome(BlockPos pos) { this.entityData.set(towerGuardHomeDataAccessor, pos); }
+    public static final EntityDataAccessor<BlockPos> towerGuardHomeDataAccessor =
+            SynchedEntityData.defineId(HeadhunterUnit.class, EntityDataSerializers.BLOCK_POS);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
+        this.entityData.define(towerGuardHomeDataAccessor, BlockPos.ZERO);
     }
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.HEADHUNTER;}
-    public boolean getWillRetaliate() {return willRetaliate;}
-    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
+    public ResourceCost getCost() {
+        return isTowerGuard() ? ResourceCost.Unit(0,0, 0, 0,0) : ResourceCosts.HEADHUNTER;
+    }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.HEADHUNTER; }
+    public boolean getWillRetaliate() {return willRetaliate && !TowerGuardUtil.isDerelict(this);}
+    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle() && !TowerGuardUtil.isDerelict(this);}
     public float getUnitAttackDamage() {return AttackerUnit.super.getUnitAttackDamage() + (hasKnockbackTrident() ? 1 : 0) + getPowerLevel();}
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
@@ -320,6 +333,7 @@ public class HeadhunterUnit extends PiglinBrute implements Unit, AttackerUnit, R
 
     @Override
     public void setupEquipmentAndUpgradesServer() {
+        TowerGuardUtil.equipHelmet(this, Items.GOLDEN_HELMET);
         if (!hasKnockbackTrident()) {
             ItemStack tridentStack = new ItemStack(Items.TRIDENT);
             AttributeModifier mod = new AttributeModifier(UUID.randomUUID().toString(), 0, AttributeModifier.Operation.ADDITION);

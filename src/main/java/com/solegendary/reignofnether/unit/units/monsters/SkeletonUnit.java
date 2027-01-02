@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.unit.units.monsters;
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.MountSpider;
+import com.solegendary.reignofnether.ability.abilities.ReturnToPost;
 import com.solegendary.reignofnether.ability.heroAbilities.necromancer.BloodMoon;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.hud.TooltipColours;
@@ -11,6 +12,7 @@ import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.time.NightUtils;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import com.solegendary.reignofnether.worldeffect.WorldEffectServerEvents;
 import com.solegendary.reignofnether.unit.Checkpoint;
 import com.solegendary.reignofnether.unit.EnemySearchBehaviour;
@@ -54,6 +56,7 @@ public class SkeletonUnit extends Skeleton implements Unit, AttackerUnit, Ranged
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new MountSpider(), Keybindings.abilitySlot1);
+        ABILITIES.add(new ReturnToPost(), Keybindings.abilitySlot2);
     }
 
     //region
@@ -150,21 +153,31 @@ public class SkeletonUnit extends Skeleton implements Unit, AttackerUnit, Ranged
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
         SynchedEntityData.defineId(SkeletonUnit.class, EntityDataSerializers.STRING);
 
+    @Override public BlockPos getTowerGuardHome() { return this.entityData.get(towerGuardHomeDataAccessor); }
+    @Override public void setTowerGuardHome(BlockPos pos) { this.entityData.set(towerGuardHomeDataAccessor, pos); }
+    public static final EntityDataAccessor<BlockPos> towerGuardHomeDataAccessor =
+            SynchedEntityData.defineId(SkeletonUnit.class, EntityDataSerializers.BLOCK_POS);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
+        this.entityData.define(towerGuardHomeDataAccessor, BlockPos.ZERO);
     }
 
     // combat stats
-    public boolean getWillRetaliate() {return willRetaliate;}
-    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
+    public boolean getWillRetaliate() {return willRetaliate && !TowerGuardUtil.isDerelict(this);}
+    public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle() && !TowerGuardUtil.isDerelict(this);}
     public float getUnitAttackDamage() {return AttackerUnit.super.getUnitAttackDamage() + getPowerLevel();}
 
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.SKELETON;}
+    public ResourceCost getCost() {
+        return isTowerGuard() ? ResourceCost.Unit(0,0, 0, 0,0) : ResourceCosts.SKELETON;
+    }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.SKELETON; }
     public boolean canAttackBuildings() {return getAttackBuildingGoal() != null;}
 
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
@@ -318,6 +331,7 @@ public class SkeletonUnit extends Skeleton implements Unit, AttackerUnit, Ranged
 
     @Override
     public void setupEquipmentAndUpgradesServer() {
+        TowerGuardUtil.equipHelmet(this, Items.CHAINMAIL_HELMET);
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
     }
 

@@ -5,6 +5,7 @@ import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.ability.abilities.MountRavager;
 import com.solegendary.reignofnether.ability.abilities.PromoteIllager;
+import com.solegendary.reignofnether.ability.abilities.ReturnToPost;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
 import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
@@ -19,6 +20,7 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.faction.Faction;
 
 import com.solegendary.reignofnether.util.ParticleUtil;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 
 import net.minecraft.core.BlockPos;
@@ -74,6 +76,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new MountRavager(), Keybindings.abilitySlot1);
+        ABILITIES.add(new ReturnToPost(), Keybindings.abilitySlot2);
     }
 
     //region
@@ -175,16 +178,22 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
     public static final EntityDataAccessor<String> onDeathCommandDataAccessor =
             SynchedEntityData.defineId(PillagerUnit.class, EntityDataSerializers.STRING);
 
+    @Override public BlockPos getTowerGuardHome() { return this.entityData.get(towerGuardHomeDataAccessor); }
+    @Override public void setTowerGuardHome(BlockPos pos) { this.entityData.set(towerGuardHomeDataAccessor, pos); }
+    public static final EntityDataAccessor<BlockPos> towerGuardHomeDataAccessor =
+            SynchedEntityData.defineId(PillagerUnit.class, EntityDataSerializers.BLOCK_POS);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ownerDataAccessor, "");
         this.entityData.define(scenarioRoleDataAccessor, -1);
         this.entityData.define(onDeathCommandDataAccessor, "");
+        this.entityData.define(towerGuardHomeDataAccessor, BlockPos.ZERO);
     }
 
     // combat stats
-    public boolean getWillRetaliate() { return willRetaliate; }
+    public boolean getWillRetaliate() { return willRetaliate && !TowerGuardUtil.isDerelict(this); }
     public float getAttackCooldown() {return ((20 / AttackerUnit.super.getNonBaseAttacksPerSecond()) * getAttackCooldownMultiplier());}
     public float getBaseAttackCooldown() {return ((20 / AttackerUnit.super.getBaseAttacksPerSecond()) * getAttackCooldownMultiplier());}
     public float getAttacksPerSecond() {
@@ -197,13 +206,17 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
     public float getBaseAttacksPerSecond() {
         return 20f / (getBaseAttackCooldown() + 35);
     }
-    public boolean getAggressiveWhenIdle() { return aggressiveWhenIdle && !isVehicle(); }
+    public boolean getAggressiveWhenIdle() { return aggressiveWhenIdle && !isVehicle() && !TowerGuardUtil.isDerelict(this); }
     public float getUnitAttackDamage() {
         float baseDamage = AttackerUnit.super.getUnitAttackDamage();
         return isPassenger() ? baseDamage + 2 : baseDamage;
     }
     @Nullable
-    public ResourceCost getCost() {return ResourceCosts.PILLAGER;}
+    public ResourceCost getCost() {
+        return isTowerGuard() ? ResourceCost.Unit(0,0, 0, 0,0) : ResourceCosts.PILLAGER;
+    }
+    @Override
+    public ResourceCost getOriginalCost() { return ResourceCosts.PILLAGER; }
 
     public boolean canAttackBuildings() { return getAttackBuildingGoal() != null && isPassenger(); }
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
@@ -460,6 +473,7 @@ public class PillagerUnit extends Pillager implements Unit, AttackerUnit, Ranged
 
     @Override
     public void setupEquipmentAndUpgradesServer() {
+        TowerGuardUtil.equipHelmet(this, Items.IRON_HELMET);
         if (!getMainHandItem().getAllEnchantments().isEmpty())
             return;
 

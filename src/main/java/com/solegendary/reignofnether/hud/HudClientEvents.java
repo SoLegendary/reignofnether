@@ -65,6 +65,7 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.interfaces.WorkerUnit;
 import com.solegendary.reignofnether.unit.units.monsters.*;
 import com.solegendary.reignofnether.unit.units.piglins.BabyHoglinUnit;
+import com.solegendary.reignofnether.unit.units.piglins.BlazeUnit;
 import com.solegendary.reignofnether.unit.units.piglins.HeadhunterUnit;
 import com.solegendary.reignofnether.unit.units.piglins.HoglinUnit;
 import com.solegendary.reignofnether.unit.units.villagers.MilitiaUnit;
@@ -211,6 +212,10 @@ public class HudClientEvents {
         if (!(entity instanceof Unit))
             return name.toLowerCase();
 
+        if (((Unit) entity).isTowerGuard()) {
+            String guardKey = entity instanceof BlazeUnit ? "guardian" : "guard";
+            name = I18n.get("entity.reignofnether.reignofnether." + guardKey) + " " + name;
+        }
         if (entity instanceof MilitiaUnit militiaUnit && militiaUnit.isUsingBow()) {
             name = I18n.get("entity.reignofnether.militia_archer_unit");
         }
@@ -396,6 +401,8 @@ public class HudClientEvents {
             buildingPortraitZone = portraitRendererBuilding.render(evt.getGuiGraphics(),
                 blitX,
                 blitY,
+                mouseX,
+                mouseY,
                 hudSelectedPlacement
             );
             hudZones.add(buildingPortraitZone);
@@ -958,7 +965,7 @@ public class HudClientEvents {
             }
             if (unit.canGarrison() && GarrisonableBuildingAddon.getGarrison(unit) == null) {
                 actionButtons.add(ActionButtons.garrison);
-            } else if (GarrisonableBuildingAddon.getGarrison(unit) != null) {
+            } else if (GarrisonableBuildingAddon.getGarrison(unit) != null && !unit.isTowerGuard()) {
                 actionButtons.add(ActionButtons.ungarrison);
             }
 

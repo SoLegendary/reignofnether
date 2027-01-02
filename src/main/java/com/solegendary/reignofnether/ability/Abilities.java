@@ -5,13 +5,16 @@ import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.keybinds.Keybindings;
+import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import oshi.util.tuples.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class Abilities {
     List<Pair<Ability, Keybinding>> abilities = new ArrayList<>();
@@ -60,7 +63,13 @@ public class Abilities {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             for (int i = 0; i < abilities.size(); i++) {
                 Pair<Ability, Keybinding> ability = abilities.get(i);
-                buttons.add(ability.getA().getButton(ability.getB() != null ? ability.getB() : keybindings.get(i) , unit));
+                Button button = ability.getA().getButton(ability.getB() != null ? ability.getB() : keybindings.get(i) , unit);
+                // derelict tower guards can only use abilities that return them to their post
+                if (button != null && ability.getA().action != UnitAction.RETURN_TO_POST) {
+                    Supplier<Boolean> isEnabled = button.isEnabled;
+                    button.isEnabled = () -> isEnabled.get() && !TowerGuardUtil.isDerelict(unit);
+                }
+                buttons.add(button);
             }
         }
         return buttons;

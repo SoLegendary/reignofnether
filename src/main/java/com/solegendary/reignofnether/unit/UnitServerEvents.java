@@ -504,7 +504,7 @@ public class UnitServerEvents {
 
             boolean isChristmas = MiscUtil.isChristmasSeason();
             boolean isWearingPumpkin = entity.getItemBySlot(EquipmentSlot.HEAD).getItem() == Items.CARVED_PUMPKIN;
-            if (isChristmas && MiscUtil.canWearChristmasHat(entity)) {
+            if (isChristmas && MiscUtil.canWearChristmasHat(entity) && !unit.isTowerGuard()) {
                 entity.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
             } else if (isWearingPumpkin) {
                 entity.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.AIR));

@@ -51,6 +51,7 @@ import com.solegendary.reignofnether.unit.units.piglins.StriderUnit;
 import com.solegendary.reignofnether.unit.units.villagers.ScoutCatUnit;
 import com.solegendary.reignofnether.unit.units.villagers.ScoutDogUnit;
 import com.solegendary.reignofnether.util.ParticleUtil;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.client.resources.language.I18n;
@@ -232,6 +233,11 @@ public interface Unit {
 
     String getOwnerName();
     void setOwnerName(String name);
+
+    // origin pos of the tower this unit guards, or BlockPos.ZERO if it isn't a tower guard (see TowerGuardUtil)
+    default BlockPos getTowerGuardHome() { return BlockPos.ZERO; }
+    default void setTowerGuardHome(BlockPos pos) { }
+    default boolean isTowerGuard() { return !getTowerGuardHome().equals(BlockPos.ZERO); }
 
     int getScenarioRoleIndex(); // if -1, no role
     void setScenarioRoleIndex(int index);
@@ -438,8 +444,10 @@ public interface Unit {
             }
         }
 
-        if (!unitMob.level().isClientSide() && unitMob.tickCount % 10 == 0)
+        if (!unitMob.level().isClientSide() && unitMob.tickCount % 10 == 0) {
             updateGarrisonHat(unit);
+            TowerGuardUtil.tick(unit);
+        }
 
         if (unitMob.tickCount % 20 == 0) {
             if (unit.hasEffectWithDuration(MobEffectRegistrar.ANGRY.get())) {
@@ -685,6 +693,11 @@ public interface Unit {
                 pCompound.put(slot.name() + "Item", itemStack.serializeNBT());
         }
         pCompound.putString("onDeathCommand", getOnDeathCommand());
+        if (isTowerGuard()) {
+            pCompound.putInt("towerGuardHomeX", getTowerGuardHome().getX());
+            pCompound.putInt("towerGuardHomeY", getTowerGuardHome().getY());
+            pCompound.putInt("towerGuardHomeZ", getTowerGuardHome().getZ());
+        }
     }
 
     // call from readAdditionalSaveData
@@ -712,6 +725,11 @@ public interface Unit {
             }
         }
         setOnDeathCommand(pCompound.getString("onDeathCommand"));
+        setTowerGuardHome(new BlockPos(
+            pCompound.getInt("towerGuardHomeX"),
+            pCompound.getInt("towerGuardHomeY"),
+            pCompound.getInt("towerGuardHomeZ")
+        ));
     }
 
     public enum SunlightEffect {

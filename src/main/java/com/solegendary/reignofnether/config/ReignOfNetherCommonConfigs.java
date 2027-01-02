@@ -134,6 +134,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.BASTION.define(BUILDER);
         BuildingCosts.HOGLIN_STABLES.define(BUILDER);
         BuildingCosts.FLAME_SANCTUARY.define(BUILDER);
+        BuildingCosts.BLAZING_WATCHTOWER.define(BUILDER);
         BuildingCosts.WITHER_SHRINE.define(BUILDER);
         BuildingCosts.BASALT_SPRINGS.define(BUILDER);
         BuildingCosts.FORTRESS.define(BUILDER);
@@ -327,6 +328,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry BASTION = ResourceCostConfigEntry.Building(0, 175, 150, 0, ResourceCosts.BASTION, "Bastion Config");
         public static final ResourceCostConfigEntry HOGLIN_STABLES = ResourceCostConfigEntry.Building(0, 150, 50, 0, ResourceCosts.HOGLIN_STABLES, "Hoglin Stables Config");
         public static final ResourceCostConfigEntry FLAME_SANCTUARY = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.FLAME_SANCTUARY, "Flame Sanctuary Config");
+        public static final ResourceCostConfigEntry BLAZING_WATCHTOWER = ResourceCostConfigEntry.Building(0, 75, 150, 0, ResourceCosts.BLAZING_WATCHTOWER, "Blazing Watchtower Config");
         public static final ResourceCostConfigEntry WITHER_SHRINE = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.WITHER_SHRINE, "Wither Shrine Config");
         public static final ResourceCostConfigEntry BASALT_SPRINGS = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.BASALT_SPRINGS, "Basalt Springs Config");
         public static final ResourceCostConfigEntry FORTRESS = ResourceCostConfigEntry.Building(0, 400, 300, 0, ResourceCosts.FORTRESS, "Fortress Config");

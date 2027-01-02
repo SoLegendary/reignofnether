@@ -8,6 +8,7 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.piglins.GhastUnit;
 import com.solegendary.reignofnether.unit.units.villagers.WindcallerUnit;
 import com.solegendary.reignofnether.util.MiscUtil;
+import com.solegendary.reignofnether.util.TowerGuardUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -65,7 +66,12 @@ public class UnitBowAttackGoal<T extends net.minecraft.world.entity.Mob> extends
         this.attackCooldown = 0;
     }
 
-    public boolean canUse() { return this.mob.getTarget() != null && this.isHoldingRangedWeapon(); }
+    public boolean canUse() { return this.mob.getTarget() != null && this.isHoldingRangedWeapon() && !isDerelict(); }
+
+    // tower guards outside of their tower can't attack at all
+    private boolean isDerelict() {
+        return this.mob instanceof Unit unit && TowerGuardUtil.isDerelict(unit);
+    }
 
     private boolean isHoldingBow() {
         return this.mob.isHolding(is -> is.getItem() instanceof BowItem);
@@ -82,7 +88,7 @@ public class UnitBowAttackGoal<T extends net.minecraft.world.entity.Mob> extends
     public boolean canContinueToUse() {
         Entity target = this.mob.getTarget();
 
-        if (target == null || !target.isAlive() || !this.isHoldingRangedWeapon())
+        if (target == null || !target.isAlive() || !this.isHoldingRangedWeapon() || isDerelict())
             return false;
         if (!this.canUse() && this.isDoneMoving())
             return false;

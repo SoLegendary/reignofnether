@@ -65,6 +65,10 @@ public class GarrisonGoal extends MoveToTargetBlockGoal {
                 if (clientside)
                     HudClientEvents.showTemporaryMessage(I18n.get("hud.reignofnether.not_garrisonable"));
             }
+            else if (((Unit) mob).isTowerGuard() && !building.originPos.equals(((Unit) mob).getTowerGuardHome())) {
+                if (clientside)
+                    HudClientEvents.showTemporaryMessage(I18n.get("hud.reignofnether.guard_wrong_tower"));
+            }
             else if (garr.isFull(building)) {
                 if (clientside)
                     HudClientEvents.showTemporaryMessage(I18n.get("hud.reignofnether.building_full"));

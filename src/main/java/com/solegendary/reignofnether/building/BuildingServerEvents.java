@@ -858,9 +858,12 @@ public class BuildingServerEvents {
         buildingSyncTicks -= 1;
         if (buildingSyncTicks <= 0) {
             buildingSyncTicks = BUILDING_SYNC_TICKS_MAX;
-            for (BuildingPlacement building : buildings)
+            for (BuildingPlacement building : buildings) {
                 BuildingClientboundPacket.syncBuilding(building.originPos, building.getBlocksPlaced(),
                         building.partialBlocksDestroyed, building.ownerName, building.scenarioRoleIndex);
+                if (building.getBuilding() instanceof GuardedTowerAddon)
+                    BuildingClientboundPacket.syncGuardRespawn(building.originPos, building.guardRespawnTicks);
+            }
         }
         // need to remove from the list first as destroy() will read it to check defeats
         List<BuildingPlacement> buildingsToDestroy = new ArrayList<>();
